@@ -1,0 +1,187 @@
+# PROJECT STEPS — MLBB Account Automation Platform
+
+This is our **master checklist** for the whole project, from start to finish.
+We follow this file **step by step, from top to bottom**.
+
+**How to use this file:**
+- Each small step has a checkbox `[ ]`.
+- When a step is done, change it to `[x]`.
+- After finishing a step, we write its report in `REPORT.md`.
+- Do **not** skip ahead. Finish one step, test it, then move to the next.
+
+**Status meaning for accounts (remember this):**
+`Available` = can be sold · `Reserved` = being bought · `Sold` = gone.
+The chatbot must NEVER show Reserved or Sold as Available.
+
+---
+
+## PHASE 0 — Prepare Tools & Project Setup
+
+- [ ] 0.1 Install VS Code (code editor)
+- [ ] 0.2 Install Node.js (for the website / Next.js)
+- [ ] 0.3 Install Python 3.11+ (for backend and AI)
+- [ ] 0.4 Install Docker Desktop (to run the database easily)
+- [ ] 0.5 Install Git and create a GitHub account
+- [ ] 0.6 Install Postman (to test the backend)
+- [ ] 0.7 Create the project folder structure (frontend, backend, folders)
+- [ ] 0.8 Create a GitHub repository and push the empty project
+- [ ] 0.9 Add a `.gitignore` and a main `README.md`
+
+**Done when:** All tools installed and empty project is on GitHub.
+
+---
+
+## PHASE 1 — Database (The Heart of the Project)
+
+- [ ] 1.1 Write a `docker-compose.yml` to run PostgreSQL
+- [ ] 1.2 Start the database with Docker
+- [ ] 1.3 Add the `pgvector` extension (for image search later)
+- [ ] 1.4 Design the tables (users, accounts, skins, heroes, images, listings, activity_log)
+- [ ] 1.5 Create the tables in the database
+- [ ] 1.6 Add one fake account by hand to test the database
+
+**Done when:** Database runs and you can add/read a fake account.
+
+---
+
+## PHASE 2 — Backend API (No AI Yet)
+
+- [ ] 2.1 Set up a Python + FastAPI project
+- [ ] 2.2 Connect the backend to the PostgreSQL database
+- [ ] 2.3 Create endpoint: `POST /accounts` (add an account)
+- [ ] 2.4 Create endpoint: `GET /accounts` (list all accounts)
+- [ ] 2.5 Create endpoint: `GET /accounts/available` (only Available)
+- [ ] 2.6 Create endpoint: `PUT /accounts/{id}` (update status)
+- [ ] 2.7 Test every endpoint in Postman
+
+**Done when:** You can create and read accounts through the API.
+
+---
+
+## PHASE 3 — Website: Login & Dashboard
+
+- [ ] 3.1 Set up a Next.js project
+- [ ] 3.2 Build the Login and Signup pages for sellers
+- [ ] 3.3 Add user authentication (secure login)
+- [ ] 3.4 Build the Dashboard page (table showing all accounts)
+- [ ] 3.5 Build a form to manually add an account (level, rank, price)
+- [ ] 3.6 Add buttons to change status (Available / Reserved / Sold)
+
+**Done when:** A seller can log in and manage accounts by hand. (This is already a usable product!)
+
+---
+
+## PHASE 4 — Screenshot Upload
+
+- [ ] 4.1 Add an upload button on the website
+- [ ] 4.2 Save uploaded images to storage (local folder first)
+- [ ] 4.3 Link each image to its account in the database
+- [ ] 4.4 Show uploaded screenshots next to the account
+
+**Done when:** Seller uploads screenshots and sees them saved.
+
+---
+
+## PHASE 5 — OCR (Read Text from Screenshots) — First Easy AI
+
+- [ ] 5.1 Choose an OCR tool (Tesseract or OCR API)
+- [ ] 5.2 Read account level from a screenshot
+- [ ] 5.3 Read rank from a screenshot
+- [ ] 5.4 Read collection points from a screenshot
+- [ ] 5.5 Auto-fill the account form with these numbers
+- [ ] 5.6 Let the seller correct any mistakes
+
+**Done when:** Upload a screenshot → level and rank fill in automatically.
+
+---
+
+## PHASE 6 — Skin Recognition (Hardest Part, Go Slow)
+
+- [ ] 6.1 Collect reference images (start with ~50 popular skins only)
+- [ ] 6.2 Use CLIP or DINOv2 to turn images into vectors
+- [ ] 6.3 Store the vectors in pgvector
+- [ ] 6.4 When a seller uploads a skin, find the closest match
+- [ ] 6.5 Show detected skins to the seller
+- [ ] 6.6 Let the seller confirm or fix detected skins (human approval)
+- [ ] 6.7 Build an "Add new skin to library" feature (no code change needed to grow the dataset)
+- [ ] 6.8 Scale the dataset in batches (prioritize expensive / Collector / Legend skins first)
+- [ ] 6.9 Grow toward the full MLBB skin dataset, and add new skins whenever MLBB releases them
+
+**Done when:** Upload skin screenshots → AI guesses skins → seller approves,
+AND you can easily add more skins to the library over time without changing code.
+
+> Note: We use CLIP / DINOv2 + pgvector, so scaling the dataset means only
+> **adding more reference images** (make their vectors, save to database).
+> We never retrain. Start with ~50 skins to prove it works, then grow in batches.
+
+---
+
+## PHASE 7 — AI Listing Generator
+
+- [ ] 7.1 Connect an LLM to the backend
+- [ ] 7.2 Send the account data (rank, skins, price) to the LLM
+- [ ] 7.3 Generate a Burmese sales description
+- [ ] 7.4 Let the seller review and edit the listing
+- [ ] 7.5 Save the approved listing to the database
+
+**Done when:** Click a button → nice Burmese listing text appears.
+
+---
+
+## PHASE 8 — Telegram Posting with n8n
+
+- [ ] 8.1 Create a Telegram Bot with BotFather
+- [ ] 8.2 Install and run n8n
+- [ ] 8.3 Build workflow: on "Approve" → send listing + images to Telegram channel
+- [ ] 8.4 After posting, update the account status automatically
+- [ ] 8.5 Log the posting action in activity_log
+
+**Done when:** Approve a listing → it posts to Telegram by itself.
+
+---
+
+## PHASE 9 — AI Customer Chatbot
+
+> Rule: the chatbot reads the REAL database only. It never invents accounts.
+> It must never show Reserved or Sold accounts as Available.
+
+- [ ] 9.1 Connect a chatbot to Telegram (customer side)
+- [ ] 9.2 Function A — Stock check: "Do you have accounts?" → list Available
+- [ ] 9.3 Function B — Account info: "Which account has most Collector skins?"
+- [ ] 9.4 Function C — Recommend: "Mythic rank with many skins" → filter and suggest
+- [ ] 9.5 Make sure answers use only live database data
+- [ ] 9.6 Block Reserved/Sold accounts from showing as Available
+
+**Done when:** A customer asks a question → bot answers with real Available accounts only.
+
+---
+
+## PHASE 10 — Docker, CI/CD, Monitoring & Deploy
+
+- [ ] 10.1 Put website, backend, and database into Docker containers
+- [ ] 10.2 Set up GitHub Actions for auto-test and auto-deploy (CI/CD)
+- [ ] 10.3 Add Prometheus + Grafana for monitoring
+- [ ] 10.4 Deploy the whole platform to a cloud server
+- [ ] 10.5 Final testing of the live platform
+
+**Done when:** The whole platform runs online, auto-deploys, and you can watch its health.
+
+---
+
+## Progress Tracker (Phase Level)
+
+- [ ] Phase 0 — Tools & Setup
+- [ ] Phase 1 — Database
+- [ ] Phase 2 — Backend API
+- [ ] Phase 3 — Website Login & Dashboard
+- [ ] Phase 4 — Screenshot Upload
+- [ ] Phase 5 — OCR
+- [ ] Phase 6 — Skin Recognition
+- [ ] Phase 7 — AI Listing Generator
+- [ ] Phase 8 — Telegram with n8n
+- [ ] Phase 9 — Customer Chatbot
+- [ ] Phase 10 — Docker, CI/CD, Monitoring, Deploy
+
+---
+
+**Minimum usable product = Phases 0 to 5.** After that, you already have something real to show.
