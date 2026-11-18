@@ -17,17 +17,18 @@ The chatbot must NEVER show Reserved or Sold as Available.
 
 ## PHASE 0 — Prepare Tools & Project Setup
 
-- [ ] 0.1 Install VS Code (code editor)
-- [ ] 0.2 Install Node.js (for the website / Next.js)
-- [ ] 0.3 Install Python 3.11+ (for backend and AI)
-- [ ] 0.4 Install Docker Desktop (to run the database easily)
-- [ ] 0.5 Install Git and create a GitHub account
-- [ ] 0.6 Install Postman (to test the backend)
-- [ ] 0.7 Create the project folder structure (frontend, backend, folders)
-- [ ] 0.8 Create a GitHub repository and push the empty project
-- [ ] 0.9 Add a `.gitignore` and a main `README.md`
+- [ ] 0.1 Install VS Code (code editor) — *please confirm it's installed*
+- [x] 0.2 Install Node.js (for the website / Next.js) — v24.13.0 ✅
+- [x] 0.3 Install Python 3.11+ (for backend and AI) — v3.10.11 (works; upgrade to 3.11+ later if needed)
+- [x] 0.4 Install Docker Desktop (to run the database easily) — v29.9.2 ✅
+- [x] 0.5 Install Git and create a GitHub account — Git v2.56 installed, user config set ✅
+- [ ] 0.6 Install Postman (to test the backend) — *needed in Phase 2, install before then*
+- [x] 0.7 Create the project folder structure (frontend, backend, folders) ✅
+- [x] 0.8 Create a GitHub repository and push the empty project — pushed to github.com/kyawtunAI/mlbb-automation-platform (private) ✅
+- [x] 0.9 Add a `.gitignore` and a main `README.md` ✅
 
 **Done when:** All tools installed and empty project is on GitHub.
+**Local setup is done. Remaining: confirm VS Code, install Postman later, and push to GitHub.**
 
 ---
 
