@@ -1,0 +1,9 @@
+# Python packages for the backend API.
+# Install with:  pip install -r requirements.txt
+
+fastapi==0.115.6           # the web framework (builds the API)
+uvicorn[standard]==0.34.0  # the server that runs FastAPI
+sqlalchemy==2.0.36         # talks to the PostgreSQL database
+psycopg2-binary==2.9.10    # the PostgreSQL driver
+pydantic==2.10.4           # checks/validates the data shape
+python-dotenv==1.0.1       # reads settings from the .env file

@@ -1,0 +1,28 @@
+"""
+models.py
+---------
+This describes the "accounts" table in Python form, so the backend
+can read and write account rows. The table itself was already created
+by the database in Phase 1 — here we just map to it.
+"""
+
+from sqlalchemy import Column, Integer, Text, Numeric, TIMESTAMP, func
+from .database import Base
+
+
+class Account(Base):
+    __tablename__ = "accounts"
+
+    id                = Column(Integer, primary_key=True, index=True)
+    seller_id         = Column(Integer, nullable=True)
+    title             = Column(Text)
+    level             = Column(Integer)
+    rank              = Column(Text)
+    collection_points = Column(Integer)
+    skin_count        = Column(Integer, default=0)
+    price             = Column(Numeric(12, 2))
+    currency          = Column(Text, default="MMK")
+    status            = Column(Text, default="Available")  # Available / Reserved / Sold
+    notes             = Column(Text)
+    created_at        = Column(TIMESTAMP(timezone=True), server_default=func.now())
+    updated_at        = Column(TIMESTAMP(timezone=True), server_default=func.now())

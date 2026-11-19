@@ -74,8 +74,41 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 - **Result:** ✅ Done. Database runs, pgvector is active (v0.8.7), all 7 tables exist, and the test account + 2 skins read back correctly.
 - **Notes:**
   - **Docker Desktop must be running** before `docker compose up -d`. If you get a "cannot connect to the daemon" error, just open the Docker Desktop app first.
-  - Database login (local dev): user `mlbb_admin`, database `mlbb`, at `localhost:5432`. Password is in `database/.env`.
+  - Database login (local dev): user `mlbb_admin`, database `mlbb`, at `localhost:5433`. Password is in `database/.env`.
   - The special pgvector search index is added later in Phase 6 (it needs real image data first).
+
+---
+
+### Phase 2 — Backend API (Python + FastAPI)
+- **Date:** 2026-11-20
+- **What we did:** Built the backend API that connects the database to the outside world. Created endpoints to add, list, filter, and update accounts, then tested them all successfully.
+- **Why we did it:** The website and the chatbot cannot talk to the database directly. The API is the safe middle layer ("the brain") that everything goes through.
+- **Files/Tools used:**
+  - `backend/app/main.py` — the API and all endpoints
+  - `backend/app/database.py` — connects to PostgreSQL
+  - `backend/app/models.py` — maps the `accounts` table
+  - `backend/app/schemas.py` — checks the shape of incoming/outgoing data
+  - `backend/requirements.txt` — list of Python packages
+  - `backend/.env` — database connection (NOT on GitHub)
+  - A Python virtual environment in `backend/.venv` (NOT on GitHub)
+- **Endpoints built:**
+  - `GET /` and `GET /health` — is it alive? is the database connected?
+  - `POST /accounts` — add a new account
+  - `GET /accounts` — list all accounts
+  - `GET /accounts/available` — list ONLY Available accounts
+  - `GET /accounts/{id}` — get one account
+  - `PUT /accounts/{id}` — change an account's status
+- **How to test it:**
+  1. Make sure the database is running (`docker compose up -d` in the `database` folder).
+  2. Start the API (in the `backend` folder):
+     `.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload`
+  3. Open the automatic test page in your browser: **http://127.0.0.1:8000/docs**
+     (FastAPI builds this page for free — you can click to test every endpoint, no Postman needed.)
+- **Result:** ✅ Done. All endpoints tested and working: created a test account, listed accounts, filtered Available, changed status to Sold, and confirmed Sold accounts disappear from the Available list. Invalid status values are rejected automatically (HTTP 422).
+- **Notes / problem we solved:**
+  - **Port clash:** Your computer already has another PostgreSQL running on port **5432**. Our Docker database could not be reached there. We moved our Docker database to port **5433** (your existing PostgreSQL was left untouched). All project files now use 5433.
+  - Database test data now has 2 accounts (id 1 = Available Mythic, id 2 = Sold Epic from the API test).
+  - The `/docs` page is the easiest way to try the API — it replaces the need for Postman for most testing.
 
 ---
 
@@ -85,7 +118,7 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 |-------|--------|-------|
 | Phase 0 — Tools & Setup | ✅ Done | On GitHub (kyawtunAI, private). Postman/VS Code optional for later |
 | Phase 1 — Database | ✅ Done | PostgreSQL 16 + pgvector 0.8.7 in Docker; 7 tables; test data OK |
-| Phase 2 — Backend API | ⬜ Not started | |
+| Phase 2 — Backend API | ✅ Done | FastAPI + SQLAlchemy; 6 endpoints tested OK; DB moved to port 5433 |
 | Phase 3 — Website Login & Dashboard | ⬜ Not started | |
 | Phase 4 — Screenshot Upload | ⬜ Not started | |
 | Phase 5 — OCR | ⬜ Not started | |

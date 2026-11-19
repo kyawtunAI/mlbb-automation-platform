@@ -47,15 +47,16 @@ The chatbot must NEVER show Reserved or Sold as Available.
 
 ## PHASE 2 — Backend API (No AI Yet)
 
-- [ ] 2.1 Set up a Python + FastAPI project
-- [ ] 2.2 Connect the backend to the PostgreSQL database
-- [ ] 2.3 Create endpoint: `POST /accounts` (add an account)
-- [ ] 2.4 Create endpoint: `GET /accounts` (list all accounts)
-- [ ] 2.5 Create endpoint: `GET /accounts/available` (only Available)
-- [ ] 2.6 Create endpoint: `PUT /accounts/{id}` (update status)
-- [ ] 2.7 Test every endpoint in Postman
+- [x] 2.1 Set up a Python + FastAPI project ✅ (backend/app + venv)
+- [x] 2.2 Connect the backend to the PostgreSQL database ✅ (SQLAlchemy, port 5433)
+- [x] 2.3 Create endpoint: `POST /accounts` (add an account) ✅
+- [x] 2.4 Create endpoint: `GET /accounts` (list all accounts) ✅
+- [x] 2.5 Create endpoint: `GET /accounts/available` (only Available) ✅
+- [x] 2.6 Create endpoint: `PUT /accounts/{id}` (update status) ✅
+- [x] 2.7 Test every endpoint ✅ (tested via automated requests + built-in /docs page; Postman optional)
 
-**Done when:** You can create and read accounts through the API.
+**Done when:** You can create and read accounts through the API. ✅ DONE
+**Bonus:** invalid status values (e.g. "Banana") are automatically rejected (HTTP 422).
 
 ---
 
@@ -173,7 +174,7 @@ AND you can easily add more skins to the library over time without changing code
 
 - [ ] Phase 0 — Tools & Setup
 - [x] Phase 1 — Database ✅
-- [ ] Phase 2 — Backend API
+- [x] Phase 2 — Backend API ✅
 - [ ] Phase 3 — Website Login & Dashboard
 - [ ] Phase 4 — Screenshot Upload
 - [ ] Phase 5 — OCR
