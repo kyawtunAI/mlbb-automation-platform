@@ -20,6 +20,9 @@ env/
 # ===== Environment & secrets (NEVER commit these) =====
 .env
 .env.*
+# ...but DO allow the safe example templates (no real passwords inside)
+!.env.example
+!**/.env.example
 *.key
 *.pem
 secrets/
