@@ -34,14 +34,14 @@ The chatbot must NEVER show Reserved or Sold as Available.
 
 ## PHASE 1 — Database (The Heart of the Project)
 
-- [ ] 1.1 Write a `docker-compose.yml` to run PostgreSQL
-- [ ] 1.2 Start the database with Docker
-- [ ] 1.3 Add the `pgvector` extension (for image search later)
-- [ ] 1.4 Design the tables (users, accounts, skins, heroes, images, listings, activity_log)
-- [ ] 1.5 Create the tables in the database
-- [ ] 1.6 Add one fake account by hand to test the database
+- [x] 1.1 Write a `docker-compose.yml` to run PostgreSQL ✅
+- [x] 1.2 Start the database with Docker ✅ (container `mlbb_postgres`)
+- [x] 1.3 Add the `pgvector` extension (for image search later) ✅ (v0.8.7)
+- [x] 1.4 Design the tables (users, accounts, skins, heroes, images, listings, activity_log) ✅
+- [x] 1.5 Create the tables in the database ✅ (7 tables, auto-created on first start)
+- [x] 1.6 Add one fake account by hand to test the database ✅ (seed: test account + 2 skins)
 
-**Done when:** Database runs and you can add/read a fake account.
+**Done when:** Database runs and you can add/read a fake account. ✅ DONE
 
 ---
 
@@ -172,7 +172,7 @@ AND you can easily add more skins to the library over time without changing code
 ## Progress Tracker (Phase Level)
 
 - [ ] Phase 0 — Tools & Setup
-- [ ] Phase 1 — Database
+- [x] Phase 1 — Database ✅
 - [ ] Phase 2 — Backend API
 - [ ] Phase 3 — Website Login & Dashboard
 - [ ] Phase 4 — Screenshot Upload

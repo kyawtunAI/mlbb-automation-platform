@@ -1,0 +1,37 @@
+# This file tells Docker how to run our database.
+# Start it with:   docker compose up -d
+# Stop it with:    docker compose down
+# Your data stays safe in the "pgdata" volume even after "down".
+
+services:
+  db:
+    # pgvector/pgvector image = PostgreSQL 16 WITH the pgvector add-on already inside.
+    image: pgvector/pgvector:pg16
+    container_name: mlbb_postgres
+    restart: unless-stopped
+
+    # Username, password, and database name (read from the .env file).
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-mlbb_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mlbb_dev_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-mlbb}
+
+    # Make the database reachable from your computer at localhost:5432
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+
+    volumes:
+      # The "fridge": keeps database data safe even if the container is deleted.
+      - pgdata:/var/lib/postgresql/data
+      # SQL files in ./init run automatically the FIRST time the database starts.
+      - ./init:/docker-entrypoint-initdb.d
+
+    # Docker checks if the database is ready/healthy.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-mlbb_admin} -d ${POSTGRES_DB:-mlbb}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:

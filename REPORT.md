@@ -52,12 +52,39 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Phase 1 — Database (PostgreSQL + pgvector)
+- **Date:** 2026-11-20
+- **What we did:** Set up a local PostgreSQL database with the pgvector add-on using Docker. Created all 7 tables automatically, and added a test account to prove it works.
+- **Why we did it:** The database is the heart of the project — the single source of truth. Everything else (website, chatbot, AI) reads and writes here. pgvector is included now so skin-image search (Phase 6) works later with no changes.
+- **Files/Tools used:**
+  - `database/docker-compose.yml` — one file that runs the whole database
+  - `database/.env` — local password/settings (NOT on GitHub)
+  - `database/.env.example` — a safe template others can copy
+  - `database/init/01-extensions.sql` — turns on pgvector
+  - `database/init/02-schema.sql` — creates the 7 tables
+  - `database/init/03-seed.sql` — adds a test seller, account, and skins
+  - Image used: `pgvector/pgvector:pg16` (PostgreSQL 16 + pgvector 0.8.7)
+- **The 7 tables:** `users`, `accounts`, `skins`, `heroes`, `images`, `listings`, `activity_log`.
+  Key point: `accounts.status` can only be **Available / Reserved / Sold** (the database enforces this), which keeps the chatbot honest.
+- **How to test it:**
+  1. Start the database: open the `database` folder and run `docker compose up -d`
+  2. See the tables: `docker exec mlbb_postgres psql -U mlbb_admin -d mlbb -c "\dt"`
+  3. See the test account: `docker exec mlbb_postgres psql -U mlbb_admin -d mlbb -c "SELECT * FROM accounts;"`
+  4. Stop the database when done: `docker compose down` (your data stays safe in the volume)
+- **Result:** ✅ Done. Database runs, pgvector is active (v0.8.7), all 7 tables exist, and the test account + 2 skins read back correctly.
+- **Notes:**
+  - **Docker Desktop must be running** before `docker compose up -d`. If you get a "cannot connect to the daemon" error, just open the Docker Desktop app first.
+  - Database login (local dev): user `mlbb_admin`, database `mlbb`, at `localhost:5432`. Password is in `database/.env`.
+  - The special pgvector search index is added later in Phase 6 (it needs real image data first).
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |
 |-------|--------|-------|
 | Phase 0 — Tools & Setup | ✅ Done | On GitHub (kyawtunAI, private). Postman/VS Code optional for later |
-| Phase 1 — Database | ⬜ Not started | |
+| Phase 1 — Database | ✅ Done | PostgreSQL 16 + pgvector 0.8.7 in Docker; 7 tables; test data OK |
 | Phase 2 — Backend API | ⬜ Not started | |
 | Phase 3 — Website Login & Dashboard | ⬜ Not started | |
 | Phase 4 — Screenshot Upload | ⬜ Not started | |
