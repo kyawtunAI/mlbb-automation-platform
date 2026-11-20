@@ -112,6 +112,32 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Phase 3 (Part 1) — Website Dashboard (Next.js)
+- **Date:** 2026-11-20
+- **What we did:** Built the website with Next.js and made a working dashboard that lists accounts, adds new accounts, and changes account status — all connected to the backend API. Tested it live in the browser.
+- **Why we did it:** Sellers need a simple visual screen to manage accounts, instead of typing API commands. This is the first screen a real user sees.
+- **Files/Tools used:**
+  - Next.js 16 + Tailwind CSS v4 (scaffolded with `create-next-app`)
+  - `frontend/src/app/page.tsx` — welcome/home page
+  - `frontend/src/app/dashboard/page.tsx` — the dashboard
+  - `frontend/src/components/AccountsTable.tsx` — table + status buttons
+  - `frontend/src/components/AddAccountForm.tsx` — add-account form
+  - `frontend/src/lib/api.ts` — functions that call the backend API
+  - `frontend/.env.local` — the API address (NOT on GitHub)
+- **How to test it:**
+  1. Database running (Docker) + backend API running (port 8000).
+  2. In the `frontend` folder: `npm run dev`
+  3. Open **http://localhost:3000** → click "Open Dashboard".
+- **Result:** ✅ Dashboard works end-to-end. We added an account from the form, it appeared in the table, and the summary count updated — proving browser → API → database all connect.
+- **What's NOT done yet (next part of Phase 3):**
+  - **Login / Signup pages** and **user authentication** (steps 3.2, 3.3). Right now the dashboard is open (no login). We add secure login next, which also needs new auth endpoints in the backend.
+- **Notes / things to remember:**
+  - **Docker Desktop must be running** for the database. It closed once during this phase and the API lost its database connection — reopening Docker Desktop fixed it.
+  - To see the site you need 3 things running: Docker (database) → backend API → frontend (`npm run dev`).
+  - This is Next.js **16**, which is new; we build pages as client components that call the API.
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |
@@ -119,7 +145,7 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 | Phase 0 — Tools & Setup | ✅ Done | On GitHub (kyawtunAI, private). Postman/VS Code optional for later |
 | Phase 1 — Database | ✅ Done | PostgreSQL 16 + pgvector 0.8.7 in Docker; 7 tables; test data OK |
 | Phase 2 — Backend API | ✅ Done | FastAPI + SQLAlchemy; 6 endpoints tested OK; DB moved to port 5433 |
-| Phase 3 — Website Login & Dashboard | ⬜ Not started | |
+| Phase 3 — Website Login & Dashboard | 🟨 In progress | Dashboard works (add/list/status); login + auth still to do |
 | Phase 4 — Screenshot Upload | ⬜ Not started | |
 | Phase 5 — OCR | ⬜ Not started | |
 | Phase 6 — Skin Recognition | ⬜ Not started | |

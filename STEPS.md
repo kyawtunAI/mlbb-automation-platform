@@ -62,14 +62,16 @@ The chatbot must NEVER show Reserved or Sold as Available.
 
 ## PHASE 3 — Website: Login & Dashboard
 
-- [ ] 3.1 Set up a Next.js project
-- [ ] 3.2 Build the Login and Signup pages for sellers
-- [ ] 3.3 Add user authentication (secure login)
-- [ ] 3.4 Build the Dashboard page (table showing all accounts)
-- [ ] 3.5 Build a form to manually add an account (level, rank, price)
-- [ ] 3.6 Add buttons to change status (Available / Reserved / Sold)
+- [x] 3.1 Set up a Next.js project ✅ (Next.js 16 + Tailwind v4)
+- [ ] 3.2 Build the Login and Signup pages for sellers ⏳ (next)
+- [ ] 3.3 Add user authentication (secure login) ⏳ (next — needs backend auth too)
+- [x] 3.4 Build the Dashboard page (table showing all accounts) ✅
+- [x] 3.5 Build a form to manually add an account (level, rank, price) ✅
+- [x] 3.6 Add buttons to change status (Available / Reserved / Sold) ✅
 
-**Done when:** A seller can log in and manage accounts by hand. (This is already a usable product!)
+**Done when:** A seller can log in and manage accounts by hand.
+**Progress:** The dashboard works end-to-end (add + list + status change, tested in the browser).
+Login & authentication (3.2, 3.3) are the remaining part of this phase.
 
 ---
 
