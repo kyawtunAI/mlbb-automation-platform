@@ -66,6 +66,17 @@ class AccountStatusUpdate(BaseModel):
 
 
 # Data the API SENDS BACK about an account.
+class ImageOut(BaseModel):
+    id: int
+    account_id: int
+    file_path: str
+    image_type: Optional[str] = None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
 class AccountOut(BaseModel):
     id: int
     seller_id: Optional[int] = None

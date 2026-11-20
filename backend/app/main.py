@@ -16,9 +16,12 @@ Run it with:  uvicorn app.main:app --reload
 Then open:    http://127.0.0.1:8000/docs   (automatic test page!)
 """
 
-from typing import List
-from fastapi import FastAPI, Depends, HTTPException
+import uuid
+from pathlib import Path
+from typing import List, Optional
+from fastapi import FastAPI, Depends, HTTPException, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 
@@ -40,6 +43,13 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Folder where uploaded screenshots are saved (the project's uploads/ folder).
+UPLOAD_DIR = Path(__file__).resolve().parents[2] / "uploads"
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+
+# Make uploaded images viewable in the browser at http://.../uploads/<file>
+app.mount("/uploads", StaticFiles(directory=str(UPLOAD_DIR)), name="uploads")
 
 
 @app.get("/")
@@ -160,3 +170,64 @@ def update_account_status(
     db.commit()
     db.refresh(account)
     return account
+
+
+# ====================  SCREENSHOTS / IMAGES  ====================
+
+# Which file types we accept.
+ALLOWED_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
+
+
+@app.get("/accounts/{account_id}/images", response_model=List[schemas.ImageOut])
+def list_images(account_id: int, db: Session = Depends(get_db)):
+    """List all screenshots uploaded for one account."""
+    return (
+        db.query(models.Image)
+        .filter(models.Image.account_id == account_id)
+        .order_by(models.Image.id)
+        .all()
+    )
+
+
+@app.post(
+    "/accounts/{account_id}/images",
+    response_model=schemas.ImageOut,
+    status_code=201,
+)
+async def upload_image(
+    account_id: int,
+    file: UploadFile = File(...),
+    image_type: Optional[str] = None,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),  # must be logged in
+):
+    """Upload one screenshot for an account, save it, and record it."""
+    account = db.get(models.Account, account_id)
+    if account is None:
+        raise HTTPException(status_code=404, detail="Account not found")
+
+    # Only allow image files.
+    if not (file.content_type or "").startswith("image/"):
+        raise HTTPException(status_code=400, detail="Only image files are allowed")
+
+    ext = Path(file.filename or "").suffix.lower()
+    if ext not in ALLOWED_EXT:
+        ext = ".png"
+
+    # Make a unique file name so uploads never overwrite each other.
+    filename = f"{uuid.uuid4().hex}{ext}"
+    destination = UPLOAD_DIR / filename
+
+    contents = await file.read()
+    with open(destination, "wb") as out:
+        out.write(contents)
+
+    image = models.Image(
+        account_id=account_id,
+        file_path=f"/uploads/{filename}",
+        image_type=image_type,
+    )
+    db.add(image)
+    db.commit()
+    db.refresh(image)
+    return image

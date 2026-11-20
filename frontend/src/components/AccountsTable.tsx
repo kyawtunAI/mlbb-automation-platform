@@ -8,6 +8,7 @@
  */
 
 import { useState } from "react";
+import Link from "next/link";
 import { Account, updateStatus } from "@/lib/api";
 
 const STATUSES: Account["status"][] = ["Available", "Reserved", "Sold"];
@@ -67,7 +68,14 @@ export default function AccountsTable({
           {accounts.map((a) => (
             <tr key={a.id} className="hover:bg-gray-50">
               <td className="px-4 py-3 text-gray-400">#{a.id}</td>
-              <td className="px-4 py-3 font-medium">{a.title ?? "—"}</td>
+              <td className="px-4 py-3 font-medium">
+                <Link
+                  href={`/dashboard/accounts/${a.id}`}
+                  className="text-blue-600 hover:underline"
+                >
+                  {a.title ?? "—"}
+                </Link>
+              </td>
               <td className="px-4 py-3">{a.rank ?? "—"}</td>
               <td className="px-4 py-3">{a.level ?? "—"}</td>
               <td className="px-4 py-3">{a.skin_count ?? 0}</td>

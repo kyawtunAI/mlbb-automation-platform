@@ -37,3 +37,15 @@ class Account(Base):
     notes             = Column(Text)
     created_at        = Column(TIMESTAMP(timezone=True), server_default=func.now())
     updated_at        = Column(TIMESTAMP(timezone=True), server_default=func.now())
+
+
+class Image(Base):
+    __tablename__ = "images"
+
+    id         = Column(Integer, primary_key=True, index=True)
+    account_id = Column(Integer, nullable=False)
+    file_path  = Column(Text, nullable=False)   # web path, e.g. /uploads/abc.png
+    image_type = Column(Text)                   # e.g. 'profile', 'skins'
+    created_at = Column(TIMESTAMP(timezone=True), server_default=func.now())
+    # Note: the 'embedding' column (for AI image search) exists in the table
+    # but we do not use it until Phase 6, so we leave it out here.

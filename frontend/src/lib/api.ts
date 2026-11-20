@@ -40,10 +40,56 @@ export type NewAccount = {
   notes?: string;
 };
 
+// One uploaded screenshot.
+export type AccountImage = {
+  id: number;
+  account_id: number;
+  file_path: string; // e.g. /uploads/abc.png
+  image_type: string | null;
+  created_at: string;
+};
+
+// Build a full URL for an uploaded file (so the browser can show it).
+export function fileUrl(path: string): string {
+  return `${API_URL}${path}`;
+}
+
 // Get all accounts.
 export async function getAccounts(): Promise<Account[]> {
   const res = await fetch(`${API_URL}/accounts`, { cache: "no-store" });
   if (!res.ok) throw new Error("Failed to load accounts");
+  return res.json();
+}
+
+// Get one account by id.
+export async function getAccount(id: number): Promise<Account> {
+  const res = await fetch(`${API_URL}/accounts/${id}`, { cache: "no-store" });
+  if (!res.ok) throw new Error("Failed to load account");
+  return res.json();
+}
+
+// Get all screenshots for one account.
+export async function getImages(accountId: number): Promise<AccountImage[]> {
+  const res = await fetch(`${API_URL}/accounts/${accountId}/images`, {
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error("Failed to load images");
+  return res.json();
+}
+
+// Upload one screenshot for an account. (Needs login.)
+export async function uploadImage(
+  accountId: number,
+  file: File,
+): Promise<AccountImage> {
+  const formData = new FormData();
+  formData.append("file", file);
+  const res = await fetch(`${API_URL}/accounts/${accountId}/images`, {
+    method: "POST",
+    headers: { ...authHeaders() }, // no Content-Type: the browser sets it for files
+    body: formData,
+  });
+  if (!res.ok) throw new Error("Upload failed");
   return res.json();
 }
 

@@ -9,3 +9,4 @@ pydantic==2.10.4           # checks/validates the data shape
 python-dotenv==1.0.1       # reads settings from the .env file
 bcrypt==4.2.1              # safely scrambles (hashes) passwords
 pyjwt==2.10.1             # creates login tokens (JWT)
+python-multipart==0.0.20  # lets the API receive uploaded files

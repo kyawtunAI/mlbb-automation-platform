@@ -162,6 +162,27 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Phase 4 — Screenshot Upload
+- **Date:** 2026-11-20
+- **What we did:** Sellers can now open an account's detail page, upload screenshots, and see them in a gallery. Images are saved to a local folder and linked to the account in the database.
+- **Why we did it:** Screenshots are the raw material for everything later — OCR (Phase 5) reads text from them, and skin recognition (Phase 6) detects skins from them. First we need to store and show them.
+- **Files/Tools used:**
+  - Backend: `Image` model, new endpoints `POST /accounts/{id}/images` (upload, login required) and `GET /accounts/{id}/images` (list). Images are served at `/uploads/...`. New package `python-multipart`.
+  - Storage: files saved in the project `uploads/` folder with unique names (the image files are NOT pushed to GitHub).
+  - Frontend: `frontend/src/app/dashboard/accounts/[id]/page.tsx` — account detail page with an upload button and image gallery. The account title in the dashboard table now links here.
+  - `frontend/src/lib/api.ts` — new functions `getAccount`, `getImages`, `uploadImage`, `fileUrl`.
+- **How to test it:**
+  1. Log in → on the dashboard, click an account's **title**.
+  2. On the detail page, use **Upload screenshots** to pick an image.
+  3. It appears in the gallery below. Click it to open full size.
+- **Result:** ✅ Done and tested. Upload is blocked without login (403), works with login, the file is saved and served (HTTP 200), linked to the account, and shown on the detail page.
+- **Notes:**
+  - Only image files are accepted (png/jpg/jpeg/webp/gif).
+  - Uploaded files live in `uploads/` locally. For the real cloud version (Phase 10) we would move these to cloud storage.
+  - The `images` table already has an `embedding` column for AI search; we leave it empty until Phase 6.
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |
@@ -170,7 +191,7 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 | Phase 1 — Database | ✅ Done | PostgreSQL 16 + pgvector 0.8.7 in Docker; 7 tables; test data OK |
 | Phase 2 — Backend API | ✅ Done | FastAPI + SQLAlchemy; 6 endpoints tested OK; DB moved to port 5433 |
 | Phase 3 — Website Login & Dashboard | ✅ Done | Dashboard + signup/login/logout (JWT + bcrypt); tested in browser |
-| Phase 4 — Screenshot Upload | ⬜ Not started | |
+| Phase 4 — Screenshot Upload | ✅ Done | Upload + gallery on account detail page; files served at /uploads |
 | Phase 5 — OCR | ⬜ Not started | |
 | Phase 6 — Skin Recognition | ⬜ Not started | |
 | Phase 7 — AI Listing Generator | ⬜ Not started | |

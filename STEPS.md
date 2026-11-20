@@ -76,12 +76,12 @@ The chatbot must NEVER show Reserved or Sold as Available.
 
 ## PHASE 4 — Screenshot Upload
 
-- [ ] 4.1 Add an upload button on the website
-- [ ] 4.2 Save uploaded images to storage (local folder first)
-- [ ] 4.3 Link each image to its account in the database
-- [ ] 4.4 Show uploaded screenshots next to the account
+- [x] 4.1 Add an upload button on the website ✅ (on each account's detail page)
+- [x] 4.2 Save uploaded images to storage (local folder first) ✅ (uploads/ folder)
+- [x] 4.3 Link each image to its account in the database ✅ (images table)
+- [x] 4.4 Show uploaded screenshots next to the account ✅ (gallery on detail page)
 
-**Done when:** Seller uploads screenshots and sees them saved.
+**Done when:** Seller uploads screenshots and sees them saved. ✅ DONE
 
 ---
 
@@ -177,7 +177,7 @@ AND you can easily add more skins to the library over time without changing code
 - [x] Phase 1 — Database ✅
 - [x] Phase 2 — Backend API ✅
 - [x] Phase 3 — Website Login & Dashboard ✅
-- [ ] Phase 4 — Screenshot Upload
+- [x] Phase 4 — Screenshot Upload ✅
 - [ ] Phase 5 — OCR
 - [ ] Phase 6 — Skin Recognition
 - [ ] Phase 7 — AI Listing Generator
