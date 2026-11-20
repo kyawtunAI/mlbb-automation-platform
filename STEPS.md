@@ -63,15 +63,14 @@ The chatbot must NEVER show Reserved or Sold as Available.
 ## PHASE 3 — Website: Login & Dashboard
 
 - [x] 3.1 Set up a Next.js project ✅ (Next.js 16 + Tailwind v4)
-- [ ] 3.2 Build the Login and Signup pages for sellers ⏳ (next)
-- [ ] 3.3 Add user authentication (secure login) ⏳ (next — needs backend auth too)
+- [x] 3.2 Build the Login and Signup pages for sellers ✅
+- [x] 3.3 Add user authentication (secure login) ✅ (JWT token + bcrypt password hashing)
 - [x] 3.4 Build the Dashboard page (table showing all accounts) ✅
 - [x] 3.5 Build a form to manually add an account (level, rank, price) ✅
 - [x] 3.6 Add buttons to change status (Available / Reserved / Sold) ✅
 
-**Done when:** A seller can log in and manage accounts by hand.
-**Progress:** The dashboard works end-to-end (add + list + status change, tested in the browser).
-Login & authentication (3.2, 3.3) are the remaining part of this phase.
+**Done when:** A seller can log in and manage accounts by hand. ✅ DONE
+**This is now a usable product:** sign up → log in → manage accounts → log out, all tested in the browser.
 
 ---
 
@@ -177,7 +176,7 @@ AND you can easily add more skins to the library over time without changing code
 - [ ] Phase 0 — Tools & Setup
 - [x] Phase 1 — Database ✅
 - [x] Phase 2 — Backend API ✅
-- [ ] Phase 3 — Website Login & Dashboard
+- [x] Phase 3 — Website Login & Dashboard ✅
 - [ ] Phase 4 — Screenshot Upload
 - [ ] Phase 5 — OCR
 - [ ] Phase 6 — Skin Recognition

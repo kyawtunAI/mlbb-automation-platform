@@ -13,6 +13,39 @@ from typing import Optional, Literal
 from pydantic import BaseModel
 
 
+# ---------- Users / Login ----------
+
+# Data to create a new user (sign up).
+class UserCreate(BaseModel):
+    username: str
+    email: Optional[str] = None
+    password: str
+
+
+# Data we send back about a user (never includes the password).
+class UserOut(BaseModel):
+    id: int
+    username: str
+    email: Optional[str] = None
+    role: str
+
+    class Config:
+        from_attributes = True
+
+
+# Data to log in.
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
+
+# What the API returns after a successful login.
+class Token(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserOut
+
+
 # Data the user SENDS to create a new account.
 class AccountCreate(BaseModel):
     title: Optional[str] = None

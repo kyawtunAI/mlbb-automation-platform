@@ -138,6 +138,30 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Phase 3 (Part 2) — Login & Authentication
+- **Date:** 2026-11-20
+- **What we did:** Added secure login. Sellers can now sign up, log in, and log out. The dashboard is protected (you must log in to see it), and adding or changing accounts now requires being logged in.
+- **Why we did it:** Without login, anyone could change your accounts. Login makes the platform safe and ties each account to the seller who created it.
+- **How the security works (simple):**
+  - Passwords are **hashed** with bcrypt before saving — we never store the real password.
+  - On login, the backend gives the browser a **token** (JWT). The browser sends this token with every protected request to prove who you are.
+  - The token is saved in the browser so you stay logged in until you log out.
+- **Files/Tools used:**
+  - Backend: `backend/app/auth.py` (hashing + tokens), new endpoints in `main.py` (`/auth/register`, `/auth/login`, `/auth/me`), `User` model, new packages `bcrypt` + `pyjwt`, and a `SECRET_KEY` in `backend/.env`.
+  - Frontend: `frontend/src/lib/auth.ts` (remembers login), `frontend/src/app/login/page.tsx`, `frontend/src/app/signup/page.tsx`, and a login-guard + logout button on the dashboard.
+- **How to test it:**
+  1. Open **http://localhost:3000** → Sign up (or log in).
+  2. You land on the dashboard and can add/change accounts.
+  3. Click **Log out** → you are sent back to the login page.
+  4. Try opening `/dashboard` while logged out → it sends you to login.
+- **Result:** ✅ Done and tested in the browser. Register, login (right and wrong password), protected create (blocked without login, works with login), dashboard guard, and logout all work.
+- **Notes:**
+  - Reading accounts (`GET /accounts`) is still open on purpose — the customer chatbot (Phase 9) will need to read available accounts. Only **writing** (create/change) needs login.
+  - The old seed user `test_seller` cannot log in (its password was a fake placeholder). Create a real account via Sign up.
+  - Test login made during build: username `seller1`, password `mypassword123` (local only).
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |
@@ -145,7 +169,7 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 | Phase 0 — Tools & Setup | ✅ Done | On GitHub (kyawtunAI, private). Postman/VS Code optional for later |
 | Phase 1 — Database | ✅ Done | PostgreSQL 16 + pgvector 0.8.7 in Docker; 7 tables; test data OK |
 | Phase 2 — Backend API | ✅ Done | FastAPI + SQLAlchemy; 6 endpoints tested OK; DB moved to port 5433 |
-| Phase 3 — Website Login & Dashboard | 🟨 In progress | Dashboard works (add/list/status); login + auth still to do |
+| Phase 3 — Website Login & Dashboard | ✅ Done | Dashboard + signup/login/logout (JWT + bcrypt); tested in browser |
 | Phase 4 — Screenshot Upload | ⬜ Not started | |
 | Phase 5 — OCR | ⬜ Not started | |
 | Phase 6 — Skin Recognition | ⬜ Not started | |

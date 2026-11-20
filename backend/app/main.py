@@ -24,6 +24,12 @@ from sqlalchemy import text
 
 from .database import get_db
 from . import models, schemas
+from .auth import (
+    hash_password,
+    verify_password,
+    create_access_token,
+    get_current_user,
+)
 
 app = FastAPI(title="MLBB Account API", version="0.1.0")
 
@@ -49,10 +55,62 @@ def health(db: Session = Depends(get_db)):
     return {"status": "ok", "database": "connected"}
 
 
+# ====================  LOGIN / SIGN UP  ====================
+
+@app.post("/auth/register", response_model=schemas.UserOut, status_code=201)
+def register(payload: schemas.UserCreate, db: Session = Depends(get_db)):
+    """Create a new seller account."""
+    taken = (
+        db.query(models.User)
+        .filter(models.User.username == payload.username)
+        .first()
+    )
+    if taken:
+        raise HTTPException(status_code=400, detail="Username already taken")
+
+    user = models.User(
+        username=payload.username,
+        email=payload.email,
+        password_hash=hash_password(payload.password),
+        role="seller",
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    return user
+
+
+@app.post("/auth/login", response_model=schemas.Token)
+def login(payload: schemas.LoginRequest, db: Session = Depends(get_db)):
+    """Log in with username + password, and get a login token."""
+    user = (
+        db.query(models.User)
+        .filter(models.User.username == payload.username)
+        .first()
+    )
+    if not user or not verify_password(payload.password, user.password_hash):
+        raise HTTPException(status_code=401, detail="Wrong username or password")
+
+    token = create_access_token(user.id)
+    return {"access_token": token, "token_type": "bearer", "user": user}
+
+
+@app.get("/auth/me", response_model=schemas.UserOut)
+def me(current_user: models.User = Depends(get_current_user)):
+    """Return the currently logged-in user."""
+    return current_user
+
+
 @app.post("/accounts", response_model=schemas.AccountOut, status_code=201)
-def create_account(payload: schemas.AccountCreate, db: Session = Depends(get_db)):
-    """Add a new MLBB account to the database."""
-    account = models.Account(**payload.model_dump())
+def create_account(
+    payload: schemas.AccountCreate,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),  # must be logged in
+):
+    """Add a new MLBB account to the database (seller must be logged in)."""
+    data = payload.model_dump()
+    data["seller_id"] = current_user.id  # the account belongs to the logged-in seller
+    account = models.Account(**data)
     db.add(account)
     db.commit()
     db.refresh(account)
@@ -92,8 +150,9 @@ def update_account_status(
     account_id: int,
     payload: schemas.AccountStatusUpdate,
     db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),  # must be logged in
 ):
-    """Change an account's status to Available, Reserved, or Sold."""
+    """Change an account's status to Available, Reserved, or Sold (login required)."""
     account = db.get(models.Account, account_id)
     if not account:
         raise HTTPException(status_code=404, detail="Account not found")

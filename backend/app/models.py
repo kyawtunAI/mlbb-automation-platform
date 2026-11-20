@@ -10,6 +10,17 @@ from sqlalchemy import Column, Integer, Text, Numeric, TIMESTAMP, func
 from .database import Base
 
 
+class User(Base):
+    __tablename__ = "users"
+
+    id            = Column(Integer, primary_key=True, index=True)
+    username      = Column(Text, unique=True, nullable=False)
+    email         = Column(Text, unique=True)
+    password_hash = Column(Text, nullable=False)   # scrambled password, never the real one
+    role          = Column(Text, nullable=False, default="seller")  # 'seller' or 'admin'
+    created_at    = Column(TIMESTAMP(timezone=True), server_default=func.now())
+
+
 class Account(Base):
     __tablename__ = "accounts"
 

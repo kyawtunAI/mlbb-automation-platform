@@ -5,6 +5,8 @@
  * One place for all API calls keeps the code tidy.
  */
 
+import { authHeaders, AuthUser } from "./auth";
+
 // The address of the backend. Comes from .env.local (NEXT_PUBLIC_API_URL).
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
@@ -45,27 +47,61 @@ export async function getAccounts(): Promise<Account[]> {
   return res.json();
 }
 
-// Create a new account.
+// Create a new account. (Needs login — we add the token header.)
 export async function createAccount(data: NewAccount): Promise<Account> {
   const res = await fetch(`${API_URL}/accounts`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify(data),
   });
   if (!res.ok) throw new Error("Failed to create account");
   return res.json();
 }
 
-// Change an account's status (Available / Reserved / Sold).
+// Change an account's status (Available / Reserved / Sold). (Needs login.)
 export async function updateStatus(
   id: number,
   status: Account["status"],
 ): Promise<Account> {
   const res = await fetch(`${API_URL}/accounts/${id}`, {
     method: "PUT",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify({ status }),
   });
   if (!res.ok) throw new Error("Failed to update status");
+  return res.json();
+}
+
+// ---------- Login / Sign up ----------
+
+// Log in. Returns the token and user.
+export async function login(
+  username: string,
+  password: string,
+): Promise<{ access_token: string; token_type: string; user: AuthUser }> {
+  const res = await fetch(`${API_URL}/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
+  if (!res.ok) throw new Error("Wrong username or password");
+  return res.json();
+}
+
+// Sign up (create a new seller account).
+export async function register(
+  username: string,
+  email: string,
+  password: string,
+): Promise<AuthUser> {
+  const res = await fetch(`${API_URL}/auth/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, email: email || undefined, password }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => null);
+    throw new Error(data?.detail ?? "Could not create account");
+  }
   return res.json();
 }

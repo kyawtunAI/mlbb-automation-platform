@@ -15,12 +15,20 @@ export default function Home() {
       <p className="mt-4 text-gray-600">
         Manage your MLBB accounts, listings, and sales — all in one place.
       </p>
-      <Link
-        href="/dashboard"
-        className="mt-8 rounded-md bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-700"
-      >
-        Open Dashboard →
-      </Link>
+      <div className="mt-8 flex gap-3">
+        <Link
+          href="/login"
+          className="rounded-md bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-700"
+        >
+          Log in
+        </Link>
+        <Link
+          href="/signup"
+          className="rounded-md border border-gray-300 px-6 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-100"
+        >
+          Sign up
+        </Link>
+      </div>
     </main>
   );
 }

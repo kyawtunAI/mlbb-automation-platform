@@ -11,14 +11,35 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Account, getAccounts } from "@/lib/api";
+import { getToken, getUser, clearAuth, AuthUser } from "@/lib/auth";
 import AddAccountForm from "@/components/AddAccountForm";
 import AccountsTable from "@/components/AccountsTable";
 
 export default function DashboardPage() {
+  const router = useRouter();
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [checkingAuth, setCheckingAuth] = useState(true);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // If not logged in, send the user to the login page.
+  useEffect(() => {
+    if (!getToken()) {
+      router.replace("/login");
+    } else {
+      setUser(getUser());
+      setCheckingAuth(false);
+    }
+  }, [router]);
+
+  // Log out: forget the token and go to login.
+  function logout() {
+    clearAuth();
+    router.replace("/login");
+  }
 
   // Load accounts from the API.
   const load = useCallback(async () => {
@@ -35,10 +56,17 @@ export default function DashboardPage() {
     }
   }, []);
 
-  // Load once when the page opens.
+  // Load accounts once we know the user is logged in.
   useEffect(() => {
-    load();
-  }, [load]);
+    if (!checkingAuth) {
+      load();
+    }
+  }, [checkingAuth, load]);
+
+  // While we check the login, show nothing (avoids a flash of the page).
+  if (checkingAuth) {
+    return <p className="py-20 text-center text-gray-500">Loading…</p>;
+  }
 
   // Count how many of each status (for the summary cards).
   const count = (s: Account["status"]) =>
@@ -46,11 +74,28 @@ export default function DashboardPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
-      <header className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">
-          MLBB Account Dashboard
-        </h1>
-        <p className="text-sm text-gray-500">Manage your accounts in one place.</p>
+      <header className="mb-6 flex items-start justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">
+            MLBB Account Dashboard
+          </h1>
+          <p className="text-sm text-gray-500">
+            Manage your accounts in one place.
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          {user && (
+            <span className="text-sm text-gray-600">
+              Hi, <strong>{user.username}</strong>
+            </span>
+          )}
+          <button
+            onClick={logout}
+            className="rounded border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100"
+          >
+            Log out
+          </button>
+        </div>
       </header>
 
       {/* Summary cards */}
