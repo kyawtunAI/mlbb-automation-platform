@@ -87,14 +87,15 @@ The chatbot must NEVER show Reserved or Sold as Available.
 
 ## PHASE 5 — OCR (Read Text from Screenshots) — First Easy AI
 
-- [ ] 5.1 Choose an OCR tool (Tesseract or OCR API)
-- [ ] 5.2 Read account level from a screenshot
-- [ ] 5.3 Read rank from a screenshot
-- [ ] 5.4 Read collection points from a screenshot
-- [ ] 5.5 Auto-fill the account form with these numbers
-- [ ] 5.6 Let the seller correct any mistakes
+- [x] 5.1 Choose an OCR tool (Tesseract or OCR API) ✅ (RapidOCR — pip only, no Tesseract install, runs offline)
+- [x] 5.2 Read account level from a screenshot ✅
+- [x] 5.3 Read rank from a screenshot ✅ (matches the 10 MLBB ranks; longest name wins)
+- [x] 5.4 Read collection points from a screenshot ✅
+- [x] 5.5 Auto-fill the account form with these numbers ✅ (editable boxes on the account page)
+- [x] 5.6 Let the seller correct any mistakes ✅ (fix the boxes, then "Save to account")
 
-**Done when:** Upload a screenshot → level and rank fill in automatically.
+**Done when:** Upload a screenshot → level and rank fill in automatically. ✅ DONE
+**This is your first AI feature:** the computer reads the screenshot and fills the form for you.
 
 ---
 
@@ -178,7 +179,7 @@ AND you can easily add more skins to the library over time without changing code
 - [x] Phase 2 — Backend API ✅
 - [x] Phase 3 — Website Login & Dashboard ✅
 - [x] Phase 4 — Screenshot Upload ✅
-- [ ] Phase 5 — OCR
+- [x] Phase 5 — OCR ✅
 - [ ] Phase 6 — Skin Recognition
 - [ ] Phase 7 — AI Listing Generator
 - [ ] Phase 8 — Telegram with n8n

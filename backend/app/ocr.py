@@ -1,0 +1,124 @@
+"""
+ocr.py
+------
+Phase 5 — OCR (reading text from a screenshot).
+
+What this file does, in simple words:
+  1. It looks at an uploaded screenshot.
+  2. It reads ALL the text it can find (this is "OCR").
+  3. It tries to guess three useful things:
+        - the account LEVEL      (a number)
+        - the RANK               (e.g. Mythic, Legend)
+        - the COLLECTION POINTS  (a number)
+  4. It returns those guesses, PLUS the raw text it read,
+     so the seller can check and fix any mistakes (step 5.6).
+
+We use RapidOCR. It needs NO separate install (no Tesseract),
+and it runs fully offline on this computer.
+"""
+
+import re
+from functools import lru_cache
+from typing import Optional, List, Dict
+
+# The ranks used in Mobile Legends, from lowest to highest.
+# We match the screenshot text against these words.
+KNOWN_RANKS = [
+    "Warrior",
+    "Elite",
+    "Master",
+    "Grandmaster",
+    "Epic",
+    "Legend",
+    "Mythic",
+    "Mythical Honor",
+    "Mythical Glory",
+    "Mythical Immortal",
+]
+
+
+@lru_cache(maxsize=1)
+def _get_engine():
+    """
+    Load the OCR engine ONCE and reuse it (loading is slow).
+    lru_cache makes sure we only build it the first time.
+    """
+    from rapidocr_onnxruntime import RapidOCR
+
+    return RapidOCR()
+
+
+def read_text_lines(image_path: str) -> List[str]:
+    """Read every line of text found in the image."""
+    engine = _get_engine()
+    result, _ = engine(image_path)
+    if not result:
+        return []
+    # Each item looks like: [box_points, text, confidence_score]
+    return [item[1] for item in result if len(item) >= 2 and item[1]]
+
+
+def _find_rank(full_text: str) -> Optional[str]:
+    """Find a rank name inside the text (longest match wins)."""
+    text_low = full_text.lower()
+    found = None
+    # Check longer names first so "Mythical Glory" beats "Mythic".
+    for rank in sorted(KNOWN_RANKS, key=len, reverse=True):
+        if rank.lower() in text_low:
+            found = rank
+            break
+    return found
+
+
+def _find_level(lines: List[str], full_text: str) -> Optional[int]:
+    """Find the account level, e.g. 'Lv.72' or 'Level 72'."""
+    # Pattern: the word level / lv, then a number.
+    m = re.search(r"(?:level|lv)\s*[.:]?\s*(\d{1,3})", full_text, re.IGNORECASE)
+    if m:
+        return int(m.group(1))
+    return None
+
+
+def _find_collection_points(lines: List[str], full_text: str) -> Optional[int]:
+    """
+    Find collection points. We look for the word 'collection' (or 'points')
+    and grab the number that appears near it.
+    """
+    for i, line in enumerate(lines):
+        if "collection" in line.lower() or "points" in line.lower():
+            # Try a number on the SAME line first.
+            m = re.search(r"(\d{1,5})", line)
+            if m:
+                return int(m.group(1))
+            # Otherwise try the NEXT line (number often sits below the label).
+            if i + 1 < len(lines):
+                m2 = re.search(r"(\d{1,5})", lines[i + 1])
+                if m2:
+                    return int(m2.group(1))
+    return None
+
+
+def extract_account_fields(image_path: str) -> Dict:
+    """
+    Main function: read the screenshot and return our best guesses.
+
+    Returns a dictionary like:
+      {
+        "level": 72,
+        "rank": "Mythic",
+        "collection_points": 345,
+        "raw_text": "all text we read...",
+        "lines": ["line1", "line2", ...]
+      }
+    Any field we could not find is None, so the seller can fill it in.
+    """
+    lines = read_text_lines(image_path)
+    full_text = " ".join(lines)
+
+    return {
+        "level": _find_level(lines, full_text),
+        "rank": _find_rank(full_text),
+        "collection_points": _find_collection_points(lines, full_text),
+        "raw_text": full_text,
+        "lines": lines,
+    }

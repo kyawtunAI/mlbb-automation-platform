@@ -49,6 +49,15 @@ export type AccountImage = {
   created_at: string;
 };
 
+// What the OCR (screenshot reader) sends back.
+export type OcrResult = {
+  level: number | null;
+  rank: string | null;
+  collection_points: number | null;
+  raw_text: string;
+  lines: string[];
+};
+
 // Build a full URL for an uploaded file (so the browser can show it).
 export function fileUrl(path: string): string {
   return `${API_URL}${path}`;
@@ -115,6 +124,37 @@ export async function updateStatus(
     body: JSON.stringify({ status }),
   });
   if (!res.ok) throw new Error("Failed to update status");
+  return res.json();
+}
+
+// Update any fields of an account (used to apply OCR suggestions). (Needs login.)
+export async function updateAccount(
+  id: number,
+  fields: Partial<NewAccount>,
+): Promise<Account> {
+  const res = await fetch(`${API_URL}/accounts/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify(fields),
+  });
+  if (!res.ok) throw new Error("Failed to update account");
+  return res.json();
+}
+
+// Read text from an account's screenshot (AI OCR). (Needs login.)
+export async function scanScreenshot(
+  accountId: number,
+  imageId?: number,
+): Promise<OcrResult> {
+  const url =
+    imageId != null
+      ? `${API_URL}/accounts/${accountId}/ocr?image_id=${imageId}`
+      : `${API_URL}/accounts/${accountId}/ocr`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { ...authHeaders() },
+  });
+  if (!res.ok) throw new Error("Could not read the screenshot");
   return res.json();
 }
 

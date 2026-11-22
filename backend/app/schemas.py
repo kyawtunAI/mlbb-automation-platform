@@ -65,6 +65,29 @@ class AccountStatusUpdate(BaseModel):
     status: Literal["Available", "Reserved", "Sold"]
 
 
+# Data the user SENDS to update an account. Every field is optional,
+# so the website can change just the status, OR apply OCR suggestions
+# (level, rank, collection points) — whatever it includes gets updated.
+class AccountUpdate(BaseModel):
+    title: Optional[str] = None
+    level: Optional[int] = None
+    rank: Optional[str] = None
+    collection_points: Optional[int] = None
+    skin_count: Optional[int] = None
+    price: Optional[Decimal] = None
+    notes: Optional[str] = None
+    status: Optional[Literal["Available", "Reserved", "Sold"]] = None
+
+
+# What the OCR endpoint SENDS BACK: its best guesses from a screenshot.
+class OCRResult(BaseModel):
+    level: Optional[int] = None
+    rank: Optional[str] = None
+    collection_points: Optional[int] = None
+    raw_text: str = ""
+    lines: list[str] = []
+
+
 # Data the API SENDS BACK about an account.
 class ImageOut(BaseModel):
     id: int

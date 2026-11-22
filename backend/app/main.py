@@ -26,7 +26,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import text
 
 from .database import get_db
-from . import models, schemas
+from . import models, schemas, ocr
 from .auth import (
     hash_password,
     verify_password,
@@ -156,17 +156,28 @@ def get_account(account_id: int, db: Session = Depends(get_db)):
 
 
 @app.put("/accounts/{account_id}", response_model=schemas.AccountOut)
-def update_account_status(
+def update_account(
     account_id: int,
-    payload: schemas.AccountStatusUpdate,
+    payload: schemas.AccountUpdate,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),  # must be logged in
 ):
-    """Change an account's status to Available, Reserved, or Sold (login required)."""
+    """
+    Update an account (login required).
+
+    Every field is optional. The website can send just {status} to change
+    the status, OR send level/rank/collection_points to apply what the OCR
+    read from a screenshot. Only the fields we send get changed.
+    """
     account = db.get(models.Account, account_id)
     if not account:
         raise HTTPException(status_code=404, detail="Account not found")
-    account.status = payload.status
+
+    # exclude_unset=True => only update the fields the website actually sent.
+    changes = payload.model_dump(exclude_unset=True)
+    for field, value in changes.items():
+        setattr(account, field, value)
+
     db.commit()
     db.refresh(account)
     return account
@@ -231,3 +242,51 @@ async def upload_image(
     db.commit()
     db.refresh(image)
     return image
+
+
+# ====================  OCR (read text from a screenshot)  ====================
+
+@app.post("/accounts/{account_id}/ocr", response_model=schemas.OCRResult)
+def scan_account_screenshot(
+    account_id: int,
+    image_id: Optional[int] = None,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),  # must be logged in
+):
+    """
+    Read text from one of the account's screenshots (login required).
+
+    If image_id is given, we scan THAT screenshot.
+    Otherwise we scan the MOST RECENT screenshot for the account.
+    We return our best guesses for level, rank, and collection points,
+    plus the raw text, so the seller can check and fix them.
+    """
+    account = db.get(models.Account, account_id)
+    if account is None:
+        raise HTTPException(status_code=404, detail="Account not found")
+
+    # Pick which screenshot to read.
+    query = db.query(models.Image).filter(models.Image.account_id == account_id)
+    if image_id is not None:
+        image = query.filter(models.Image.id == image_id).first()
+    else:
+        image = query.order_by(models.Image.id.desc()).first()
+
+    if image is None:
+        raise HTTPException(
+            status_code=404,
+            detail="No screenshot found. Upload a screenshot first.",
+        )
+
+    # Turn "/uploads/abc.png" into the real file path on this computer.
+    filename = Path(image.file_path).name
+    disk_path = UPLOAD_DIR / filename
+    if not disk_path.exists():
+        raise HTTPException(status_code=404, detail="Screenshot file is missing")
+
+    try:
+        fields = ocr.extract_account_fields(str(disk_path))
+    except Exception as exc:  # keep the API alive even if OCR fails
+        raise HTTPException(status_code=500, detail=f"Could not read the image: {exc}")
+
+    return fields

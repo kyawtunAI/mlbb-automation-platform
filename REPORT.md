@@ -183,6 +183,35 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Phase 5 — OCR (Read Text from Screenshots) — First AI Feature
+- **Date:** 2026-11-23
+- **What we did:** The computer can now **read a screenshot by itself**. On an account's detail page there is a new "🤖 Read details from screenshot (AI)" button. It reads the newest screenshot and fills in three things automatically: **level**, **rank**, and **collection points**. The seller can fix any value, then click **Save to account**.
+- **Why we did it:** Typing account details by hand is slow and easy to get wrong. OCR ("Optical Character Recognition") lets the computer read the numbers straight from the screenshot. This is the first real AI step, and it makes adding accounts much faster.
+- **Which OCR tool we picked (step 5.1):** **RapidOCR**.
+  - Installs with one command (`pip install rapidocr-onnxruntime`) — **no separate Tesseract install** needed.
+  - Runs **fully offline** on your computer (free, private, no API key).
+  - If it ever struggles with game fonts, we can swap it later without changing the rest of the code.
+- **Files/Tools used:**
+  - Backend: `backend/app/ocr.py` — reads all text from the image, then finds the level (e.g. "Level 72"), the rank (matches the 10 MLBB ranks, longest name wins so "Mythical Glory" beats "Mythic"), and the collection points (number near the word "Collection").
+  - Backend: new endpoint `POST /accounts/{id}/ocr` (login required) returns the AI's guesses + the raw text it read.
+  - Backend: the update endpoint `PUT /accounts/{id}` now accepts any fields, so the website can save the OCR results onto the account. New schemas `AccountUpdate` and `OCRResult`.
+  - Frontend: `frontend/src/app/dashboard/accounts/[id]/page.tsx` — the AI button, the editable suggestion boxes (Level / Rank / Collection points), a "Show all text the AI read" view, and "Save to account".
+  - Frontend: `frontend/src/lib/api.ts` — new functions `scanScreenshot` and `updateAccount`, and the `OcrResult` type.
+- **How to test it:**
+  1. Log in → open an account → upload a clear screenshot (one showing level, rank, collection points).
+  2. Click **Read newest screenshot**. The boxes fill with what the AI read.
+  3. Fix anything that is wrong, then click **Save to account**. The account header updates.
+- **Result:** ✅ Done and tested **three ways**:
+  1. Ran OCR directly on a test image → read level 72, rank "Mythical Glory", points 345 correctly.
+  2. Full API flow (login → upload → scan → save) → account updated correctly; scanning without login is blocked (403).
+  3. In the browser → clicked the button, the boxes pre-filled, and "Save to account" worked.
+- **Notes:**
+  - The AI only **suggests** — the seller always has the final say (step 5.6). This keeps the data trustworthy.
+  - First scan after starting the backend is a little slower (the AI model loads once), then it's fast.
+  - Also fixed a small Next.js 16 warning by wrapping the detail page in `<Suspense>`.
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |
@@ -192,7 +221,7 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 | Phase 2 — Backend API | ✅ Done | FastAPI + SQLAlchemy; 6 endpoints tested OK; DB moved to port 5433 |
 | Phase 3 — Website Login & Dashboard | ✅ Done | Dashboard + signup/login/logout (JWT + bcrypt); tested in browser |
 | Phase 4 — Screenshot Upload | ✅ Done | Upload + gallery on account detail page; files served at /uploads |
-| Phase 5 — OCR | ⬜ Not started | |
+| Phase 5 — OCR | ✅ Done | RapidOCR (no Tesseract install); reads level/rank/CP; seller can fix; tested 3 ways |
 | Phase 6 — Skin Recognition | ⬜ Not started | |
 | Phase 7 — AI Listing Generator | ⬜ Not started | |
 | Phase 8 — Telegram with n8n | ⬜ Not started | |

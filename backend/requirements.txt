@@ -10,3 +10,7 @@ python-dotenv==1.0.1       # reads settings from the .env file
 bcrypt==4.2.1              # safely scrambles (hashes) passwords
 pyjwt==2.10.1             # creates login tokens (JWT)
 python-multipart==0.0.20  # lets the API receive uploaded files
+
+# Phase 5 — OCR (reading text from screenshots)
+rapidocr-onnxruntime==1.4.4  # reads text from images; no Tesseract install needed
+pillow==12.3.0               # opens/handles image files
