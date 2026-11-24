@@ -110,12 +110,12 @@ The chatbot must NEVER show Reserved or Sold as Available.
 > We removed the earlier image-matching (CLIP) approach for this reason. Reading
 > text scales to all 1000+ skins and to new skins automatically.
 
-- [ ] 6.1 Build a **text catalog** of all skins (skin name, hero, rarity) — compiled from community/open skin lists, stored as data (NOT images)
+- [x] 6.1 Build the **hero catalog** (anchor list) + badge list ✅ (`backend/app/data/heroes.txt` + `skin_badges.txt`). We match hero names to find each skin — a full 1000-skin name list for totals is optional and can be added later.
 - [ ] 6.2 Build a **text catalog** of recall effects (and the other In-Match effects)
-- [ ] 6.3 Seller turns ON the **"Owned"** filter, then screenshots each Collection page (Skins tabs + Recall Effect tabs)
-- [ ] 6.4 OCR reads the **skin names, hero names, and rarity** from each screenshot
-- [ ] 6.5 **Match** the read names to the catalog (fix small OCR mistakes, remove duplicates, fill in rarity)
-- [ ] 6.6 Save the owned skins to the account, **count** them, and let the seller confirm/fix
+- [x] 6.3 Seller turns ON the **"Owned"** filter, screenshots a Collection page, uploads it ✅ (the website tells them to)
+- [x] 6.4 OCR reads the **skin names, hero names, and rarity** from the screenshot ✅ (tested on real screenshots — 100% on skin + hero)
+- [x] 6.5 **Pair** each skin with its hero (anchor match) and remove duplicates ✅ (fuller skin-name spell-check vs a catalog is a later refinement)
+- [x] 6.6 Save the owned skins to the account, **count** them (updates `skin_count`), seller reviews with tick-boxes ✅
 - [ ] 6.7 Read owned **recall effects** the same way (OCR + catalog)
 - [ ] 6.8 Read **current rank + highest rank** from the profile screenshot (OCR)
 

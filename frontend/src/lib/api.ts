@@ -194,6 +194,41 @@ export async function confirmSkin(
   return res.json();
 }
 
+// One skin read from a collection screenshot (before saving).
+export type SkinRead = {
+  skin_name: string;
+  hero_name: string | null;
+  rarity: string | null;
+};
+
+// Read the owned skins from an account's newest collection screenshot. (Needs login.)
+export async function readSkins(
+  accountId: number,
+  imageId?: number,
+): Promise<SkinRead[]> {
+  const url =
+    imageId != null
+      ? `${API_URL}/accounts/${accountId}/read-skins?image_id=${imageId}`
+      : `${API_URL}/accounts/${accountId}/read-skins`;
+  const res = await fetch(url, { method: "POST", headers: { ...authHeaders() } });
+  if (!res.ok) throw new Error("Could not read skins from the screenshot");
+  return res.json();
+}
+
+// Save many confirmed skins at once. (Needs login.)
+export async function bulkAddSkins(
+  accountId: number,
+  skins: SkinRead[],
+): Promise<AccountSkin[]> {
+  const res = await fetch(`${API_URL}/accounts/${accountId}/skins/bulk`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify({ skins }),
+  });
+  if (!res.ok) throw new Error("Failed to save skins");
+  return res.json();
+}
+
 // ---------- Login / Sign up ----------
 
 // Log in. Returns the token and user.

@@ -307,6 +307,42 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Phase 6 (build 1) — Read skins from a Collection screenshot (OCR)
+- **Date:** 2026-11-25
+- **What we did:** The app can now read the **skins an account owns** straight
+  from a Collection screenshot. On the account page there's a "🎮 Read skins from
+  screenshot (AI)" button. It reads each skin's name, hero, and rarity; the seller
+  ticks the correct ones and saves them all at once. The account's skin **count**
+  updates automatically.
+- **How it works (the clever part):** We do **not** recognise skin pictures. The
+  game prints the **skin name** with the **hero name** right below it. Hero names
+  are a known list, so we use them as **anchors**: OCR reads all the text, we find
+  the hero names, and the skin is the text just above each hero. A small badge list
+  (Epic, Collector, Luckybox…) gives the rarity.
+- **Files/Tools used:**
+  - `backend/app/data/heroes.txt` — the hero "anchor" catalog (your step 6.1).
+  - `backend/app/data/skin_badges.txt` — rarity/event badge words.
+  - `backend/app/skins_reader.py` — pairs skin↔hero by position on screen.
+  - `backend/app/ocr.py` — added `read_text_items()` (OCR text **with positions**).
+  - Backend endpoints: `POST /accounts/{id}/read-skins` (read, login required) and
+    `POST /accounts/{id}/skins/bulk` (save many at once, updates `skin_count`).
+  - Frontend: the "Read skins" button + review tick-list on the account page;
+    `readSkins` / `bulkAddSkins` in `api.ts`.
+- **How to test it:**
+  1. In MLBB, turn ON the **"Owned"** filter, screenshot a Collection page.
+  2. Open an account → upload that screenshot → click **Read skins**.
+  3. Untick any wrong ones → **Save**. They appear under "Skins" and the count updates.
+- **Result:** ✅ Tested on the real screenshots you provided. Skin + hero pairing was
+  **100% correct** (e.g. "Doom Duelist / Karina", "Guile (Outfit 2) / Dyrroth");
+  rarity was read most of the time (best effort, seller can fix). Full flow verified
+  by API and in the browser; reading without login is blocked (403).
+- **Notes:**
+  - Add new heroes to `heroes.txt` when MLBB releases them (one line each, no code).
+  - Still to do in Phase 6: recall effects (6.7) and current/highest rank (6.8).
+  - A couple of leftover test skins remain on account #1 from earlier — harmless.
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |
@@ -317,7 +353,7 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 | Phase 3 — Website Login & Dashboard | ✅ Done | Dashboard + signup/login/logout (JWT + bcrypt); tested in browser |
 | Phase 4 — Screenshot Upload | ✅ Done | Upload + gallery on account detail page; files served at /uploads |
 | Phase 5 — OCR | ✅ Done | RapidOCR (no Tesseract install); reads level/rank/CP; seller can fix; tested 3 ways |
-| Phase 6 — Read Skins, Recall & Rank | 🔄 Re-planned | Switched from CLIP image-matching to OCR + text catalog (game shows skin names as text). Old CLIP code removed; ready to build |
+| Phase 6 — Read Skins, Recall & Rank | 🟡 In progress | Skin reader done (OCR + hero-anchor): reads skins/hero/rarity from a Collection screenshot, review + save, 100% on real tests. Next: recall effects, rank |
 | Phase 7 — AI Listing Generator | ⬜ Not started | |
 | Phase 8 — Telegram with n8n | ⬜ Not started | |
 | Phase 9 — Customer Chatbot | ⬜ Not started | |

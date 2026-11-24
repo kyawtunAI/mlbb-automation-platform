@@ -1,0 +1,30 @@
+# Words that appear as BADGES on skin cards (rarity tiers and event/collab tags).
+# Used to (a) guess a skin's rarity and (b) avoid mistaking a badge for a skin name.
+# One per line. Lines starting with # are ignored.
+# --- Rarity tiers ---
+Normal
+Elite
+Special
+Epic
+Legend
+Collector
+Starlight
+Lightborn
+# --- Event / source tags ---
+Luckybox
+Titans
+Anniversary
+Star
+Summer
+Zodiac
+Seasons
+Christmas
+Valentine
+KOF
+Street Fighter
+Naruto
+Jujutsu Kaisen
+Transformers
+Deadly Sins
+M World
+Mistbenders

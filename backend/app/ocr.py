@@ -58,6 +58,35 @@ def read_text_lines(image_path: str) -> List[str]:
     return [item[1] for item in result if len(item) >= 2 and item[1]]
 
 
+def read_text_items(image_path: str) -> List[dict]:
+    """
+    Read text WITH its position on the screen.
+
+    Returns a list of {"text", "cx", "cy"} where cx/cy is the centre of the
+    text box. Position lets us pair a skin name with the hero printed just
+    below it on the collection screen.
+    """
+    engine = _get_engine()
+    result, _ = engine(image_path)
+    if not result:
+        return []
+    items = []
+    for entry in result:
+        if len(entry) < 2 or not entry[1]:
+            continue
+        box, text = entry[0], entry[1]
+        xs = [float(p[0]) for p in box]
+        ys = [float(p[1]) for p in box]
+        items.append(
+            {
+                "text": text,
+                "cx": sum(xs) / len(xs),
+                "cy": sum(ys) / len(ys),
+            }
+        )
+    return items
+
+
 def _find_rank(full_text: str) -> Optional[str]:
     """Find a rank name inside the text (longest match wins)."""
     text_low = full_text.lower()

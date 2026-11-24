@@ -97,6 +97,11 @@ class SkinConfirm(BaseModel):
     rarity: Optional[str] = None
 
 
+# A list of skins to save at once (after reading a screenshot).
+class BulkSkins(BaseModel):
+    skins: list[SkinConfirm] = []
+
+
 # A confirmed skin that an account owns (sent back to the website).
 class SkinOut(BaseModel):
     id: int

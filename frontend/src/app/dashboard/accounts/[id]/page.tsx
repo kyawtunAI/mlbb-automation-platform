@@ -16,12 +16,15 @@ import {
   AccountImage,
   OcrResult,
   AccountSkin,
+  SkinRead,
   getAccount,
   getImages,
   uploadImage,
   scanScreenshot,
   updateAccount,
   getAccountSkins,
+  readSkins,
+  bulkAddSkins,
   fileUrl,
 } from "@/lib/api";
 import { getToken } from "@/lib/auth";
@@ -64,8 +67,14 @@ function AccountDetailInner() {
   const [applied, setApplied] = useState(false);
   const [showRaw, setShowRaw] = useState(false);
 
-  // Skins this account owns (will be filled by the OCR skin reader, Phase 6).
+  // Skins this account owns (filled by the OCR skin reader).
   const [skins, setSkins] = useState<AccountSkin[]>([]);
+
+  // ---- Reading skins from a collection screenshot ----
+  const [readingSkins, setReadingSkins] = useState(false);
+  const [candidates, setCandidates] = useState<SkinRead[] | null>(null);
+  const [checked, setChecked] = useState<boolean[]>([]);
+  const [savingSkins, setSavingSkins] = useState(false);
 
   // Require login.
   useEffect(() => {
@@ -154,6 +163,42 @@ function AccountDetailInner() {
       setError("Could not save the details. Please try again.");
     } finally {
       setApplying(false);
+    }
+  }
+
+  // Read the skins from the newest collection screenshot.
+  async function handleReadSkins() {
+    setReadingSkins(true);
+    setError(null);
+    setCandidates(null);
+    try {
+      const found = await readSkins(id);
+      setCandidates(found);
+      setChecked(found.map(() => true)); // tick them all by default
+    } catch {
+      setError(
+        "Could not read skins. Upload a collection screenshot first (turn on the in-game 'Owned' filter).",
+      );
+    } finally {
+      setReadingSkins(false);
+    }
+  }
+
+  // Save the ticked skins to the account.
+  async function handleSaveSkins() {
+    if (!candidates) return;
+    const chosen = candidates.filter((_, i) => checked[i]);
+    if (chosen.length === 0) return;
+    setSavingSkins(true);
+    setError(null);
+    try {
+      await bulkAddSkins(id, chosen);
+      await load();
+      setCandidates(null);
+    } catch {
+      setError("Could not save the skins. Please try again.");
+    } finally {
+      setSavingSkins(false);
     }
   }
 
@@ -318,6 +363,84 @@ function AccountDetailInner() {
             )}
           </div>
 
+          {/* Read skins from a collection screenshot (AI OCR) */}
+          <div className="mb-6 rounded-lg border border-blue-200 bg-blue-50 p-5">
+            <h2 className="mb-1 text-lg font-semibold text-gray-800">
+              🎮 Read skins from screenshot (AI)
+            </h2>
+            <p className="mb-3 text-sm text-gray-600">
+              Turn on the in-game <strong>&quot;Owned&quot;</strong> filter, screenshot a
+              Collection page and upload it above, then click below. The AI reads
+              the skin names; tick the ones to keep and save.
+            </p>
+            <button
+              onClick={handleReadSkins}
+              disabled={readingSkins || images.length === 0}
+              className="rounded bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+            >
+              {readingSkins ? "Reading…" : "Read skins from newest screenshot"}
+            </button>
+            {images.length === 0 && (
+              <p className="mt-2 text-sm text-gray-500">Upload a screenshot first.</p>
+            )}
+
+            {candidates && candidates.length === 0 && (
+              <p className="mt-3 text-sm text-gray-600">
+                No skins found. Make sure the screenshot is a Collection page
+                showing skin names and heroes.
+              </p>
+            )}
+
+            {candidates && candidates.length > 0 && (
+              <div className="mt-4 rounded-lg border border-gray-200 bg-white p-4">
+                <p className="mb-3 text-sm text-gray-600">
+                  Found <strong>{candidates.length}</strong> skins. Untick any
+                  that are wrong, then save.
+                </p>
+                <ul className="max-h-72 space-y-1 overflow-auto">
+                  {candidates.map((c, i) => (
+                    <li key={`${c.skin_name}-${i}`}>
+                      <label className="flex items-center gap-2 rounded px-2 py-1 text-sm hover:bg-gray-50">
+                        <input
+                          type="checkbox"
+                          checked={checked[i] ?? false}
+                          onChange={(e) => {
+                            const next = [...checked];
+                            next[i] = e.target.checked;
+                            setChecked(next);
+                          }}
+                        />
+                        <span className="font-medium text-gray-900">
+                          {c.skin_name}
+                        </span>
+                        <span className="text-gray-500">
+                          {c.hero_name ?? ""} {c.rarity ? `· ${c.rarity}` : ""}
+                        </span>
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-4 flex items-center gap-3">
+                  <button
+                    onClick={handleSaveSkins}
+                    disabled={savingSkins || checked.every((c) => !c)}
+                    className="rounded bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50"
+                  >
+                    {savingSkins
+                      ? "Saving…"
+                      : `Save ${checked.filter(Boolean).length} skins`}
+                  </button>
+                  <button
+                    onClick={() => setCandidates(null)}
+                    className="rounded border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
           {/* Skins this account owns */}
           <div className="mb-6">
             <h2 className="mb-3 text-lg font-semibold text-gray-800">
@@ -325,8 +448,7 @@ function AccountDetailInner() {
             </h2>
             {skins.length === 0 ? (
               <p className="text-gray-500">
-                No skins recorded yet. Reading skins from the collection
-                screenshots is the next step (Phase 6).
+                No skins recorded yet. Use &quot;Read skins&quot; above.
               </p>
             ) : (
               <div className="flex flex-wrap gap-2">

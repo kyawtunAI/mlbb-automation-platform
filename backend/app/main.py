@@ -26,7 +26,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import text
 
 from .database import get_db
-from . import models, schemas, ocr
+from . import models, schemas, ocr, skins_reader
 from .auth import (
     hash_password,
     verify_password,
@@ -339,3 +339,103 @@ def confirm_skin(
     db.commit()
     db.refresh(skin)
     return skin
+
+
+@app.post(
+    "/accounts/{account_id}/read-skins",
+    response_model=List[schemas.SkinConfirm],
+)
+def read_skins_from_screenshot(
+    account_id: int,
+    image_id: Optional[int] = None,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),  # must be logged in
+):
+    """
+    Read the owned skins from a Collection screenshot (steps 6.4, 6.5).
+
+    We OCR the screenshot, use the hero names as anchors to find each skin,
+    and return the list for the seller to review. Nothing is saved yet.
+    Tip: turn ON the in-game "Owned" filter first, so only owned skins show.
+    """
+    account = db.get(models.Account, account_id)
+    if account is None:
+        raise HTTPException(status_code=404, detail="Account not found")
+
+    query = db.query(models.Image).filter(models.Image.account_id == account_id)
+    image = (
+        query.filter(models.Image.id == image_id).first()
+        if image_id is not None
+        else query.order_by(models.Image.id.desc()).first()
+    )
+    if image is None:
+        raise HTTPException(
+            status_code=404, detail="No screenshot found. Upload one first."
+        )
+
+    disk_path = UPLOAD_DIR / Path(image.file_path).name
+    if not disk_path.exists():
+        raise HTTPException(status_code=404, detail="Screenshot file is missing")
+
+    try:
+        found = skins_reader.read_skins(str(disk_path))
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Could not read the image: {exc}")
+
+    return found
+
+
+@app.post(
+    "/accounts/{account_id}/skins/bulk",
+    response_model=List[schemas.SkinOut],
+    status_code=201,
+)
+def bulk_add_skins(
+    account_id: int,
+    payload: schemas.BulkSkins,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),  # must be logged in
+):
+    """
+    Save many confirmed skins at once (step 6.6), skipping ones the account
+    already has. Afterwards we update the account's skin_count to the total.
+    """
+    account = db.get(models.Account, account_id)
+    if account is None:
+        raise HTTPException(status_code=404, detail="Account not found")
+
+    # Skins this account already has (avoid duplicates).
+    existing = {
+        (s.skin_name or "").strip().lower()
+        for s in db.query(models.Skin)
+        .filter(models.Skin.account_id == account_id)
+        .all()
+    }
+
+    for item in payload.skins:
+        name = (item.skin_name or "").strip()
+        if not name or name.lower() in existing:
+            continue
+        db.add(
+            models.Skin(
+                account_id=account_id,
+                skin_name=name,
+                hero_name=item.hero_name,
+                rarity=item.rarity,
+                verified=True,
+            )
+        )
+        existing.add(name.lower())
+
+    db.flush()  # make the new rows countable before we count
+
+    all_skins = (
+        db.query(models.Skin)
+        .filter(models.Skin.account_id == account_id)
+        .order_by(models.Skin.id)
+        .all()
+    )
+    account.skin_count = len(all_skins)  # keep the account's total in sync
+    db.commit()
+
+    return all_skins
