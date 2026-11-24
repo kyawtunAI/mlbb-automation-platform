@@ -343,6 +343,33 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Phase 6 (build 2) — The catalog (master skin & recall lists)
+- **Date:** 2026-11-25
+- **What we did:** Created the **catalog** — the master text lists the AI matches
+  against. Now when OCR reads a skin name, we match it to the catalog to get the
+  **exact official name** (fixing small spelling mistakes), fill in the **rarity**,
+  and know the **total** number of skins (for "owns X of Y" later).
+- **Files created (ready for the full data):**
+  - `backend/app/data/skins_catalog.csv` — all skins: `skin_name,hero,rarity`.
+  - `backend/app/data/recall_effects.csv` — all recall effects: `effect_name,tier`.
+  - `backend/app/data/README.md` — the format and how to fill them.
+  - `backend/app/catalog.py` — loads the lists, matches a read name to the exact
+    catalog name (using close-match, no new libraries), and reports totals.
+- **How it's wired in:**
+  - The skin reader now corrects each read skin against the catalog and treats any
+    hero in the catalog as an anchor too.
+  - New endpoint `GET /catalog/stats` → how many skins / effects / heroes are known.
+- **Result:** ✅ Tested. With the example rows, "Codename Storm" was corrected to
+  "Codename - Storm" and a typo "Modena Buttrfly" to "Modena Butterfly"; unknown
+  names are left alone (no wrong corrections). Reader output is now catalog-clean.
+- **Notes:**
+  - The files currently hold a **few real examples** (from the screenshots) to show
+    the format. **Next: drop in the full skin + recall lists** — then the catalog is
+    complete and the counts become real. Just paste the data in any tidy form.
+  - Growing it later = adding text rows. No code, no retraining.
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |

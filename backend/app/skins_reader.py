@@ -19,7 +19,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import List, Dict, Optional
 
-from . import ocr
+from . import ocr, catalog
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 
@@ -73,7 +73,9 @@ def read_skins(image_path: str) -> List[Dict]:
         {"skin_name": "Doom Duelist", "hero_name": "Karina", "rarity": "Collector"}
     Rarity may be None if no badge was read near the skin.
     """
-    heroes = load_heroes()
+    # Anchor heroes = the hero list PLUS any hero that appears in the catalog.
+    heroes = dict(load_heroes())
+    heroes.update(catalog.heroes_from_catalog())
     badges = load_badges()
     items = ocr.read_text_items(image_path)
 
@@ -113,6 +115,14 @@ def read_skins(image_path: str) -> List[Dict]:
 
         skin_name = skin["text"].strip()
         hero_name = heroes[hero["key"]]
+
+        # If the catalog knows this skin, use its EXACT name + rarity
+        # (fixes small OCR spelling mistakes). Otherwise keep what we read.
+        match = catalog.match_skin(skin_name, hero_name)
+        if match:
+            skin_name = match["skin_name"]
+            rarity = match["rarity"] or rarity
+
         dedupe_key = (_norm(skin_name), hero["key"])
         if dedupe_key in seen:
             continue

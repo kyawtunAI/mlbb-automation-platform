@@ -26,7 +26,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import text
 
 from .database import get_db
-from . import models, schemas, ocr, skins_reader
+from . import models, schemas, ocr, skins_reader, catalog
 from .auth import (
     hash_password,
     verify_password,
@@ -63,6 +63,12 @@ def health(db: Session = Depends(get_db)):
     """Check that the database connection works."""
     db.execute(text("SELECT 1"))
     return {"status": "ok", "database": "connected"}
+
+
+@app.get("/catalog/stats")
+def catalog_stats():
+    """How many skins / recall effects / heroes the catalog currently knows."""
+    return catalog.stats()
 
 
 # ====================  LOGIN / SIGN UP  ====================
