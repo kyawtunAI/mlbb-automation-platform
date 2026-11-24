@@ -258,9 +258,11 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
     picture, makes its fingerprint, and saves it. Skips skins already added, and
     reports skins still "waiting for image". Has a `--dry-run` preview.
 - **How to use it:**
-  1. Save skin pictures in `skin_dataset/images/`, each named after the skin.
-  2. Make sure each skin is a row in `skin_dataset/skins.csv`.
-  3. From the `backend` folder, run: `.venv\Scripts\python.exe tools\import_skins.py`
+  1. Save skin pictures in `skin_dataset/images/`, each named after the skin
+     (the file name becomes the skin name — this is the only "label" needed).
+  2. From the `backend` folder, run: `.venv\Scripts\python.exe tools\import_skins.py`
+  3. *(Optional)* Add a row in `skin_dataset/skins.csv` to also save a skin's
+     hero and rarity. Not required just to add a skin.
 - **Result:** ✅ Tool tested. A dry-run listed all 10 starter skins as
   "waiting for image"; a real test added one entry, skipped it on the second run
   (no duplicates), and we cleaned the test entry afterwards. Also made it safe
