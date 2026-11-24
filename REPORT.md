@@ -212,6 +212,35 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Phase 6 — Skin Recognition (the hardest part)
+- **Date:** 2026-11-24
+- **What we did:** The app can now **look at a skin screenshot and guess which skin it is**. On an account's page there is a new "🎨 Detect skins" button. The AI compares the screenshot to a library of known skins and shows the closest matches with a % score. The seller clicks the correct one to save it. We also built a **Skin library** page to add new known skins.
+- **Why we did it:** Listing every skin by hand is slow. This is the project's biggest AI feature — it helps the seller fill in an account's skins quickly and correctly.
+- **How it works (in simple words):**
+  1. **The eye (CLIP):** an AI model turns any picture into a list of 512 numbers (a "fingerprint"). Similar pictures get similar fingerprints. We do **not** train it — it already knows how to see.
+  2. **The memory (pgvector):** we save each known skin's fingerprint in the database. For a new screenshot, we make its fingerprint and ask the database "which saved skin is closest?" That is our guess.
+  3. **The boss (seller):** the AI only suggests; the seller confirms the right skin. This keeps the data trustworthy.
+- **Which model we picked:** **CLIP ViT-B-32**. It outputs 512 numbers, which exactly matches our `vector(512)` database column (chosen back in Phase 1). Installed as CPU-only PyTorch + `sentence-transformers` (works offline after a one-time model download).
+- **Files/Tools used:**
+  - Database: new table `skin_library` (`database/init/04-skin-library.sql`) — one row per known skin, with its fingerprint. Applied to the running database.
+  - Backend: `backend/app/vision.py` — loads CLIP and turns an image into its 512-number fingerprint.
+  - Backend: new endpoints — `POST /skins/library` (add a known skin, login required), `GET /skins/library` (list them), `POST /accounts/{id}/detect-skins` (guess skins in a screenshot, login required), `GET /accounts/{id}/skins` and `POST /accounts/{id}/skins` (list / save confirmed skins). New `Skin` model and skin schemas.
+  - Frontend: account page now has a "Detect skins" section (matches + "This one ✓" to confirm) and a "Confirmed skins" list.
+  - Frontend: new **Skin library** page (`frontend/src/app/dashboard/skin-library/page.tsx`) to add known skins; linked from the dashboard header.
+  - Frontend: `frontend/src/lib/api.ts` — new functions `detectSkins`, `getAccountSkins`, `confirmSkin`, `getSkinLibrary`, `addReferenceSkin`.
+- **How to test it:**
+  1. Open **Skin library** (top-right on the dashboard) → add a few known skins (name + picture).
+  2. Open an account → upload a skin screenshot → click **Detect skins**.
+  3. Pick the correct match with **This one ✓** → it appears under **Confirmed skins**.
+- **Result:** ✅ Engine done and tested. With 3 sample skins in the library, a red test image matched **"Red Hero" at 99%** (clearly ahead of the others at 84% and 80%); confirming it saved the skin to the account. Detecting without login is blocked (403). Verified in the browser too.
+- **Notes:**
+  - **No retraining to grow the library.** Adding a skin = uploading one picture. This answers the early question about scaling from ~50 skins to the full MLBB dataset: just keep adding pictures on the Skin library page.
+  - Collecting the real ~50+ skin images is an **ongoing task for you** (steps 6.1, 6.8, 6.9). The tool is ready for it.
+  - For best results, the reference picture and the uploaded screenshot should show the skin similarly (clear, not tiny). We can add cropping later to improve accuracy.
+  - The first detection after starting the backend is slower (the AI model loads once), then it's fast.
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |
@@ -222,7 +251,7 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 | Phase 3 — Website Login & Dashboard | ✅ Done | Dashboard + signup/login/logout (JWT + bcrypt); tested in browser |
 | Phase 4 — Screenshot Upload | ✅ Done | Upload + gallery on account detail page; files served at /uploads |
 | Phase 5 — OCR | ✅ Done | RapidOCR (no Tesseract install); reads level/rank/CP; seller can fix; tested 3 ways |
-| Phase 6 — Skin Recognition | ⬜ Not started | |
+| Phase 6 — Skin Recognition | ✅ Engine done | CLIP ViT-B-32 + pgvector; detect/confirm + Skin library page; red test matched 99%. Growing the real dataset is ongoing |
 | Phase 7 — AI Listing Generator | ⬜ Not started | |
 | Phase 8 — Telegram with n8n | ⬜ Not started | |
 | Phase 9 — Customer Chatbot | ⬜ Not started | |

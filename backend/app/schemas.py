@@ -88,6 +88,55 @@ class OCRResult(BaseModel):
     lines: list[str] = []
 
 
+# ---------- Phase 6: Skin Recognition ----------
+
+# One guess from the skin library (higher score = more similar).
+class SkinMatch(BaseModel):
+    skin_name: str
+    hero_name: Optional[str] = None
+    rarity: Optional[str] = None
+    score: float  # 0.0 to 1.0 — how close the match is
+
+
+# What the "detect skins" endpoint SENDS BACK.
+class SkinDetectResult(BaseModel):
+    image_id: int
+    matches: list[SkinMatch] = []
+
+
+# One known skin in the reference library.
+class SkinLibraryItem(BaseModel):
+    id: int
+    skin_name: str
+    hero_name: Optional[str] = None
+    rarity: Optional[str] = None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# Data to SAVE a confirmed skin onto an account (the seller approved it).
+class SkinConfirm(BaseModel):
+    skin_name: str
+    hero_name: Optional[str] = None
+    rarity: Optional[str] = None
+
+
+# A confirmed skin that an account owns (sent back to the website).
+class SkinOut(BaseModel):
+    id: int
+    account_id: int
+    skin_name: str
+    hero_name: Optional[str] = None
+    rarity: Optional[str] = None
+    verified: bool
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
 # Data the API SENDS BACK about an account.
 class ImageOut(BaseModel):
     id: int

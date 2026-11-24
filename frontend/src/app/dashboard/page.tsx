@@ -12,6 +12,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Account, getAccounts } from "@/lib/api";
 import { getToken, getUser, clearAuth, AuthUser } from "@/lib/auth";
 import AddAccountForm from "@/components/AddAccountForm";
@@ -89,6 +90,12 @@ export default function DashboardPage() {
               Hi, <strong>{user.username}</strong>
             </span>
           )}
+          <Link
+            href="/dashboard/skin-library"
+            className="rounded border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100"
+          >
+            Skin library
+          </Link>
           <button
             onClick={logout}
             className="rounded border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100"

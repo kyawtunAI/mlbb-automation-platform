@@ -6,7 +6,7 @@ can read and write account rows. The table itself was already created
 by the database in Phase 1 — here we just map to it.
 """
 
-from sqlalchemy import Column, Integer, Text, Numeric, TIMESTAMP, func
+from sqlalchemy import Column, Integer, Text, Numeric, Boolean, TIMESTAMP, func
 from .database import Base
 
 
@@ -49,3 +49,16 @@ class Image(Base):
     created_at = Column(TIMESTAMP(timezone=True), server_default=func.now())
     # Note: the 'embedding' column (for AI image search) exists in the table
     # but we do not use it until Phase 6, so we leave it out here.
+
+
+class Skin(Base):
+    """One confirmed skin that an account owns (Phase 6)."""
+    __tablename__ = "skins"
+
+    id         = Column(Integer, primary_key=True, index=True)
+    account_id = Column(Integer, nullable=False)
+    hero_name  = Column(Text)
+    skin_name  = Column(Text, nullable=False)
+    rarity     = Column(Text)                    # e.g. 'Epic', 'Legend', 'Collector'
+    verified   = Column(Boolean, nullable=False, default=False)  # seller confirmed it
+    created_at = Column(TIMESTAMP(timezone=True), server_default=func.now())

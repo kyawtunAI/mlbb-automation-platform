@@ -101,18 +101,20 @@ The chatbot must NEVER show Reserved or Sold as Available.
 
 ## PHASE 6 — Skin Recognition (Hardest Part, Go Slow)
 
-- [ ] 6.1 Collect reference images (start with ~50 popular skins only)
-- [ ] 6.2 Use CLIP or DINOv2 to turn images into vectors
-- [ ] 6.3 Store the vectors in pgvector
-- [ ] 6.4 When a seller uploads a skin, find the closest match
-- [ ] 6.5 Show detected skins to the seller
-- [ ] 6.6 Let the seller confirm or fix detected skins (human approval)
-- [ ] 6.7 Build an "Add new skin to library" feature (no code change needed to grow the dataset)
-- [ ] 6.8 Scale the dataset in batches (prioritize expensive / Collector / Legend skins first)
-- [ ] 6.9 Grow toward the full MLBB skin dataset, and add new skins whenever MLBB releases them
+- [x] 6.2 Use CLIP or DINOv2 to turn images into vectors ✅ (CLIP ViT-B-32 → 512 numbers)
+- [x] 6.3 Store the vectors in pgvector ✅ (new `skin_library` table)
+- [x] 6.4 When a seller uploads a skin, find the closest match ✅ (cosine distance search)
+- [x] 6.5 Show detected skins to the seller ✅ (top 5 matches with % score)
+- [x] 6.6 Let the seller confirm or fix detected skins (human approval) ✅ ("This one ✓" saves it)
+- [x] 6.7 Build an "Add new skin to library" feature ✅ (Skin library page — no code change to grow)
+- [~] 6.1 Collect reference images (~50 popular skins) — **tool is ready**; adding the real skin pictures is your ongoing task (we tested the engine with sample images)
+- [~] 6.8 Scale the dataset in batches (expensive / Collector / Legend first) — ongoing; just add more on the Skin library page
+- [~] 6.9 Grow toward the full MLBB dataset, add new skins on release — ongoing; no retraining, ever
 
 **Done when:** Upload skin screenshots → AI guesses skins → seller approves,
-AND you can easily add more skins to the library over time without changing code.
+AND you can easily add more skins to the library over time without changing code. ✅ ENGINE DONE
+**The AI engine is built and tested.** Growing from a few skins to the full dataset is now
+just uploading more pictures on the Skin library page — no code and no retraining.
 
 > Note: We use CLIP / DINOv2 + pgvector, so scaling the dataset means only
 > **adding more reference images** (make their vectors, save to database).
@@ -180,7 +182,7 @@ AND you can easily add more skins to the library over time without changing code
 - [x] Phase 3 — Website Login & Dashboard ✅
 - [x] Phase 4 — Screenshot Upload ✅
 - [x] Phase 5 — OCR ✅
-- [ ] Phase 6 — Skin Recognition
+- [x] Phase 6 — Skin Recognition ✅ (engine done; growing the dataset is ongoing)
 - [ ] Phase 7 — AI Listing Generator
 - [ ] Phase 8 — Telegram with n8n
 - [ ] Phase 9 — Customer Chatbot

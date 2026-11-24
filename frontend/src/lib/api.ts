@@ -158,6 +158,106 @@ export async function scanScreenshot(
   return res.json();
 }
 
+// ---------- Phase 6: Skin Recognition ----------
+
+// One guess from the AI (higher score = more similar).
+export type SkinMatch = {
+  skin_name: string;
+  hero_name: string | null;
+  rarity: string | null;
+  score: number; // 0..1
+};
+
+export type SkinDetectResult = {
+  image_id: number;
+  matches: SkinMatch[];
+};
+
+// A skin the seller has confirmed for an account.
+export type AccountSkin = {
+  id: number;
+  account_id: number;
+  skin_name: string;
+  hero_name: string | null;
+  rarity: string | null;
+  verified: boolean;
+  created_at: string;
+};
+
+// One known skin in the reference library.
+export type SkinLibraryItem = {
+  id: number;
+  skin_name: string;
+  hero_name: string | null;
+  rarity: string | null;
+  created_at: string;
+};
+
+// Ask the AI which skins a screenshot shows. (Needs login.)
+export async function detectSkins(
+  accountId: number,
+  imageId?: number,
+): Promise<SkinDetectResult> {
+  const url =
+    imageId != null
+      ? `${API_URL}/accounts/${accountId}/detect-skins?image_id=${imageId}`
+      : `${API_URL}/accounts/${accountId}/detect-skins`;
+  const res = await fetch(url, { method: "POST", headers: { ...authHeaders() } });
+  if (!res.ok) throw new Error("Could not detect skins");
+  return res.json();
+}
+
+// List the confirmed skins for an account.
+export async function getAccountSkins(accountId: number): Promise<AccountSkin[]> {
+  const res = await fetch(`${API_URL}/accounts/${accountId}/skins`, {
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error("Failed to load skins");
+  return res.json();
+}
+
+// Save a skin the seller confirmed. (Needs login.)
+export async function confirmSkin(
+  accountId: number,
+  data: { skin_name: string; hero_name?: string | null; rarity?: string | null },
+): Promise<AccountSkin> {
+  const res = await fetch(`${API_URL}/accounts/${accountId}/skins`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error("Failed to save skin");
+  return res.json();
+}
+
+// List all known skins in the reference library.
+export async function getSkinLibrary(): Promise<SkinLibraryItem[]> {
+  const res = await fetch(`${API_URL}/skins/library`, { cache: "no-store" });
+  if (!res.ok) throw new Error("Failed to load skin library");
+  return res.json();
+}
+
+// Add one known skin to the reference library. (Needs login.)
+export async function addReferenceSkin(
+  file: File,
+  skinName: string,
+  heroName?: string,
+  rarity?: string,
+): Promise<SkinLibraryItem> {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("skin_name", skinName);
+  if (heroName) formData.append("hero_name", heroName);
+  if (rarity) formData.append("rarity", rarity);
+  const res = await fetch(`${API_URL}/skins/library`, {
+    method: "POST",
+    headers: { ...authHeaders() }, // no Content-Type: browser sets it for files
+    body: formData,
+  });
+  if (!res.ok) throw new Error("Failed to add skin to library");
+  return res.json();
+}
+
 // ---------- Login / Sign up ----------
 
 // Log in. Returns the token and user.

@@ -25,8 +25,9 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 
+from fastapi import Form
 from .database import get_db
-from . import models, schemas, ocr
+from . import models, schemas, ocr, vision
 from .auth import (
     hash_password,
     verify_password,
@@ -290,3 +291,182 @@ def scan_account_screenshot(
         raise HTTPException(status_code=500, detail=f"Could not read the image: {exc}")
 
     return fields
+
+
+# ====================  SKIN RECOGNITION (Phase 6)  ====================
+
+def _save_upload(file: UploadFile, contents: bytes) -> str:
+    """Save an uploaded image to the uploads folder and return its web path."""
+    ext = Path(file.filename or "").suffix.lower()
+    if ext not in ALLOWED_EXT:
+        ext = ".png"
+    filename = f"{uuid.uuid4().hex}{ext}"
+    with open(UPLOAD_DIR / filename, "wb") as out:
+        out.write(contents)
+    return f"/uploads/{filename}"
+
+
+@app.post("/skins/library", response_model=schemas.SkinLibraryItem, status_code=201)
+async def add_reference_skin(
+    skin_name: str = Form(...),
+    hero_name: Optional[str] = Form(None),
+    rarity: Optional[str] = Form(None),
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),  # must be logged in
+):
+    """
+    Add ONE known skin to the reference library (step 6.7).
+
+    We save the picture, make its AI fingerprint, and store both. This is
+    how the library grows — no retraining, just more rows.
+    """
+    if not (file.content_type or "").startswith("image/"):
+        raise HTTPException(status_code=400, detail="Only image files are allowed")
+
+    contents = await file.read()
+    web_path = _save_upload(file, contents)
+    disk_path = UPLOAD_DIR / Path(web_path).name
+
+    try:
+        vector = vision.embed_image(str(disk_path))
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Could not read the image: {exc}")
+
+    row = db.execute(
+        text(
+            """
+            INSERT INTO skin_library (skin_name, hero_name, rarity, file_path, embedding)
+            VALUES (:n, :h, :r, :f, CAST(:e AS vector))
+            RETURNING id, skin_name, hero_name, rarity, created_at
+            """
+        ),
+        {
+            "n": skin_name,
+            "h": hero_name,
+            "r": rarity,
+            "f": web_path,
+            "e": vision.to_pgvector(vector),
+        },
+    ).mappings().first()
+    db.commit()
+    return row
+
+
+@app.get("/skins/library", response_model=List[schemas.SkinLibraryItem])
+def list_reference_skins(db: Session = Depends(get_db)):
+    """List every known skin in the reference library."""
+    rows = db.execute(
+        text(
+            "SELECT id, skin_name, hero_name, rarity, created_at "
+            "FROM skin_library ORDER BY id"
+        )
+    ).mappings().all()
+    return list(rows)
+
+
+@app.post(
+    "/accounts/{account_id}/detect-skins",
+    response_model=schemas.SkinDetectResult,
+)
+def detect_skins(
+    account_id: int,
+    image_id: Optional[int] = None,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),  # must be logged in
+):
+    """
+    Look at one of the account's screenshots and GUESS which skins it shows
+    (steps 6.4, 6.5). We return the top 5 closest matches from the library;
+    the seller confirms the right one next.
+    """
+    account = db.get(models.Account, account_id)
+    if account is None:
+        raise HTTPException(status_code=404, detail="Account not found")
+
+    query = db.query(models.Image).filter(models.Image.account_id == account_id)
+    image = (
+        query.filter(models.Image.id == image_id).first()
+        if image_id is not None
+        else query.order_by(models.Image.id.desc()).first()
+    )
+    if image is None:
+        raise HTTPException(
+            status_code=404, detail="No screenshot found. Upload one first."
+        )
+
+    disk_path = UPLOAD_DIR / Path(image.file_path).name
+    if not disk_path.exists():
+        raise HTTPException(status_code=404, detail="Screenshot file is missing")
+
+    try:
+        vector = vision.embed_image(str(disk_path))
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Could not read the image: {exc}")
+
+    rows = db.execute(
+        text(
+            """
+            SELECT skin_name, hero_name, rarity,
+                   1 - (embedding <=> CAST(:q AS vector)) AS score
+            FROM skin_library
+            ORDER BY embedding <=> CAST(:q AS vector)
+            LIMIT 5
+            """
+        ),
+        {"q": vision.to_pgvector(vector)},
+    ).mappings().all()
+
+    matches = [
+        schemas.SkinMatch(
+            skin_name=r["skin_name"],
+            hero_name=r["hero_name"],
+            rarity=r["rarity"],
+            score=round(float(r["score"]), 4),
+        )
+        for r in rows
+    ]
+    return schemas.SkinDetectResult(image_id=image.id, matches=matches)
+
+
+@app.get("/accounts/{account_id}/skins", response_model=List[schemas.SkinOut])
+def list_account_skins(account_id: int, db: Session = Depends(get_db)):
+    """List the skins the seller has CONFIRMED for this account."""
+    return (
+        db.query(models.Skin)
+        .filter(models.Skin.account_id == account_id)
+        .order_by(models.Skin.id)
+        .all()
+    )
+
+
+@app.post(
+    "/accounts/{account_id}/skins",
+    response_model=schemas.SkinOut,
+    status_code=201,
+)
+def confirm_skin(
+    account_id: int,
+    payload: schemas.SkinConfirm,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),  # must be logged in
+):
+    """
+    Save a skin the seller CONFIRMED onto the account (step 6.6).
+    verified = true means a human approved it, so the data is trustworthy.
+    """
+    account = db.get(models.Account, account_id)
+    if account is None:
+        raise HTTPException(status_code=404, detail="Account not found")
+
+    skin = models.Skin(
+        account_id=account_id,
+        skin_name=payload.skin_name,
+        hero_name=payload.hero_name,
+        rarity=payload.rarity,
+        verified=True,
+    )
+    db.add(skin)
+    db.commit()
+    db.refresh(skin)
+    return skin

@@ -15,11 +15,16 @@ import {
   Account,
   AccountImage,
   OcrResult,
+  SkinMatch,
+  AccountSkin,
   getAccount,
   getImages,
   uploadImage,
   scanScreenshot,
   updateAccount,
+  detectSkins,
+  getAccountSkins,
+  confirmSkin,
   fileUrl,
 } from "@/lib/api";
 import { getToken } from "@/lib/auth";
@@ -62,6 +67,12 @@ function AccountDetailInner() {
   const [applied, setApplied] = useState(false);
   const [showRaw, setShowRaw] = useState(false);
 
+  // ---- Skin detection (AI) state ----
+  const [detecting, setDetecting] = useState(false);
+  const [skinMatches, setSkinMatches] = useState<SkinMatch[] | null>(null);
+  const [skins, setSkins] = useState<AccountSkin[]>([]);
+  const [savingSkin, setSavingSkin] = useState<string | null>(null);
+
   // Require login.
   useEffect(() => {
     if (!getToken()) {
@@ -75,9 +86,14 @@ function AccountDetailInner() {
   const load = useCallback(async () => {
     setError(null);
     try {
-      const [acc, imgs] = await Promise.all([getAccount(id), getImages(id)]);
+      const [acc, imgs, acctSkins] = await Promise.all([
+        getAccount(id),
+        getImages(id),
+        getAccountSkins(id),
+      ]);
       setAccount(acc);
       setImages(imgs);
+      setSkins(acctSkins);
     } catch {
       setError("Could not load this account. Is the API running?");
     }
@@ -144,6 +160,41 @@ function AccountDetailInner() {
       setError("Could not save the details. Please try again.");
     } finally {
       setApplying(false);
+    }
+  }
+
+  // Ask the AI which skins the newest screenshot shows.
+  async function handleDetect() {
+    setDetecting(true);
+    setError(null);
+    setSkinMatches(null);
+    try {
+      const result = await detectSkins(id);
+      setSkinMatches(result.matches);
+    } catch {
+      setError(
+        "Could not detect skins. Upload a skin screenshot first, and add some skins to the library.",
+      );
+    } finally {
+      setDetecting(false);
+    }
+  }
+
+  // Save a skin the seller picked as correct.
+  async function handleConfirmSkin(match: SkinMatch) {
+    setSavingSkin(match.skin_name);
+    setError(null);
+    try {
+      await confirmSkin(id, {
+        skin_name: match.skin_name,
+        hero_name: match.hero_name,
+        rarity: match.rarity,
+      });
+      await load(); // refresh the confirmed-skins list
+    } catch {
+      setError("Could not save that skin. Please try again.");
+    } finally {
+      setSavingSkin(null);
     }
   }
 
@@ -304,6 +355,94 @@ function AccountDetailInner() {
                     {suggestion.raw_text || "(no text found)"}
                   </pre>
                 )}
+              </div>
+            )}
+          </div>
+
+          {/* Detect skins with AI */}
+          <div className="mb-6 rounded-lg border border-blue-200 bg-blue-50 p-5">
+            <h2 className="mb-1 text-lg font-semibold text-gray-800">
+              🎨 Detect skins from screenshot (AI)
+            </h2>
+            <p className="mb-3 text-sm text-gray-600">
+              The AI compares your newest screenshot to the skin library and
+              shows the closest matches. Pick the correct one to add it.
+            </p>
+            <button
+              onClick={handleDetect}
+              disabled={detecting || images.length === 0}
+              className="rounded bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+            >
+              {detecting ? "Looking…" : "Detect skins"}
+            </button>
+
+            {skinMatches && skinMatches.length === 0 && (
+              <p className="mt-3 text-sm text-gray-600">
+                No matches. The skin library is empty — add skins on the{" "}
+                <Link
+                  href="/dashboard/skin-library"
+                  className="text-blue-600 underline"
+                >
+                  Skin library
+                </Link>{" "}
+                page first.
+              </p>
+            )}
+
+            {skinMatches && skinMatches.length > 0 && (
+              <ul className="mt-4 space-y-2">
+                {skinMatches.map((m, i) => (
+                  <li
+                    key={`${m.skin_name}-${i}`}
+                    className="flex items-center justify-between rounded-lg border border-gray-200 bg-white p-3"
+                  >
+                    <div>
+                      <span className="font-medium text-gray-900">
+                        {m.skin_name}
+                      </span>
+                      <span className="ml-2 text-sm text-gray-500">
+                        {m.hero_name ?? ""} {m.rarity ? `· ${m.rarity}` : ""}
+                      </span>
+                      <span className="ml-2 text-xs font-medium text-blue-700">
+                        {Math.round(m.score * 100)}% match
+                      </span>
+                    </div>
+                    <button
+                      onClick={() => handleConfirmSkin(m)}
+                      disabled={savingSkin === m.skin_name}
+                      className="rounded bg-green-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-700 disabled:opacity-50"
+                    >
+                      {savingSkin === m.skin_name ? "Saving…" : "This one ✓"}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          {/* Confirmed skins */}
+          <div className="mb-6">
+            <h2 className="mb-3 text-lg font-semibold text-gray-800">
+              Confirmed skins ({skins.length})
+            </h2>
+            {skins.length === 0 ? (
+              <p className="text-gray-500">
+                No skins confirmed yet. Detect skins above and pick the correct
+                ones.
+              </p>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {skins.map((s) => (
+                  <span
+                    key={s.id}
+                    className="inline-flex items-center gap-1 rounded-full border border-green-300 bg-green-100 px-3 py-1 text-sm text-green-800"
+                  >
+                    {s.skin_name}
+                    {s.rarity ? (
+                      <span className="text-xs text-green-600">· {s.rarity}</span>
+                    ) : null}
+                  </span>
+                ))}
               </div>
             )}
           </div>
