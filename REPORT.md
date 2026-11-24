@@ -393,6 +393,35 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Phase 6 (build 4) — Recall-effects catalog WITH sample images
+- **Date:** 2026-11-25
+- **What we did:** Built the recall-effects catalog so buyers can recognise an
+  effect by its **picture**, not just its name (many buyers only know "an Epic
+  recall" + what it looks like). Added the 9 **Epic** recall effects, each with a
+  **sample image**.
+- **Where the images came from:** cropped straight from your own recall screenshot
+  (`IMG_9782`) — it shows all 9 effects. This is cleaner than scraping the wiki
+  (which the pasted links pointed to) and uses an image you own.
+- **Files/Tools used:**
+  - `backend/app/data/recall_effects.csv` — columns `effect_name,tier,image,source_url`.
+  - `backend/app/data/recall_images/*.png` — the 9 cropped effect icons.
+  - `app/catalog.py` — now loads the image + source for each effect.
+  - `main.py` — serves images at `/recall-images/<file>`, and `GET /catalog/recall`
+    returns each effect with its `image_url` + `source_url`.
+- **Result:** ✅ Tested. `GET /catalog/recall` returns all 9 with image URLs;
+  `GET /recall-images/fire_crown.png` → HTTP 200 (image/png). A contact sheet of
+  the crops confirmed each icon is centred and recognisable.
+- **Notes:**
+  - `tier` is "Epic" as you labelled it (the in-game screen groups them under
+    "Grand"/"Exquisite"; we use your buyer-facing label).
+  - Owned effects (Abyssal Thunder, Fire Crown) crop brightest; the not-yet-owned
+    ones are a little dim with a lock badge — any image can be swapped for a
+    cleaner one later by replacing the file.
+  - **Next:** read an account's owned recall effects from its screenshot (6.7) and
+    show these images in the account's result.
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |

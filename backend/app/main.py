@@ -51,6 +51,11 @@ UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 # Make uploaded images viewable in the browser at http://.../uploads/<file>
 app.mount("/uploads", StaticFiles(directory=str(UPLOAD_DIR)), name="uploads")
 
+# Recall-effect sample images, served at http://.../recall-images/<file>
+RECALL_IMG_DIR = Path(__file__).resolve().parent / "data" / "recall_images"
+RECALL_IMG_DIR.mkdir(parents=True, exist_ok=True)
+app.mount("/recall-images", StaticFiles(directory=str(RECALL_IMG_DIR)), name="recall-images")
+
 
 @app.get("/")
 def root():
@@ -69,6 +74,25 @@ def health(db: Session = Depends(get_db)):
 def catalog_stats():
     """How many skins / recall effects / heroes the catalog currently knows."""
     return catalog.stats()
+
+
+@app.get("/catalog/recall")
+def catalog_recall():
+    """
+    The recall-effect catalog, each with a SAMPLE IMAGE so buyers can see what
+    the effect looks like (many buyers know the look, not the name).
+    """
+    out = []
+    for e in catalog.load_recall():
+        out.append(
+            {
+                "effect_name": e["effect_name"],
+                "tier": e["tier"],
+                "image_url": f"/recall-images/{e['image']}" if e.get("image") else None,
+                "source_url": e.get("source_url"),
+            }
+        )
+    return out
 
 
 # ====================  LOGIN / SIGN UP  ====================

@@ -111,7 +111,7 @@ The chatbot must NEVER show Reserved or Sold as Available.
 > text scales to all 1000+ skins and to new skins automatically.
 
 - [x] 6.1 Build the **skins catalog** ✅ — **FULL catalog loaded: 1,090 skins across 133 heroes** (`data/skins_catalog.csv`, with `heroes.txt` auto-built from it), loaded by `app/catalog.py`. `GET /catalog/stats` reports the totals.
-- [x] 6.2 Build the **recall-effects catalog** — ✅ structure + loader ready (`data/recall_effects.csv`); currently holds example rows, **waiting for the full recall-effects list**. Reading them off screenshots is step 6.7.
+- [x] 6.2 Build the **recall-effects catalog with sample images** ✅ — `data/recall_effects.csv` (effect, tier, image, source) holds the 9 Epic recall effects, each with a **sample image** (cropped from your screenshot) so buyers recognise it by look. Served at `/recall-images/...`, listed by `GET /catalog/recall`. Add more tiers/effects as rows.
 - [x] 6.3 Seller turns ON the **"Owned"** filter, screenshots a Collection page, uploads it ✅ (the website tells them to)
 - [x] 6.4 OCR reads the **skin names, hero names, and rarity** from the screenshot ✅ (tested on real screenshots — 100% on skin + hero)
 - [x] 6.5 **Match** each read skin to the catalog ✅ — pairs skin↔hero, fixes small OCR spelling mistakes (e.g. "Codename Storm" → "Codename - Storm"), fills rarity, removes duplicates

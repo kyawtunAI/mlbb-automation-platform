@@ -1,10 +1,10 @@
-effect_name,tier
-Abyssal Thunder,Grand
-Fire Crown,Grand
-Converging Blades,Grand
-Rhythmic Echo,Grand
-Ethereal Butterfly,Grand
-Black Void,Grand
-Dashing Cat,Grand
-Seal of Eternal Flower,Grand
-Seal of Anvil Crawlers,Grand
+effect_name,tier,image,source_url
+Abyssal Thunder,Epic,abyssal_thunder.png,https://mobile-legends.fandom.com/wiki/Battle_effects#Abyssal_Thunder
+Fire Crown,Epic,fire_crown.png,https://mobile-legends.fandom.com/wiki/Battle_effects#Fire_Crown
+Converging Blades,Epic,converging_blades.png,https://mobile-legends.fandom.com/wiki/Battle_effects#Converging_Blades
+Rhythmic Echo,Epic,rhythmic_echo.png,https://mobile-legends.fandom.com/wiki/Battle_effects#Rhythmic_Echo
+Ethereal Butterfly,Epic,ethereal_butterfly.png,https://mobile-legends.fandom.com/wiki/Battle_effects#Ethereal_Butterfly
+Black Void,Epic,black_void.png,https://mobile-legends.fandom.com/wiki/Battle_effects#Black_Void
+Dashing Cat,Epic,dashing_cat.png,https://mobile-legends.fandom.com/wiki/Battle_effects#Dashing_Cat
+Seal of Eternal Flower,Epic,seal_of_eternal_flower.png,https://mobile-legends.fandom.com/wiki/Battle_effects#Seal_of_Eternal_Flower
+Seal of Anvil Crawlers,Epic,seal_of_anvil_crawlers.png,https://mobile-legends.fandom.com/wiki/Battle_effects#Seal_of_Anvil_Crawlers

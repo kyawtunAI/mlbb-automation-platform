@@ -64,7 +64,7 @@ def load_skins() -> List[dict]:
 
 @lru_cache(maxsize=1)
 def load_recall() -> List[dict]:
-    """All catalog recall effects: [{effect_name, tier, norm}]."""
+    """All catalog recall effects: [{effect_name, tier, image, source_url, norm}]."""
     out = []
     for r in _read_csv(RECALL_CSV):
         name = r.get("effect_name") or ""
@@ -74,6 +74,8 @@ def load_recall() -> List[dict]:
             {
                 "effect_name": name,
                 "tier": r.get("tier") or None,
+                "image": r.get("image") or None,       # file name under /recall-images/
+                "source_url": r.get("source_url") or None,
                 "norm": _norm(name),
             }
         )
