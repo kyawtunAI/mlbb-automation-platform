@@ -107,7 +107,7 @@ The chatbot must NEVER show Reserved or Sold as Available.
 - [x] 6.5 Show detected skins to the seller ✅ (top 5 matches with % score)
 - [x] 6.6 Let the seller confirm or fix detected skins (human approval) ✅ ("This one ✓" saves it)
 - [x] 6.7 Build an "Add new skin to library" feature ✅ (Skin library page — no code change to grow)
-- [~] 6.1 Collect reference images (~50 popular skins) — **tool is ready**; adding the real skin pictures is your ongoing task (we tested the engine with sample images)
+- [~] 6.1 Collect reference images (~50 popular skins) — **tools ready**: a starter list (`skin_dataset/skins.csv`), an images folder, a how-to (`skin_dataset/README.md`), and a one-command batch loader (`backend/tools/import_skins.py`). Adding the real skin pictures is your ongoing task.
 - [~] 6.8 Scale the dataset in batches (expensive / Collector / Legend first) — ongoing; just add more on the Skin library page
 - [~] 6.9 Grow toward the full MLBB dataset, add new skins on release — ongoing; no retraining, ever
 

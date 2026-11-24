@@ -241,6 +241,38 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Phase 6.1 — Collecting skins made easy (batch loader)
+- **Date:** 2026-11-24
+- **What we did:** Built the tools to collect the real skin dataset without
+  clicking "upload" 50 times. You drop correctly-named pictures into one folder
+  and run one command; every skin that has a picture is added at once.
+- **Why we did it:** The AI engine (Phase 6) was tested with fake sample images.
+  To make it actually useful, it needs real skin pictures — and adding ~50 of
+  them by hand would be slow. This makes it fast and repeatable.
+- **Files/Tools used:**
+  - `skin_dataset/skins.csv` — a starter LIST of popular skins (name, hero, rarity).
+  - `skin_dataset/images/` — where you put one clear picture per skin, named
+    after the skin (e.g. `Cyber Ops.png`).
+  - `skin_dataset/README.md` — simple 3-step how-to.
+  - `backend/tools/import_skins.py` — the batch loader. Reads the list, finds each
+    picture, makes its fingerprint, and saves it. Skips skins already added, and
+    reports skins still "waiting for image". Has a `--dry-run` preview.
+- **How to use it:**
+  1. Save skin pictures in `skin_dataset/images/`, each named after the skin.
+  2. Make sure each skin is a row in `skin_dataset/skins.csv`.
+  3. From the `backend` folder, run: `.venv\Scripts\python.exe tools\import_skins.py`
+- **Result:** ✅ Tool tested. A dry-run listed all 10 starter skins as
+  "waiting for image"; a real test added one entry, skipped it on the second run
+  (no duplicates), and we cleaned the test entry afterwards. Also made it safe
+  for CSV files saved by Excel (handles the hidden BOM character).
+- **Notes:**
+  - **The real pictures are yours to provide** — your own screenshots are the
+    safest source. The library currently still holds 3 fake test skins
+    (Red/Blue/Green Hero) from Phase 6 testing; we can delete those to start clean.
+  - Your pictures in `skin_dataset/images/` are kept out of GitHub (gitignored).
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |
