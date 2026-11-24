@@ -110,8 +110,8 @@ The chatbot must NEVER show Reserved or Sold as Available.
 > We removed the earlier image-matching (CLIP) approach for this reason. Reading
 > text scales to all 1000+ skins and to new skins automatically.
 
-- [x] 6.1 Build the **skins catalog** (all skins: name, hero, rarity) + hero anchor list ✅ (`data/skins_catalog.csv`, `heroes.txt`, `skin_badges.txt`, loaded by `app/catalog.py`). Structure + matching are ready — **you provide the full skin list to drop in.**
-- [x] 6.2 Build the **recall-effects catalog** ✅ (`data/recall_effects.csv` + loader). Structure ready — full list to be dropped in; reading them off screenshots is step 6.7.
+- [x] 6.1 Build the **skins catalog** ✅ — **FULL catalog loaded: 1,090 skins across 133 heroes** (`data/skins_catalog.csv`, with `heroes.txt` auto-built from it), loaded by `app/catalog.py`. `GET /catalog/stats` reports the totals.
+- [x] 6.2 Build the **recall-effects catalog** — ✅ structure + loader ready (`data/recall_effects.csv`); currently holds example rows, **waiting for the full recall-effects list**. Reading them off screenshots is step 6.7.
 - [x] 6.3 Seller turns ON the **"Owned"** filter, screenshots a Collection page, uploads it ✅ (the website tells them to)
 - [x] 6.4 OCR reads the **skin names, hero names, and rarity** from the screenshot ✅ (tested on real screenshots — 100% on skin + hero)
 - [x] 6.5 **Match** each read skin to the catalog ✅ — pairs skin↔hero, fixes small OCR spelling mistakes (e.g. "Codename Storm" → "Codename - Storm"), fills rarity, removes duplicates

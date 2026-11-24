@@ -1,6 +1,5 @@
-# MLBB hero names — the "anchor" list for reading skins from screenshots.
-# One hero per line. Lines starting with # are ignored.
-# Add new heroes here when MLBB releases them (no code change needed).
+# MLBB hero names — the anchor list for reading skins.
+# Auto-generated from skins_catalog.csv. Add new heroes here or in the catalog.
 Aamon
 Akai
 Aldous
@@ -27,6 +26,7 @@ Carmilla
 Cecilion
 Chang'e
 Chip
+Chou
 Cici
 Claude
 Clint
@@ -57,6 +57,7 @@ Harley
 Hayabusa
 Helcurt
 Hilda
+Hirara
 Hylos
 Irithel
 Ixia
@@ -84,6 +85,7 @@ Lukas
 Lunox
 Luo Yi
 Lylia
+Marcel
 Martis
 Masha
 Mathilda
@@ -97,6 +99,7 @@ Natalia
 Natan
 Nolan
 Novaria
+Obsidia
 Odette
 Paquito
 Pharsa
@@ -108,6 +111,7 @@ Ruby
 Saber
 Selena
 Silvanna
+Sora
 Sun
 Suyou
 Terizla
@@ -121,10 +125,11 @@ Vexana
 Wanwan
 X.Borg
 Xavier
-Yin
 Yi Sun-shin
+Yin
 Yu Zhong
 Yve
+Zetian
 Zhask
 Zhuxin
 Zilong

@@ -370,6 +370,29 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Phase 6 (build 3) — Loaded the FULL skins catalog (1,090 skins)
+- **Date:** 2026-11-25
+- **What we did:** You provided a complete dataset (`Hero,Skin,Series,Collaboration`
+  for every hero). We converted it into the catalog: **1,090 skins across 133
+  heroes**, and rebuilt the hero anchor list from it (so the newest heroes —
+  Zetian, Obsidia, Hirara, Lukas, Suyou, Kalea, etc. — are now included).
+- **How:** a small one-off script mapped `Skin → skin_name`, `Hero → hero`,
+  `Series → rarity` (e.g. Elite / StarLight / Collector / Legend / event tags),
+  and wrote `skins_catalog.csv` + `heroes.txt`.
+- **Result:** ✅ `GET /catalog/stats` → `{skins: 1090, recall_effects: 9, heroes: 133}`.
+  The skin reader now matches every read name to this catalog: it fixes OCR
+  spelling (e.g. "Modena Buttrfly" → "Modena Butterfly") and fills the exact
+  rarity (e.g. it upgraded a screenshot's "Collector" badge to the catalog's
+  precise "Collector 10th" for Layla's "Prismatic Rhythm"). Verified on a real
+  collection screenshot.
+- **Notes:**
+  - `rarity` holds the in-game **series/tier** from your data (a true tier like
+    Epic/Legend, or an event tag like Summer/Christmas) — same as the card badge.
+  - **Still needed:** the full **recall-effects** list (this file was skins only).
+    That file (`recall_effects.csv`) is ready and waiting for the data.
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |
@@ -380,7 +403,7 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 | Phase 3 — Website Login & Dashboard | ✅ Done | Dashboard + signup/login/logout (JWT + bcrypt); tested in browser |
 | Phase 4 — Screenshot Upload | ✅ Done | Upload + gallery on account detail page; files served at /uploads |
 | Phase 5 — OCR | ✅ Done | RapidOCR (no Tesseract install); reads level/rank/CP; seller can fix; tested 3 ways |
-| Phase 6 — Read Skins, Recall & Rank | 🟡 In progress | Skin reader done (OCR + hero-anchor): reads skins/hero/rarity from a Collection screenshot, review + save, 100% on real tests. Next: recall effects, rank |
+| Phase 6 — Read Skins, Recall & Rank | 🟡 In progress | Skin reader + FULL catalog (1,090 skins / 133 heroes): reads a Collection screenshot, matches the catalog (fixes typos + rarity), review + save. Next: recall-effects list, rank |
 | Phase 7 — AI Listing Generator | ⬜ Not started | |
 | Phase 8 — Telegram with n8n | ⬜ Not started | |
 | Phase 9 — Customer Chatbot | ⬜ Not started | |
