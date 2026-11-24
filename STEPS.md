@@ -99,26 +99,33 @@ The chatbot must NEVER show Reserved or Sold as Available.
 
 ---
 
-## PHASE 6 — Skin Recognition (Hardest Part, Go Slow)
+## PHASE 6 — Read Skins, Recall Effects & Rank (OCR + Catalog)
 
-- [x] 6.2 Use CLIP or DINOv2 to turn images into vectors ✅ (CLIP ViT-B-32 → 512 numbers)
-- [x] 6.3 Store the vectors in pgvector ✅ (new `skin_library` table)
-- [x] 6.4 When a seller uploads a skin, find the closest match ✅ (cosine distance search)
-- [x] 6.5 Show detected skins to the seller ✅ (top 5 matches with % score)
-- [x] 6.6 Let the seller confirm or fix detected skins (human approval) ✅ ("This one ✓" saves it)
-- [x] 6.7 Build an "Add new skin to library" feature ✅ (Skin library page — no code change to grow)
-- [~] 6.1 Collect reference images (~50 popular skins) — **tools ready**: a starter list (`skin_dataset/skins.csv`), an images folder, a how-to (`skin_dataset/README.md`), and a one-command batch loader (`backend/tools/import_skins.py`). Adding the real skin pictures is your ongoing task.
-- [~] 6.8 Scale the dataset in batches (expensive / Collector / Legend first) — ongoing; just add more on the Skin library page
-- [~] 6.9 Grow toward the full MLBB dataset, add new skins on release — ongoing; no retraining, ever
+> **Big change (why this is easier):** The game's Collection screen already shows
+> each skin's **name as text** (and the hero + rarity badge). The Recall Effect
+> screen shows effect names as text too. So we don't need to recognise 1000+ skin
+> *pictures* — we **read the names with OCR** (built in Phase 5) and match them to
+> a simple **text list** of all skins. No image dataset, no training.
+>
+> We removed the earlier image-matching (CLIP) approach for this reason. Reading
+> text scales to all 1000+ skins and to new skins automatically.
 
-**Done when:** Upload skin screenshots → AI guesses skins → seller approves,
-AND you can easily add more skins to the library over time without changing code. ✅ ENGINE DONE
-**The AI engine is built and tested.** Growing from a few skins to the full dataset is now
-just uploading more pictures on the Skin library page — no code and no retraining.
+- [ ] 6.1 Build a **text catalog** of all skins (skin name, hero, rarity) — compiled from community/open skin lists, stored as data (NOT images)
+- [ ] 6.2 Build a **text catalog** of recall effects (and the other In-Match effects)
+- [ ] 6.3 Seller turns ON the **"Owned"** filter, then screenshots each Collection page (Skins tabs + Recall Effect tabs)
+- [ ] 6.4 OCR reads the **skin names, hero names, and rarity** from each screenshot
+- [ ] 6.5 **Match** the read names to the catalog (fix small OCR mistakes, remove duplicates, fill in rarity)
+- [ ] 6.6 Save the owned skins to the account, **count** them, and let the seller confirm/fix
+- [ ] 6.7 Read owned **recall effects** the same way (OCR + catalog)
+- [ ] 6.8 Read **current rank + highest rank** from the profile screenshot (OCR)
 
-> Note: We use CLIP / DINOv2 + pgvector, so scaling the dataset means only
-> **adding more reference images** (make their vectors, save to database).
-> We never retrain. Start with ~50 skins to prove it works, then grow in batches.
+**Done when:** Seller uploads the collection + profile screenshots → the system
+lists the owned skins (with a total count), the owned recall effects, and the
+account's current + highest rank → the seller confirms.
+
+> How to get the catalogs (no image collecting): skin and recall-effect **names**
+> are facts, available from MLBB community wikis and open datasets. We compile them
+> into a text list (CSV / table). New skins = add a few text rows. No retraining.
 
 ---
 
@@ -182,7 +189,7 @@ just uploading more pictures on the Skin library page — no code and no retrain
 - [x] Phase 3 — Website Login & Dashboard ✅
 - [x] Phase 4 — Screenshot Upload ✅
 - [x] Phase 5 — OCR ✅
-- [x] Phase 6 — Skin Recognition ✅ (engine done; growing the dataset is ongoing)
+- [ ] Phase 6 — Read Skins, Recall & Rank (OCR + catalog)
 - [ ] Phase 7 — AI Listing Generator
 - [ ] Phase 8 — Telegram with n8n
 - [ ] Phase 9 — Customer Chatbot

@@ -275,6 +275,38 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Phase 6 — Direction change: image-matching ➜ OCR + text catalog
+- **Date:** 2026-11-25
+- **What changed:** We looked at real seller screenshots (the in-game "Collection"
+  and "Recall Effect" screens). They already show each skin's **name as text**
+  (plus hero and rarity). So recognising 1000+ skin *pictures* is unnecessary —
+  we can **read the names with OCR** (built in Phase 5) and match them to a simple
+  **text list** of all skins.
+- **Why:** This is far easier and scales to the whole game:
+  - No need to collect and name 1000+ skin images.
+  - A text catalog (names + hero + rarity) is easy to get and tiny to store.
+  - New skins = add a few text rows. No training, ever.
+- **What we removed** (the old CLIP image-matching built earlier in Phase 6):
+  - Backend: `app/vision.py`, the `/skins/library` and `/accounts/{id}/detect-skins`
+    endpoints, the `skin_library` database table, and the `SkinMatch` /
+    `SkinDetectResult` / `SkinLibraryItem` schemas.
+  - Tooling: `backend/tools/import_skins.py` and the whole `skin_dataset/` folder.
+  - Frontend: the "Skin library" page, the "Detect skins" section, and the
+    related API functions.
+  - Packages: `torch` and `sentence-transformers` removed from requirements
+    (still installed in the local `.venv`; you can uninstall them to free space).
+- **What we KEPT** (still needed for the new approach):
+  - OCR (Phase 5) — this is now the main tool for reading skins.
+  - The `skins` database table + the `GET/POST /accounts/{id}/skins` endpoints
+    (to store the owned skins per account).
+- **New plan:** see the rewritten **Phase 6** in `STEPS.md` — read skins, recall
+  effects, and rank from the collection/profile screenshots with OCR, matched to
+  a text catalog.
+- **Result:** ✅ Cleanup done. Backend imports fine, `skin_library` table dropped
+  (this also removed the 3 fake test skins). The new Phase 6 is ready to build.
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |
@@ -285,7 +317,7 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 | Phase 3 — Website Login & Dashboard | ✅ Done | Dashboard + signup/login/logout (JWT + bcrypt); tested in browser |
 | Phase 4 — Screenshot Upload | ✅ Done | Upload + gallery on account detail page; files served at /uploads |
 | Phase 5 — OCR | ✅ Done | RapidOCR (no Tesseract install); reads level/rank/CP; seller can fix; tested 3 ways |
-| Phase 6 — Skin Recognition | ✅ Engine done | CLIP ViT-B-32 + pgvector; detect/confirm + Skin library page; red test matched 99%. Growing the real dataset is ongoing |
+| Phase 6 — Read Skins, Recall & Rank | 🔄 Re-planned | Switched from CLIP image-matching to OCR + text catalog (game shows skin names as text). Old CLIP code removed; ready to build |
 | Phase 7 — AI Listing Generator | ⬜ Not started | |
 | Phase 8 — Telegram with n8n | ⬜ Not started | |
 | Phase 9 — Customer Chatbot | ⬜ Not started | |

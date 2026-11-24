@@ -14,8 +14,3 @@ python-multipart==0.0.20  # lets the API receive uploaded files
 # Phase 5 — OCR (reading text from screenshots)
 rapidocr-onnxruntime==1.4.4  # reads text from images; no Tesseract install needed
 pillow==12.3.0               # opens/handles image files
-
-# Phase 6 — Skin recognition (turn images into AI "fingerprints")
-# Install CPU PyTorch from:  https://download.pytorch.org/whl/cpu
-torch==2.14.1                # the AI engine CLIP runs on (CPU build)
-sentence-transformers==3.3.1 # gives us the CLIP ViT-B-32 model (512-number vectors)

@@ -31,11 +31,6 @@ secrets/
 uploads/*
 !uploads/README.md
 
-# ===== Reference skin pictures (your own images; may be copyrighted art) =====
-# Keep the folder and the starter list, but NOT the picture files.
-skin_dataset/images/*
-!skin_dataset/images/.gitkeep
-
 # ===== AI models (too big for Git) =====
 *.pt
 *.onnx
