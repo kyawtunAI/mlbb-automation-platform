@@ -444,6 +444,26 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Phase 6 (build 6) — Catalog completeness pass + trim columns
+- **Date:** 2026-11-25
+- **What we did:** (1) Did a **completeness pass**: compared your final list against
+  the previous one and **recovered 34 real skins** the final list had dropped —
+  e.g. Vulcan Lionheart (Balmond), Galactic Starhawk (Fanny), Ryu (Outfit 2)
+  (Paquito), and about ten Miya skins. Catalog is now **1,249 skins / 133 heroes**.
+  (2) **Removed the `acquisition` column** — the original purchase price/method of a
+  skin isn't needed for selling accounts. Kept `series` (useful for collab skins).
+- **How:** matched each previous-catalog skin against the new one per hero (close
+  match), and only added the ones with no match — so no near-duplicates were created.
+- **Result:** ✅ `GET /catalog/stats` → `{skins: 1249, heroes: 133}`. "Vulcan
+  Lionheart" now reads as **Collector** from the catalog (before it fell back to the
+  screenshot badge). Columns are now `skin_name, hero, rarity, series`.
+- **About keeping it "always up to date":** adding a skin is one row, and this merge
+  can be re-run whenever you give an updated export. I can't auto-pull the newest
+  patch's skins (no live feed), so brand-new releases are added by dropping in a row
+  or sending a fresh list — the structure makes that trivial.
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |
@@ -454,7 +474,7 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 | Phase 3 — Website Login & Dashboard | ✅ Done | Dashboard + signup/login/logout (JWT + bcrypt); tested in browser |
 | Phase 4 — Screenshot Upload | ✅ Done | Upload + gallery on account detail page; files served at /uploads |
 | Phase 5 — OCR | ✅ Done | RapidOCR (no Tesseract install); reads level/rank/CP; seller can fix; tested 3 ways |
-| Phase 6 — Read Skins, Recall & Rank | 🟡 In progress | Skin reader + FINAL catalog (1,215 skins / 133 heroes, proper tiers + prices) and recall-effects catalog with images. Reads a screenshot, matches catalog, review + save. Next: recall reader, rank |
+| Phase 6 — Read Skins, Recall & Rank | 🟡 In progress | Skin reader + catalog (1,249 skins / 133 heroes, proper tiers; acquisition dropped) and recall-effects catalog with images. Reads a screenshot, matches catalog, review + save. Next: recall reader, rank |
 | Phase 7 — AI Listing Generator | ⬜ Not started | |
 | Phase 8 — Telegram with n8n | ⬜ Not started | |
 | Phase 9 — Customer Chatbot | ⬜ Not started | |
