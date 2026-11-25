@@ -113,10 +113,10 @@ The chatbot must NEVER show Reserved or Sold as Available.
 - [x] 6.1 Build the **skins catalog** ✅ — **1,249 skins across 133 heroes** (`data/skins_catalog.csv`: `skin_name, hero, rarity, series`). Built from your final list, then a completeness pass recovered 34 real skins it had dropped (e.g. Vulcan Lionheart, several Miya skins). `acquisition` column removed (not needed for selling). `heroes.txt` auto-built; `GET /catalog/stats` reports totals.
 - [x] 6.2 Build the **recall-effects catalog with sample images** ✅ — `data/recall_effects.csv` (effect, tier, image, source) holds the 9 Epic recall effects, each with a **sample image** (cropped from your screenshot) so buyers recognise it by look. Served at `/recall-images/...`, listed by `GET /catalog/recall`. Add more tiers/effects as rows.
 - [x] 6.3 Seller turns ON the **"Owned"** filter, screenshots a Collection page, uploads it ✅ (the website tells them to)
-- [x] 6.4 OCR reads the **skin names, hero names, and rarity** from the screenshot ✅ (tested on real screenshots — 100% on skin + hero)
+- [x] 6.4 OCR reads the **skin names, hero names, and rarity** from the screenshot ✅ — and keeps **only OWNED skins**: a greyed-out (not-owned) hero name is dim, so it's skipped (brightness check). Bright = owned, grey = not owned.
 - [x] 6.5 **Match** each read skin to the catalog ✅ — pairs skin↔hero, fixes small OCR spelling mistakes (e.g. "Codename Storm" → "Codename - Storm"), fills rarity, removes duplicates
 - [x] 6.6 Save the owned skins to the account, **count** them (updates `skin_count`), seller reviews with tick-boxes ✅
-- [x] 6.7 Read owned **recall effects** from a screenshot ✅ — OCR + recall catalog; each found effect is shown **with its sample image**, seller ticks the owned ones and saves. Stored in `account_recall` and shown (with images) on the account.
+- [x] 6.7 Read owned **recall effects** from a screenshot ✅ — OCR + recall catalog; keeps **only OWNED (bright) effects** (greyed-out ones skipped). Each is shown **with its sample image**; seller confirms and saves. Stored in `account_recall` and shown (with images) on the account.
 - [ ] 6.8 Read **current rank + highest rank** from the profile screenshot (OCR)
 
 **Done when:** Seller uploads the collection + profile screenshots → the system

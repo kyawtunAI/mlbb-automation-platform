@@ -493,6 +493,31 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Phase 6 (build 8) — Only count OWNED items (bright, not greyed-out)
+- **Date:** 2026-11-25
+- **What we did:** Important fix. The collection screens show **both** owned and
+  not-owned items; not-owned ones are **greyed-out**. Before, the readers counted
+  everything. Now they count **only the bright (owned) items**.
+- **How we found the signal:** we measured the brightness of the on-screen text:
+  - **Recall effects:** owned name ≈ 200+, greyed name ≈ 100–135.
+  - **Skins:** the skin name is green either way (~178), but the **hero name** is
+    bright (~200+) when owned and dim (~120) when not. So we judge a skin by its
+    **hero name** brightness.
+  - A threshold of **160** cleanly separates owned from not-owned in both.
+- **Files/Tools used:** `ocr.read_text_items(..., with_brightness=True)` now returns
+  each text's brightness; `skins_reader` skips a skin whose hero name is dim;
+  `recall_reader` skips an effect whose name is dim.
+- **Result:** ✅ Tested on real screenshots:
+  - IMG_9782 recall → only **Abyssal Thunder + Fire Crown** (the 2 owned); the 7
+    greyed ones dropped.
+  - IMG_9785 skins ("Legend 0/17" = none owned) → **0 skins** (before: wrongly 5).
+  - IMG_9778 skins (owned) → all 5 kept.
+  - Live `read-recall` now returns 2, not 9.
+- **Note:** works best when the screenshot is clear; the in-game "Owned" filter is
+  still a good habit but no longer required for correctness.
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |

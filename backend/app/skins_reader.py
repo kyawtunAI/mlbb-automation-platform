@@ -28,6 +28,10 @@ MAX_VERTICAL_GAP = 140   # skin name is just above the hero name
 MIN_VERTICAL_GAP = 4
 X_TOLERANCE = 170        # same card column (cards are ~560px wide)
 
+# A skin is OWNED only when its hero name is BRIGHT. Not-owned skins show a
+# greyed-out (dim) hero name. Bright hero names measure ~200+, grey ones ~120.
+OWNED_BRIGHTNESS = 160
+
 # UI words that are NOT skins (the hero anchor already filters most of these).
 UI_STOPWORDS = {
     "collectible", "gallery", "owned", "showcase", "skins", "chromaticskins",
@@ -77,7 +81,7 @@ def read_skins(image_path: str) -> List[Dict]:
     heroes = dict(load_heroes())
     heroes.update(catalog.heroes_from_catalog())
     badges = load_badges()
-    items = ocr.read_text_items(image_path)
+    items = ocr.read_text_items(image_path, with_brightness=True)
 
     # Tag each OCR item.
     for it in items:
@@ -92,6 +96,11 @@ def read_skins(image_path: str) -> List[Dict]:
 
     for hero in items:
         if not hero["is_hero"]:
+            continue
+
+        # Only OWNED skins: the hero name must be bright. A greyed-out (dim)
+        # hero name means this account does NOT own the skin, so skip it.
+        if hero.get("bright", 999) < OWNED_BRIGHTNESS:
             continue
 
         # Find the skin name: the nearest text ABOVE this hero, same column,

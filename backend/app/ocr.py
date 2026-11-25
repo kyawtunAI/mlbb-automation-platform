@@ -58,13 +58,16 @@ def read_text_lines(image_path: str) -> List[str]:
     return [item[1] for item in result if len(item) >= 2 and item[1]]
 
 
-def read_text_items(image_path: str) -> List[dict]:
+def read_text_items(image_path: str, with_brightness: bool = False) -> List[dict]:
     """
     Read text WITH its position on the screen.
 
-    Returns a list of {"text", "cx", "cy"} where cx/cy is the centre of the
-    text box. Position lets us pair a skin name with the hero printed just
-    below it on the collection screen.
+    Returns a list of {"text", "cx", "cy", "x0","y0","x1","y1"}. Position lets
+    us pair a skin name with the hero printed just below it.
+
+    If with_brightness=True, each item also gets "bright": how bright the text
+    is (0-255). Owned items on the collection screens have BRIGHT text; not-owned
+    (greyed-out) items are much dimmer. We use this to keep only owned items.
     """
     engine = _get_engine()
     result, _ = engine(image_path)
@@ -82,8 +85,28 @@ def read_text_items(image_path: str) -> List[dict]:
                 "text": text,
                 "cx": sum(xs) / len(xs),
                 "cy": sum(ys) / len(ys),
+                "x0": min(xs),
+                "y0": min(ys),
+                "x1": max(xs),
+                "y1": max(ys),
             }
         )
+
+    if with_brightness:
+        import numpy as np
+        from PIL import Image
+
+        arr = np.asarray(Image.open(image_path).convert("RGB")).astype(np.int32)
+        h, w = arr.shape[:2]
+        for it in items:
+            x0, y0 = max(0, int(it["x0"])), max(0, int(it["y0"]))
+            x1, y1 = min(w, int(it["x1"]) + 1), min(h, int(it["y1"]) + 1)
+            crop = arr[y0:y1, x0:x1, :]
+            # The text strokes are the brightest pixels; use a high percentile.
+            it["bright"] = (
+                float(np.percentile(crop.max(axis=2), 92)) if crop.size else 0.0
+            )
+
     return items
 
 
