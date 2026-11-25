@@ -62,3 +62,15 @@ class Skin(Base):
     rarity     = Column(Text)                    # e.g. 'Epic', 'Legend', 'Collector'
     verified   = Column(Boolean, nullable=False, default=False)  # seller confirmed it
     created_at = Column(TIMESTAMP(timezone=True), server_default=func.now())
+
+
+class AccountRecall(Base):
+    """One recall effect that an account owns (Phase 6), with a sample image."""
+    __tablename__ = "account_recall"
+
+    id          = Column(Integer, primary_key=True, index=True)
+    account_id  = Column(Integer, nullable=False)
+    effect_name = Column(Text, nullable=False)
+    tier        = Column(Text)                    # e.g. 'Epic'
+    image_url   = Column(Text)                    # e.g. /recall-images/fire_crown.png
+    created_at  = Column(TIMESTAMP(timezone=True), server_default=func.now())

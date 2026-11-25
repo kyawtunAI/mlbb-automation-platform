@@ -464,6 +464,35 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Phase 6 (build 7) — Recall-effects reader (with images)
+- **Date:** 2026-11-25
+- **What we did:** Built the feature that reads an account's **recall effects** from
+  a screenshot and shows each one **with its picture** — the buyer-facing payoff
+  (buyers recognise an effect by its look, not its name).
+- **How it works:** OCR reads the effect names off the Recall Effect screen, then we
+  match them to the recall catalog to attach each effect's **sample image** + tier.
+  The seller ticks the owned ones (tip: use the in-game "Owned" filter) and saves.
+- **Files/Tools used:**
+  - `backend/app/recall_reader.py` — finds catalog effects whose name words all
+    appear in the screenshot text.
+  - `database/init/05-account-recall.sql` + `AccountRecall` model — stores an
+    account's owned effects (name, tier, image_url).
+  - Endpoints: `POST /accounts/{id}/read-recall`, `GET /accounts/{id}/recall`,
+    `POST /accounts/{id}/recall/bulk`.
+  - Frontend: a "Read recall effects" card (image thumbnails + tick-boxes) and a
+    "Recall effects" display, both showing the pictures; `readRecall` /
+    `getAccountRecall` / `bulkAddRecall` in `api.ts`.
+- **Result:** ✅ Tested on your real recall screenshot (IMG_9782): all 9 Epic effects
+  read with images; saved to the account; reading without login blocked (403).
+  Verified in the browser — the effects show as picture cards.
+- **Notes:**
+  - Other effect screens (Elimination / Spawn / Trail) correctly read 0 recall
+    effects. Those can get their own catalogs later the same way.
+  - Owned vs not-owned is decided by the seller's ticks (+ the in-game "Owned"
+    filter). We can add automatic owned-detection later if needed.
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |
@@ -474,7 +503,7 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 | Phase 3 — Website Login & Dashboard | ✅ Done | Dashboard + signup/login/logout (JWT + bcrypt); tested in browser |
 | Phase 4 — Screenshot Upload | ✅ Done | Upload + gallery on account detail page; files served at /uploads |
 | Phase 5 — OCR | ✅ Done | RapidOCR (no Tesseract install); reads level/rank/CP; seller can fix; tested 3 ways |
-| Phase 6 — Read Skins, Recall & Rank | 🟡 In progress | Skin reader + catalog (1,249 skins / 133 heroes, proper tiers; acquisition dropped) and recall-effects catalog with images. Reads a screenshot, matches catalog, review + save. Next: recall reader, rank |
+| Phase 6 — Read Skins, Recall & Rank | 🟡 In progress | Skin reader + catalog (1,249 skins / 133 heroes) and recall reader (reads effects, shows with images, saves). Only rank reading (6.8) left |
 | Phase 7 — AI Listing Generator | ⬜ Not started | |
 | Phase 8 — Telegram with n8n | ⬜ Not started | |
 | Phase 9 — Customer Chatbot | ⬜ Not started | |

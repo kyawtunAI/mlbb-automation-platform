@@ -229,6 +229,58 @@ export async function bulkAddSkins(
   return res.json();
 }
 
+// ---------- Phase 6: Recall effects ----------
+
+// One recall effect (read from a screenshot, or saved on an account).
+export type RecallItem = {
+  effect_name: string;
+  tier: string | null;
+  image_url: string | null; // e.g. /recall-images/fire_crown.png
+};
+
+export type AccountRecall = RecallItem & {
+  id: number;
+  account_id: number;
+  created_at: string;
+};
+
+// Read the recall effects shown on an account's newest screenshot. (Needs login.)
+export async function readRecall(
+  accountId: number,
+  imageId?: number,
+): Promise<RecallItem[]> {
+  const url =
+    imageId != null
+      ? `${API_URL}/accounts/${accountId}/read-recall?image_id=${imageId}`
+      : `${API_URL}/accounts/${accountId}/read-recall`;
+  const res = await fetch(url, { method: "POST", headers: { ...authHeaders() } });
+  if (!res.ok) throw new Error("Could not read recall effects");
+  return res.json();
+}
+
+// List the recall effects recorded for an account.
+export async function getAccountRecall(accountId: number): Promise<AccountRecall[]> {
+  const res = await fetch(`${API_URL}/accounts/${accountId}/recall`, {
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error("Failed to load recall effects");
+  return res.json();
+}
+
+// Save many recall effects at once. (Needs login.)
+export async function bulkAddRecall(
+  accountId: number,
+  effects: RecallItem[],
+): Promise<AccountRecall[]> {
+  const res = await fetch(`${API_URL}/accounts/${accountId}/recall/bulk`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify({ effects }),
+  });
+  if (!res.ok) throw new Error("Failed to save recall effects");
+  return res.json();
+}
+
 // ---------- Login / Sign up ----------
 
 // Log in. Returns the token and user.

@@ -26,7 +26,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import text
 
 from .database import get_db
-from . import models, schemas, ocr, skins_reader, catalog
+from . import models, schemas, ocr, skins_reader, recall_reader, catalog
 from .auth import (
     hash_password,
     verify_password,
@@ -469,3 +469,110 @@ def bulk_add_skins(
     db.commit()
 
     return all_skins
+
+
+# ====================  RECALL EFFECTS (Phase 6)  ====================
+
+@app.post(
+    "/accounts/{account_id}/read-recall",
+    response_model=List[schemas.RecallItem],
+)
+def read_recall_from_screenshot(
+    account_id: int,
+    image_id: Optional[int] = None,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),  # must be logged in
+):
+    """
+    Read the recall effects shown on a screenshot (step 6.7) and return each one
+    WITH its sample image, so the seller can see and pick the owned ones.
+    Tip: turn on the in-game "Owned" filter first.
+    """
+    account = db.get(models.Account, account_id)
+    if account is None:
+        raise HTTPException(status_code=404, detail="Account not found")
+
+    query = db.query(models.Image).filter(models.Image.account_id == account_id)
+    image = (
+        query.filter(models.Image.id == image_id).first()
+        if image_id is not None
+        else query.order_by(models.Image.id.desc()).first()
+    )
+    if image is None:
+        raise HTTPException(
+            status_code=404, detail="No screenshot found. Upload one first."
+        )
+
+    disk_path = UPLOAD_DIR / Path(image.file_path).name
+    if not disk_path.exists():
+        raise HTTPException(status_code=404, detail="Screenshot file is missing")
+
+    try:
+        found = recall_reader.read_recall(str(disk_path))
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Could not read the image: {exc}")
+
+    return [
+        schemas.RecallItem(
+            effect_name=r["effect_name"],
+            tier=r["tier"],
+            image_url=f"/recall-images/{r['image']}" if r.get("image") else None,
+        )
+        for r in found
+    ]
+
+
+@app.get("/accounts/{account_id}/recall", response_model=List[schemas.RecallOut])
+def list_account_recall(account_id: int, db: Session = Depends(get_db)):
+    """List the recall effects recorded for this account."""
+    return (
+        db.query(models.AccountRecall)
+        .filter(models.AccountRecall.account_id == account_id)
+        .order_by(models.AccountRecall.id)
+        .all()
+    )
+
+
+@app.post(
+    "/accounts/{account_id}/recall/bulk",
+    response_model=List[schemas.RecallOut],
+    status_code=201,
+)
+def bulk_add_recall(
+    account_id: int,
+    payload: schemas.BulkRecall,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),  # must be logged in
+):
+    """Save the recall effects the seller confirmed, skipping ones already saved."""
+    account = db.get(models.Account, account_id)
+    if account is None:
+        raise HTTPException(status_code=404, detail="Account not found")
+
+    existing = {
+        (e.effect_name or "").strip().lower()
+        for e in db.query(models.AccountRecall)
+        .filter(models.AccountRecall.account_id == account_id)
+        .all()
+    }
+    for item in payload.effects:
+        name = (item.effect_name or "").strip()
+        if not name or name.lower() in existing:
+            continue
+        db.add(
+            models.AccountRecall(
+                account_id=account_id,
+                effect_name=name,
+                tier=item.tier,
+                image_url=item.image_url,
+            )
+        )
+        existing.add(name.lower())
+    db.commit()
+
+    return (
+        db.query(models.AccountRecall)
+        .filter(models.AccountRecall.account_id == account_id)
+        .order_by(models.AccountRecall.id)
+        .all()
+    )

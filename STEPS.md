@@ -116,7 +116,7 @@ The chatbot must NEVER show Reserved or Sold as Available.
 - [x] 6.4 OCR reads the **skin names, hero names, and rarity** from the screenshot ✅ (tested on real screenshots — 100% on skin + hero)
 - [x] 6.5 **Match** each read skin to the catalog ✅ — pairs skin↔hero, fixes small OCR spelling mistakes (e.g. "Codename Storm" → "Codename - Storm"), fills rarity, removes duplicates
 - [x] 6.6 Save the owned skins to the account, **count** them (updates `skin_count`), seller reviews with tick-boxes ✅
-- [ ] 6.7 Read owned **recall effects** the same way (OCR + catalog)
+- [x] 6.7 Read owned **recall effects** from a screenshot ✅ — OCR + recall catalog; each found effect is shown **with its sample image**, seller ticks the owned ones and saves. Stored in `account_recall` and shown (with images) on the account.
 - [ ] 6.8 Read **current rank + highest rank** from the profile screenshot (OCR)
 
 **Done when:** Seller uploads the collection + profile screenshots → the system

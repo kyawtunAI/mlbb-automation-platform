@@ -17,6 +17,8 @@ import {
   OcrResult,
   AccountSkin,
   SkinRead,
+  RecallItem,
+  AccountRecall,
   getAccount,
   getImages,
   uploadImage,
@@ -25,6 +27,9 @@ import {
   getAccountSkins,
   readSkins,
   bulkAddSkins,
+  readRecall,
+  getAccountRecall,
+  bulkAddRecall,
   fileUrl,
 } from "@/lib/api";
 import { getToken } from "@/lib/auth";
@@ -76,6 +81,13 @@ function AccountDetailInner() {
   const [checked, setChecked] = useState<boolean[]>([]);
   const [savingSkins, setSavingSkins] = useState(false);
 
+  // ---- Reading recall effects from a screenshot ----
+  const [recall, setRecall] = useState<AccountRecall[]>([]);
+  const [readingRecall, setReadingRecall] = useState(false);
+  const [recallCandidates, setRecallCandidates] = useState<RecallItem[] | null>(null);
+  const [recallChecked, setRecallChecked] = useState<boolean[]>([]);
+  const [savingRecall, setSavingRecall] = useState(false);
+
   // Require login.
   useEffect(() => {
     if (!getToken()) {
@@ -89,14 +101,16 @@ function AccountDetailInner() {
   const load = useCallback(async () => {
     setError(null);
     try {
-      const [acc, imgs, acctSkins] = await Promise.all([
+      const [acc, imgs, acctSkins, acctRecall] = await Promise.all([
         getAccount(id),
         getImages(id),
         getAccountSkins(id),
+        getAccountRecall(id),
       ]);
       setAccount(acc);
       setImages(imgs);
       setSkins(acctSkins);
+      setRecall(acctRecall);
     } catch {
       setError("Could not load this account. Is the API running?");
     }
@@ -199,6 +213,42 @@ function AccountDetailInner() {
       setError("Could not save the skins. Please try again.");
     } finally {
       setSavingSkins(false);
+    }
+  }
+
+  // Read the recall effects from the newest screenshot.
+  async function handleReadRecall() {
+    setReadingRecall(true);
+    setError(null);
+    setRecallCandidates(null);
+    try {
+      const found = await readRecall(id);
+      setRecallCandidates(found);
+      setRecallChecked(found.map(() => true)); // tick all by default
+    } catch {
+      setError(
+        "Could not read recall effects. Upload a Recall Effect screenshot first (turn on the in-game 'Owned' filter).",
+      );
+    } finally {
+      setReadingRecall(false);
+    }
+  }
+
+  // Save the ticked recall effects to the account.
+  async function handleSaveRecall() {
+    if (!recallCandidates) return;
+    const chosen = recallCandidates.filter((_, i) => recallChecked[i]);
+    if (chosen.length === 0) return;
+    setSavingRecall(true);
+    setError(null);
+    try {
+      await bulkAddRecall(id, chosen);
+      await load();
+      setRecallCandidates(null);
+    } catch {
+      setError("Could not save the recall effects. Please try again.");
+    } finally {
+      setSavingRecall(false);
     }
   }
 
@@ -462,6 +512,137 @@ function AccountDetailInner() {
                       <span className="text-xs text-green-600">· {s.rarity}</span>
                     ) : null}
                   </span>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Read recall effects from a screenshot (AI OCR) */}
+          <div className="mb-6 rounded-lg border border-purple-200 bg-purple-50 p-5">
+            <h2 className="mb-1 text-lg font-semibold text-gray-800">
+              ✨ Read recall effects from screenshot (AI)
+            </h2>
+            <p className="mb-3 text-sm text-gray-600">
+              Turn on the in-game <strong>&quot;Owned&quot;</strong> filter, screenshot the
+              Recall Effect page and upload it above, then click below. Each effect
+              is shown <strong>with its picture</strong> so you (and buyers) recognise it.
+            </p>
+            <button
+              onClick={handleReadRecall}
+              disabled={readingRecall || images.length === 0}
+              className="rounded bg-purple-600 px-4 py-2 text-sm font-semibold text-white hover:bg-purple-700 disabled:opacity-50"
+            >
+              {readingRecall ? "Reading…" : "Read recall effects"}
+            </button>
+            {images.length === 0 && (
+              <p className="mt-2 text-sm text-gray-500">Upload a screenshot first.</p>
+            )}
+
+            {recallCandidates && recallCandidates.length === 0 && (
+              <p className="mt-3 text-sm text-gray-600">
+                No recall effects found. Make sure the screenshot is the Recall
+                Effect page.
+              </p>
+            )}
+
+            {recallCandidates && recallCandidates.length > 0 && (
+              <div className="mt-4 rounded-lg border border-gray-200 bg-white p-4">
+                <p className="mb-3 text-sm text-gray-600">
+                  Found <strong>{recallCandidates.length}</strong>. Untick any that
+                  aren&apos;t owned, then save.
+                </p>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+                  {recallCandidates.map((c, i) => (
+                    <label
+                      key={`${c.effect_name}-${i}`}
+                      className={`flex cursor-pointer flex-col items-center rounded-lg border p-2 text-center ${
+                        recallChecked[i]
+                          ? "border-purple-400 bg-purple-50"
+                          : "border-gray-200 bg-white"
+                      }`}
+                    >
+                      {c.image_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={fileUrl(c.image_url)}
+                          alt={c.effect_name}
+                          className="mb-1 h-20 w-20 rounded object-cover"
+                        />
+                      ) : (
+                        <div className="mb-1 flex h-20 w-20 items-center justify-center rounded bg-gray-100 text-xs text-gray-400">
+                          no image
+                        </div>
+                      )}
+                      <span className="text-xs font-medium text-gray-800">
+                        {c.effect_name}
+                      </span>
+                      <span className="mt-1 flex items-center gap-1 text-xs text-gray-500">
+                        <input
+                          type="checkbox"
+                          checked={recallChecked[i] ?? false}
+                          onChange={(e) => {
+                            const next = [...recallChecked];
+                            next[i] = e.target.checked;
+                            setRecallChecked(next);
+                          }}
+                        />
+                        owned
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                <div className="mt-4 flex items-center gap-3">
+                  <button
+                    onClick={handleSaveRecall}
+                    disabled={savingRecall || recallChecked.every((c) => !c)}
+                    className="rounded bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50"
+                  >
+                    {savingRecall
+                      ? "Saving…"
+                      : `Save ${recallChecked.filter(Boolean).length} effects`}
+                  </button>
+                  <button
+                    onClick={() => setRecallCandidates(null)}
+                    className="rounded border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Recall effects this account owns */}
+          <div className="mb-6">
+            <h2 className="mb-3 text-lg font-semibold text-gray-800">
+              Recall effects ({recall.length})
+            </h2>
+            {recall.length === 0 ? (
+              <p className="text-gray-500">
+                No recall effects recorded yet. Use &quot;Read recall effects&quot; above.
+              </p>
+            ) : (
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+                {recall.map((r) => (
+                  <div
+                    key={r.id}
+                    className="flex flex-col items-center rounded-lg border border-gray-200 bg-white p-2 text-center"
+                  >
+                    {r.image_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={fileUrl(r.image_url)}
+                        alt={r.effect_name}
+                        className="mb-1 h-20 w-20 rounded object-cover"
+                      />
+                    ) : null}
+                    <span className="text-xs font-medium text-gray-800">
+                      {r.effect_name}
+                    </span>
+                    {r.tier ? (
+                      <span className="text-xs text-purple-600">{r.tier}</span>
+                    ) : null}
+                  </div>
                 ))}
               </div>
             )}

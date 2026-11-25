@@ -102,6 +102,33 @@ class BulkSkins(BaseModel):
     skins: list[SkinConfirm] = []
 
 
+# ---------- Phase 6: Account recall effects ----------
+
+# One recall effect read from / saved to an account (with its sample image).
+class RecallItem(BaseModel):
+    effect_name: str
+    tier: Optional[str] = None
+    image_url: Optional[str] = None
+
+
+# A list of recall effects to save at once.
+class BulkRecall(BaseModel):
+    effects: list[RecallItem] = []
+
+
+# A recall effect stored on an account (sent back to the website).
+class RecallOut(BaseModel):
+    id: int
+    account_id: int
+    effect_name: str
+    tier: Optional[str] = None
+    image_url: Optional[str] = None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
 # A confirmed skin that an account owns (sent back to the website).
 class SkinOut(BaseModel):
     id: int
