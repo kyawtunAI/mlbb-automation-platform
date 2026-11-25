@@ -76,11 +76,27 @@ export default function AddAccountForm({ onAdded }: { onAdded: () => void }) {
         </div>
 
         <div>
-          <label className={labelClass}>Rank</label>
+          <label className={labelClass}>Rank (current)</label>
           <select
             className={inputClass}
             value={form.rank ?? ""}
             onChange={(e) => update("rank", e.target.value || undefined)}
+          >
+            <option value="">— choose —</option>
+            {RANKS.map((r) => (
+              <option key={r} value={r}>
+                {r}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className={labelClass}>Highest rank</label>
+          <select
+            className={inputClass}
+            value={form.highest_rank ?? ""}
+            onChange={(e) => update("highest_rank", e.target.value || undefined)}
           >
             <option value="">— choose —</option>
             {RANKS.map((r) => (

@@ -67,6 +67,7 @@ function AccountDetailInner() {
   const [suggestion, setSuggestion] = useState<OcrResult | null>(null);
   const [draftLevel, setDraftLevel] = useState("");
   const [draftRank, setDraftRank] = useState("");
+  const [draftHighest, setDraftHighest] = useState("");
   const [draftPoints, setDraftPoints] = useState("");
   const [applying, setApplying] = useState(false);
   const [applied, setApplied] = useState(false);
@@ -148,6 +149,7 @@ function AccountDetailInner() {
       // Pre-fill the editable boxes with the AI's guesses.
       setDraftLevel(result.level != null ? String(result.level) : "");
       setDraftRank(result.rank ?? "");
+      setDraftHighest(result.highest_rank ?? "");
       setDraftPoints(
         result.collection_points != null ? String(result.collection_points) : "",
       );
@@ -168,6 +170,7 @@ function AccountDetailInner() {
       await updateAccount(id, {
         level: draftLevel ? Number(draftLevel) : undefined,
         rank: draftRank || undefined,
+        highest_rank: draftHighest || undefined,
         collection_points: draftPoints ? Number(draftPoints) : undefined,
       });
       await load();
@@ -275,9 +278,10 @@ function AccountDetailInner() {
               {account.title ?? `Account #${account.id}`}
             </h1>
             <p className="mt-1 text-sm text-gray-500">
-              {account.rank ?? "—"} · Level {account.level ?? "—"} ·{" "}
-              {account.collection_points ?? 0} CP · {account.skin_count ?? 0}{" "}
-              skins ·{" "}
+              {account.rank ?? "—"}
+              {account.highest_rank ? ` (peak ${account.highest_rank})` : ""} ·
+              Level {account.level ?? "—"} · {account.collection_points ?? 0} CP ·{" "}
+              {account.skin_count ?? 0} skins ·{" "}
               {account.price
                 ? `${Number(account.price).toLocaleString()} ${account.currency}`
                 : "no price"}{" "}
@@ -337,7 +341,7 @@ function AccountDetailInner() {
                   Here is what the AI read. Correct anything, then click{" "}
                   <strong>Save to account</strong>.
                 </p>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                   <label className="text-sm">
                     <span className="mb-1 block font-medium text-gray-700">
                       Level
@@ -357,6 +361,23 @@ function AccountDetailInner() {
                     <select
                       value={draftRank}
                       onChange={(e) => setDraftRank(e.target.value)}
+                      className="w-full rounded border border-gray-300 px-3 py-2"
+                    >
+                      <option value="">— choose —</option>
+                      {RANKS.map((r) => (
+                        <option key={r} value={r}>
+                          {r}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="text-sm">
+                    <span className="mb-1 block font-medium text-gray-700">
+                      Highest rank
+                    </span>
+                    <select
+                      value={draftHighest}
+                      onChange={(e) => setDraftHighest(e.target.value)}
                       className="w-full rounded border border-gray-300 px-3 py-2"
                     >
                       <option value="">— choose —</option>

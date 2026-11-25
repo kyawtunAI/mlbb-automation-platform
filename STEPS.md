@@ -117,11 +117,11 @@ The chatbot must NEVER show Reserved or Sold as Available.
 - [x] 6.5 **Match** each read skin to the catalog ✅ — pairs skin↔hero, fixes small OCR spelling mistakes (e.g. "Codename Storm" → "Codename - Storm"), fills rarity, removes duplicates
 - [x] 6.6 Save the owned skins to the account, **count** them (updates `skin_count`), seller reviews with tick-boxes ✅
 - [x] 6.7 Read owned **recall effects** from a screenshot ✅ — OCR + recall catalog; keeps **only OWNED (bright) effects** (greyed-out ones skipped). Each is shown **with its sample image**; seller confirms and saves. Stored in `account_recall` and shown (with images) on the account.
-- [ ] 6.8 Read **current rank + highest rank** from the profile screenshot (OCR)
+- [x] 6.8 Read **current rank + highest rank** ✅ — account now stores both (`rank` + `highest_rank`); current rank auto-reads via OCR (Phase 5), highest rank is a quick pick with a best-effort auto-read; both show on the account ("Mythic (peak Mythical Glory)"). (Auto-reading "highest" will be sharpened once a profile screenshot is provided.)
 
 **Done when:** Seller uploads the collection + profile screenshots → the system
 lists the owned skins (with a total count), the owned recall effects, and the
-account's current + highest rank → the seller confirms.
+account's current + highest rank → the seller confirms. ✅ DONE
 
 > How to get the catalogs (no image collecting): skin and recall-effect **names**
 > are facts, available from MLBB community wikis and open datasets. We compile them
@@ -189,7 +189,7 @@ account's current + highest rank → the seller confirms.
 - [x] Phase 3 — Website Login & Dashboard ✅
 - [x] Phase 4 — Screenshot Upload ✅
 - [x] Phase 5 — OCR ✅
-- [ ] Phase 6 — Read Skins, Recall & Rank (OCR + catalog)
+- [x] Phase 6 — Read Skins, Recall & Rank (OCR + catalog) ✅
 - [ ] Phase 7 — AI Listing Generator
 - [ ] Phase 8 — Telegram with n8n
 - [ ] Phase 9 — Customer Chatbot

@@ -150,6 +150,26 @@ def _find_collection_points(lines: List[str], full_text: str) -> Optional[int]:
     return None
 
 
+# Words that sit next to the "highest / peak rank" value on a profile screen.
+HIGHEST_RANK_KEYWORDS = ("peak", "highest", "best", "max rank", "record", "top rank")
+
+
+def _find_highest_rank(lines: List[str]) -> Optional[str]:
+    """
+    Best-effort: find the highest/peak rank. We look for a keyword like
+    'Peak' or 'Highest' and take the rank name on that line or just after it.
+    Returns None if not found (then the seller fills it in).
+    """
+    for i, line in enumerate(lines):
+        low = line.lower()
+        if any(k in low for k in HIGHEST_RANK_KEYWORDS):
+            for j in range(i, min(i + 3, len(lines))):
+                rank = _find_rank(lines[j])
+                if rank:
+                    return rank
+    return None
+
+
 def extract_account_fields(image_path: str) -> Dict:
     """
     Main function: read the screenshot and return our best guesses.
@@ -158,6 +178,7 @@ def extract_account_fields(image_path: str) -> Dict:
       {
         "level": 72,
         "rank": "Mythic",
+        "highest_rank": "Mythical Glory",
         "collection_points": 345,
         "raw_text": "all text we read...",
         "lines": ["line1", "line2", ...]
@@ -170,6 +191,7 @@ def extract_account_fields(image_path: str) -> Dict:
     return {
         "level": _find_level(lines, full_text),
         "rank": _find_rank(full_text),
+        "highest_rank": _find_highest_rank(lines),
         "collection_points": _find_collection_points(lines, full_text),
         "raw_text": full_text,
         "lines": lines,

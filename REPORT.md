@@ -518,6 +518,31 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Phase 6 (build 9) — Rank reading (current + highest) — Phase 6 complete
+- **Date:** 2026-11-25
+- **What we did:** Added **current rank + highest (peak) rank** to each account.
+  The account page shows them ("Mythic (peak Mythical Glory)"). The OCR "Read
+  details" box now has a **Highest rank** picker next to the current rank, and the
+  manual add-account form has both.
+- **Files/Tools used:**
+  - DB: new `highest_rank` column on `accounts` (added live + in `02-schema.sql`).
+  - Backend: `Account.highest_rank`; schemas updated; OCR now also returns a
+    best-effort `highest_rank` (it looks for a rank next to words like "Peak" or
+    "Highest").
+  - Frontend: `Account`/`NewAccount`/`OcrResult` types, the Highest rank field in
+    the OCR box and the add form, and both ranks in the account header.
+- **Result:** ✅ Tested the data flow: set rank=Mythic + highest_rank=Mythical Glory
+  → saved, returned, and shown in the header. OCR returns the `highest_rank` field.
+- **Honest note:** none of the shared screenshots are a **profile/rank** screen, so
+  the auto-read of "highest rank" is **best-effort and uncalibrated**. Current rank
+  auto-reads (Phase 5), and highest rank is a quick manual pick. Upload a profile
+  screenshot and I'll sharpen the automatic reading.
+- **🎉 Phase 6 is complete:** read owned skins (1,249-skin catalog), owned recall
+  effects (with images), current + highest rank — all reading only the **owned
+  (bright)** items.
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |
@@ -528,7 +553,7 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 | Phase 3 — Website Login & Dashboard | ✅ Done | Dashboard + signup/login/logout (JWT + bcrypt); tested in browser |
 | Phase 4 — Screenshot Upload | ✅ Done | Upload + gallery on account detail page; files served at /uploads |
 | Phase 5 — OCR | ✅ Done | RapidOCR (no Tesseract install); reads level/rank/CP; seller can fix; tested 3 ways |
-| Phase 6 — Read Skins, Recall & Rank | 🟡 In progress | Skin reader + catalog (1,249 skins / 133 heroes) and recall reader (reads effects, shows with images, saves). Only rank reading (6.8) left |
+| Phase 6 — Read Skins, Recall & Rank | ✅ Done | Owned-only readers: skins (1,249-skin catalog), recall effects (with images), current + highest rank. Only bright (owned) items counted |
 | Phase 7 — AI Listing Generator | ⬜ Not started | |
 | Phase 8 — Telegram with n8n | ⬜ Not started | |
 | Phase 9 — Customer Chatbot | ⬜ Not started | |

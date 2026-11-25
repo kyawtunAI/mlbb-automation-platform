@@ -51,6 +51,7 @@ class AccountCreate(BaseModel):
     title: Optional[str] = None
     level: Optional[int] = None
     rank: Optional[str] = None
+    highest_rank: Optional[str] = None
     collection_points: Optional[int] = None
     skin_count: Optional[int] = 0
     price: Optional[Decimal] = None
@@ -72,6 +73,7 @@ class AccountUpdate(BaseModel):
     title: Optional[str] = None
     level: Optional[int] = None
     rank: Optional[str] = None
+    highest_rank: Optional[str] = None
     collection_points: Optional[int] = None
     skin_count: Optional[int] = None
     price: Optional[Decimal] = None
@@ -83,6 +85,7 @@ class AccountUpdate(BaseModel):
 class OCRResult(BaseModel):
     level: Optional[int] = None
     rank: Optional[str] = None
+    highest_rank: Optional[str] = None
     collection_points: Optional[int] = None
     raw_text: str = ""
     lines: list[str] = []
@@ -161,6 +164,7 @@ class AccountOut(BaseModel):
     title: Optional[str] = None
     level: Optional[int] = None
     rank: Optional[str] = None
+    highest_rank: Optional[str] = None
     collection_points: Optional[int] = None
     skin_count: Optional[int] = None
     price: Optional[Decimal] = None

@@ -28,7 +28,8 @@ class Account(Base):
     seller_id         = Column(Integer, nullable=True)
     title             = Column(Text)
     level             = Column(Integer)
-    rank              = Column(Text)
+    rank              = Column(Text)           # current rank
+    highest_rank      = Column(Text)           # highest/peak rank ever reached
     collection_points = Column(Integer)
     skin_count        = Column(Integer, default=0)
     price             = Column(Numeric(12, 2))

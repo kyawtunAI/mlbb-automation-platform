@@ -27,7 +27,8 @@ CREATE TABLE IF NOT EXISTS accounts (
     seller_id         INT REFERENCES users(id) ON DELETE SET NULL,
     title             TEXT,                   -- short name, e.g. "Mythic 500 stars, 120 skins"
     level             INT,                    -- account level
-    rank              TEXT,                   -- e.g. 'Warrior', 'Epic', 'Legend', 'Mythic'
+    rank              TEXT,                   -- current rank, e.g. 'Mythic', 'Legend'
+    highest_rank      TEXT,                   -- highest/peak rank ever reached
     collection_points INT,                    -- collection / collector points
     skin_count        INT DEFAULT 0,          -- how many skins in total
     price             NUMERIC(12,2),          -- price amount

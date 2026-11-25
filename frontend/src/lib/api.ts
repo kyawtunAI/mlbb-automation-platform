@@ -17,6 +17,7 @@ export type Account = {
   title: string | null;
   level: number | null;
   rank: string | null;
+  highest_rank: string | null;
   collection_points: number | null;
   skin_count: number | null;
   price: string | null; // the API sends price as text, e.g. "250000.00"
@@ -32,6 +33,7 @@ export type NewAccount = {
   title?: string;
   level?: number;
   rank?: string;
+  highest_rank?: string;
   collection_points?: number;
   skin_count?: number;
   price?: number;
@@ -53,6 +55,7 @@ export type AccountImage = {
 export type OcrResult = {
   level: number | null;
   rank: string | null;
+  highest_rank: string | null;
   collection_points: number | null;
   raw_text: string;
   lines: string[];
