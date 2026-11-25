@@ -52,8 +52,10 @@ class AccountCreate(BaseModel):
     level: Optional[int] = None
     rank: Optional[str] = None
     highest_rank: Optional[str] = None
+    collector_level: Optional[str] = None
     collection_points: Optional[int] = None
     skin_count: Optional[int] = 0
+    total_skins: Optional[int] = None
     price: Optional[Decimal] = None
     currency: str = "MMK"
     status: Literal["Available", "Reserved", "Sold"] = "Available"
@@ -74,8 +76,10 @@ class AccountUpdate(BaseModel):
     level: Optional[int] = None
     rank: Optional[str] = None
     highest_rank: Optional[str] = None
+    collector_level: Optional[str] = None
     collection_points: Optional[int] = None
     skin_count: Optional[int] = None
+    total_skins: Optional[int] = None
     price: Optional[Decimal] = None
     notes: Optional[str] = None
     status: Optional[Literal["Available", "Reserved", "Sold"]] = None
@@ -86,7 +90,10 @@ class OCRResult(BaseModel):
     level: Optional[int] = None
     rank: Optional[str] = None
     highest_rank: Optional[str] = None
+    collector_level: Optional[str] = None
     collection_points: Optional[int] = None
+    skin_count: Optional[int] = None
+    total_skins: Optional[int] = None
     raw_text: str = ""
     lines: list[str] = []
 
@@ -165,8 +172,10 @@ class AccountOut(BaseModel):
     level: Optional[int] = None
     rank: Optional[str] = None
     highest_rank: Optional[str] = None
+    collector_level: Optional[str] = None
     collection_points: Optional[int] = None
     skin_count: Optional[int] = None
+    total_skins: Optional[int] = None
     price: Optional[Decimal] = None
     currency: str
     status: str

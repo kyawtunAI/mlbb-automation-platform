@@ -274,7 +274,26 @@ async def upload_image(
     return image
 
 
-# ====================  OCR (read text from a screenshot)  ====================
+def _account_image_paths(db: Session, account_id: int, image_id: Optional[int]) -> List[str]:
+    """
+    Return the real file paths of an account's screenshots.
+    If image_id is given, just that one; otherwise ALL of them (so the seller can
+    upload several screenshots and we read across all of them).
+    """
+    query = db.query(models.Image).filter(models.Image.account_id == account_id)
+    if image_id is not None:
+        images = query.filter(models.Image.id == image_id).all()
+    else:
+        images = query.order_by(models.Image.id).all()
+    paths = []
+    for im in images:
+        disk_path = UPLOAD_DIR / Path(im.file_path).name
+        if disk_path.exists():
+            paths.append(str(disk_path))
+    return paths
+
+
+# ====================  OCR (read details from screenshots)  ====================
 
 @app.post("/accounts/{account_id}/ocr", response_model=schemas.OCRResult)
 def scan_account_screenshot(
@@ -284,40 +303,25 @@ def scan_account_screenshot(
     current_user: models.User = Depends(get_current_user),  # must be logged in
 ):
     """
-    Read text from one of the account's screenshots (login required).
-
-    If image_id is given, we scan THAT screenshot.
-    Otherwise we scan the MOST RECENT screenshot for the account.
-    We return our best guesses for level, rank, and collection points,
-    plus the raw text, so the seller can check and fix them.
+    Read the account details from the screenshots (login required). Reads across
+    ALL uploaded screenshots (so the seller can upload the profile page, the
+    collection page, etc.) and merges: collector level, collection points, skins
+    owned/total, and the current rank. The seller checks and fixes before saving.
     """
     account = db.get(models.Account, account_id)
     if account is None:
         raise HTTPException(status_code=404, detail="Account not found")
 
-    # Pick which screenshot to read.
-    query = db.query(models.Image).filter(models.Image.account_id == account_id)
-    if image_id is not None:
-        image = query.filter(models.Image.id == image_id).first()
-    else:
-        image = query.order_by(models.Image.id.desc()).first()
-
-    if image is None:
+    paths = _account_image_paths(db, account_id, image_id)
+    if not paths:
         raise HTTPException(
-            status_code=404,
-            detail="No screenshot found. Upload a screenshot first.",
+            status_code=404, detail="No screenshot found. Upload a screenshot first."
         )
 
-    # Turn "/uploads/abc.png" into the real file path on this computer.
-    filename = Path(image.file_path).name
-    disk_path = UPLOAD_DIR / filename
-    if not disk_path.exists():
-        raise HTTPException(status_code=404, detail="Screenshot file is missing")
-
     try:
-        fields = ocr.extract_account_fields(str(disk_path))
+        fields = ocr.extract_account_fields_many(paths)
     except Exception as exc:  # keep the API alive even if OCR fails
-        raise HTTPException(status_code=500, detail=f"Could not read the image: {exc}")
+        raise HTTPException(status_code=500, detail=f"Could not read the images: {exc}")
 
     return fields
 
@@ -392,25 +396,25 @@ def read_skins_from_screenshot(
     if account is None:
         raise HTTPException(status_code=404, detail="Account not found")
 
-    query = db.query(models.Image).filter(models.Image.account_id == account_id)
-    image = (
-        query.filter(models.Image.id == image_id).first()
-        if image_id is not None
-        else query.order_by(models.Image.id.desc()).first()
-    )
-    if image is None:
+    paths = _account_image_paths(db, account_id, image_id)
+    if not paths:
         raise HTTPException(
             status_code=404, detail="No screenshot found. Upload one first."
         )
 
-    disk_path = UPLOAD_DIR / Path(image.file_path).name
-    if not disk_path.exists():
-        raise HTTPException(status_code=404, detail="Screenshot file is missing")
-
+    # Read every screenshot and combine, removing duplicates.
+    seen = set()
+    found = []
     try:
-        found = skins_reader.read_skins(str(disk_path))
+        for p in paths:
+            for r in skins_reader.read_skins(p):
+                key = (r["skin_name"].strip().lower(), (r["hero_name"] or "").lower())
+                if key in seen:
+                    continue
+                seen.add(key)
+                found.append(r)
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Could not read the image: {exc}")
+        raise HTTPException(status_code=500, detail=f"Could not read the images: {exc}")
 
     return found
 
@@ -457,18 +461,17 @@ def bulk_add_skins(
         )
         existing.add(name.lower())
 
-    db.flush()  # make the new rows countable before we count
+    db.commit()
 
-    all_skins = (
+    # Note: we do NOT change skin_count here. skin_count is the account's TOTAL
+    # owned skins (read from the profile, e.g. 348); the list below is just the
+    # individual skins the seller has catalogued so far.
+    return (
         db.query(models.Skin)
         .filter(models.Skin.account_id == account_id)
         .order_by(models.Skin.id)
         .all()
     )
-    account.skin_count = len(all_skins)  # keep the account's total in sync
-    db.commit()
-
-    return all_skins
 
 
 # ====================  RECALL EFFECTS (Phase 6)  ====================
@@ -492,25 +495,25 @@ def read_recall_from_screenshot(
     if account is None:
         raise HTTPException(status_code=404, detail="Account not found")
 
-    query = db.query(models.Image).filter(models.Image.account_id == account_id)
-    image = (
-        query.filter(models.Image.id == image_id).first()
-        if image_id is not None
-        else query.order_by(models.Image.id.desc()).first()
-    )
-    if image is None:
+    paths = _account_image_paths(db, account_id, image_id)
+    if not paths:
         raise HTTPException(
             status_code=404, detail="No screenshot found. Upload one first."
         )
 
-    disk_path = UPLOAD_DIR / Path(image.file_path).name
-    if not disk_path.exists():
-        raise HTTPException(status_code=404, detail="Screenshot file is missing")
-
+    # Read every screenshot and combine, removing duplicates.
+    seen = set()
+    found = []
     try:
-        found = recall_reader.read_recall(str(disk_path))
+        for p in paths:
+            for r in recall_reader.read_recall(p):
+                key = r["effect_name"].strip().lower()
+                if key in seen:
+                    continue
+                seen.add(key)
+                found.append(r)
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Could not read the image: {exc}")
+        raise HTTPException(status_code=500, detail=f"Could not read the images: {exc}")
 
     return [
         schemas.RecallItem(

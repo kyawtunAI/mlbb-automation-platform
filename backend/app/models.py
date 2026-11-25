@@ -30,8 +30,10 @@ class Account(Base):
     level             = Column(Integer)
     rank              = Column(Text)           # current rank
     highest_rank      = Column(Text)           # highest/peak rank ever reached
+    collector_level   = Column(Text)           # e.g. 'Exalted Collector III'
     collection_points = Column(Integer)
-    skin_count        = Column(Integer, default=0)
+    skin_count        = Column(Integer, default=0)   # skins this account OWNS
+    total_skins       = Column(Integer)        # total skins released (e.g. 1165)
     price             = Column(Numeric(12, 2))
     currency          = Column(Text, default="MMK")
     status            = Column(Text, default="Available")  # Available / Reserved / Sold

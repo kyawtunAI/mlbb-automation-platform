@@ -34,20 +34,6 @@ import {
 } from "@/lib/api";
 import { getToken } from "@/lib/auth";
 
-// The ranks the seller can pick from (same list the AI knows).
-const RANKS = [
-  "Warrior",
-  "Elite",
-  "Master",
-  "Grandmaster",
-  "Epic",
-  "Legend",
-  "Mythic",
-  "Mythical Honor",
-  "Mythical Glory",
-  "Mythical Immortal",
-];
-
 // The page is wrapped in <Suspense> below. This inner component does the
 // real work and is allowed to use useParams() (which needs runtime data).
 function AccountDetailInner() {
@@ -66,10 +52,12 @@ function AccountDetailInner() {
   // ---- OCR (read screenshot with AI) state ----
   const [scanning, setScanning] = useState(false);
   const [suggestion, setSuggestion] = useState<OcrResult | null>(null);
-  const [draftLevel, setDraftLevel] = useState("");
   const [draftRank, setDraftRank] = useState("");
   const [draftHighest, setDraftHighest] = useState("");
+  const [draftCollector, setDraftCollector] = useState("");
   const [draftPoints, setDraftPoints] = useState("");
+  const [draftSkinsOwned, setDraftSkinsOwned] = useState("");
+  const [draftTotal, setDraftTotal] = useState("");
   const [applying, setApplying] = useState(false);
   const [applied, setApplied] = useState(false);
   const [showRaw, setShowRaw] = useState(false);
@@ -156,12 +144,14 @@ function AccountDetailInner() {
       const result = await scanScreenshot(id);
       setSuggestion(result);
       // Pre-fill the editable boxes with the AI's guesses.
-      setDraftLevel(result.level != null ? String(result.level) : "");
       setDraftRank(result.rank ?? "");
       setDraftHighest(result.highest_rank ?? "");
+      setDraftCollector(result.collector_level ?? "");
       setDraftPoints(
         result.collection_points != null ? String(result.collection_points) : "",
       );
+      setDraftSkinsOwned(result.skin_count != null ? String(result.skin_count) : "");
+      setDraftTotal(result.total_skins != null ? String(result.total_skins) : "");
     } catch {
       setError(
         "Could not read the screenshot. Upload a clear screenshot first, then try again.",
@@ -177,10 +167,12 @@ function AccountDetailInner() {
     setError(null);
     try {
       await updateAccount(id, {
-        level: draftLevel ? Number(draftLevel) : undefined,
         rank: draftRank || undefined,
         highest_rank: draftHighest || undefined,
+        collector_level: draftCollector || undefined,
         collection_points: draftPoints ? Number(draftPoints) : undefined,
+        skin_count: draftSkinsOwned ? Number(draftSkinsOwned) : undefined,
+        total_skins: draftTotal ? Number(draftTotal) : undefined,
       });
       await load();
       setApplied(true);
@@ -287,10 +279,12 @@ function AccountDetailInner() {
               {account.title ?? `Account #${account.id}`}
             </h1>
             <p className="mt-1 text-sm text-gray-500">
-              {account.rank ?? "—"}
-              {account.highest_rank ? ` (peak ${account.highest_rank})` : ""} ·
-              Level {account.level ?? "—"} · {account.collection_points ?? 0} CP ·{" "}
-              {account.skin_count ?? 0} skins ·{" "}
+              {account.collector_level ? `${account.collector_level} · ` : ""}
+              Rank {account.rank ?? "—"}
+              {account.highest_rank ? ` (peak ${account.highest_rank})` : ""} ·{" "}
+              {account.collection_points ?? 0} CP ·{" "}
+              {account.skin_count ?? 0}
+              {account.total_skins ? `/${account.total_skins}` : ""} skins ·{" "}
               {account.price
                 ? `${Number(account.price).toLocaleString()} ${account.currency}`
                 : "no price"}{" "}
@@ -331,15 +325,17 @@ function AccountDetailInner() {
               🤖 Read details from screenshot (AI)
             </h2>
             <p className="mb-3 text-sm text-gray-600">
-              The AI reads your newest screenshot and fills in the level, rank,
-              and collection points. You can fix anything before saving.
+              Upload your <strong>profile</strong> and <strong>collection</strong>{" "}
+              screenshots above, then click. The AI reads across <strong>all</strong>{" "}
+              of them and fills in the collector level, collection points, skins
+              owned, and current rank. Fix anything before saving.
             </p>
             <button
               onClick={handleScan}
               disabled={scanning || images.length === 0}
               className="rounded bg-purple-600 px-4 py-2 text-sm font-semibold text-white hover:bg-purple-700 disabled:opacity-50"
             >
-              {scanning ? "Reading…" : "Read newest screenshot"}
+              {scanning ? "Reading…" : "Read all screenshots"}
             </button>
             {images.length === 0 && (
               <p className="mt-2 text-sm text-gray-500">
@@ -359,52 +355,39 @@ function AccountDetailInner() {
                   Here is what the AI read. Correct anything, then click{" "}
                   <strong>Save to account</strong>.
                 </p>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   <label className="text-sm">
                     <span className="mb-1 block font-medium text-gray-700">
-                      Level
+                      Collector level
                     </span>
                     <input
-                      type="number"
-                      value={draftLevel}
-                      onChange={(e) => setDraftLevel(e.target.value)}
-                      placeholder="not found"
+                      value={draftCollector}
+                      onChange={(e) => setDraftCollector(e.target.value)}
+                      placeholder="e.g. Exalted Collector III"
                       className="w-full rounded border border-gray-300 px-3 py-2"
                     />
                   </label>
                   <label className="text-sm">
                     <span className="mb-1 block font-medium text-gray-700">
-                      Rank
+                      Current rank
                     </span>
-                    <select
+                    <input
                       value={draftRank}
                       onChange={(e) => setDraftRank(e.target.value)}
+                      placeholder="e.g. Mythic 98"
                       className="w-full rounded border border-gray-300 px-3 py-2"
-                    >
-                      <option value="">— choose —</option>
-                      {RANKS.map((r) => (
-                        <option key={r} value={r}>
-                          {r}
-                        </option>
-                      ))}
-                    </select>
+                    />
                   </label>
                   <label className="text-sm">
                     <span className="mb-1 block font-medium text-gray-700">
                       Highest rank
                     </span>
-                    <select
+                    <input
                       value={draftHighest}
                       onChange={(e) => setDraftHighest(e.target.value)}
+                      placeholder="e.g. Mythic 100"
                       className="w-full rounded border border-gray-300 px-3 py-2"
-                    >
-                      <option value="">— choose —</option>
-                      {RANKS.map((r) => (
-                        <option key={r} value={r}>
-                          {r}
-                        </option>
-                      ))}
-                    </select>
+                    />
                   </label>
                   <label className="text-sm">
                     <span className="mb-1 block font-medium text-gray-700">
@@ -415,6 +398,30 @@ function AccountDetailInner() {
                       value={draftPoints}
                       onChange={(e) => setDraftPoints(e.target.value)}
                       placeholder="not found"
+                      className="w-full rounded border border-gray-300 px-3 py-2"
+                    />
+                  </label>
+                  <label className="text-sm">
+                    <span className="mb-1 block font-medium text-gray-700">
+                      Skins owned
+                    </span>
+                    <input
+                      type="number"
+                      value={draftSkinsOwned}
+                      onChange={(e) => setDraftSkinsOwned(e.target.value)}
+                      placeholder="not found"
+                      className="w-full rounded border border-gray-300 px-3 py-2"
+                    />
+                  </label>
+                  <label className="text-sm">
+                    <span className="mb-1 block font-medium text-gray-700">
+                      Total skins
+                    </span>
+                    <input
+                      type="number"
+                      value={draftTotal}
+                      onChange={(e) => setDraftTotal(e.target.value)}
+                      placeholder="e.g. 1165"
                       className="w-full rounded border border-gray-300 px-3 py-2"
                     />
                   </label>
@@ -467,7 +474,7 @@ function AccountDetailInner() {
               disabled={readingSkins || images.length === 0}
               className="rounded bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
             >
-              {readingSkins ? "Reading…" : "Read skins from newest screenshot"}
+              {readingSkins ? "Reading…" : "Read skins from all screenshots"}
             </button>
             {images.length === 0 && (
               <p className="mt-2 text-sm text-gray-500">Upload a screenshot first.</p>

@@ -18,8 +18,10 @@ export type Account = {
   level: number | null;
   rank: string | null;
   highest_rank: string | null;
+  collector_level: string | null;
   collection_points: number | null;
   skin_count: number | null;
+  total_skins: number | null;
   price: string | null; // the API sends price as text, e.g. "250000.00"
   currency: string;
   status: "Available" | "Reserved" | "Sold";
@@ -34,8 +36,10 @@ export type NewAccount = {
   level?: number;
   rank?: string;
   highest_rank?: string;
+  collector_level?: string;
   collection_points?: number;
   skin_count?: number;
+  total_skins?: number;
   price?: number;
   currency?: string;
   status?: "Available" | "Reserved" | "Sold";
@@ -56,7 +60,10 @@ export type OcrResult = {
   level: number | null;
   rank: string | null;
   highest_rank: string | null;
+  collector_level: string | null;
   collection_points: number | null;
+  skin_count: number | null;
+  total_skins: number | null;
   raw_text: string;
   lines: string[];
 };

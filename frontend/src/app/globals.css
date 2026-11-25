@@ -1,8 +1,15 @@
 @import "tailwindcss";
 
+/*
+  The whole app is designed "light" (white cards, dark text), so we force a
+  light theme. This keeps every text readable even when the device is in dark
+  mode. (Before, dark mode turned the page black but left the text dark, so
+  headings on the page background were invisible.)
+*/
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --background: #f3f4f6; /* light grey page so white cards stand out */
+  --foreground: #171717; /* near-black text */
 }
 
 @theme inline {
@@ -10,13 +17,6 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {

@@ -75,6 +75,16 @@ export default function AddAccountForm({ onAdded }: { onAdded: () => void }) {
           />
         </div>
 
+        <div className="sm:col-span-2 lg:col-span-3">
+          <label className={labelClass}>Collector level</label>
+          <input
+            className={inputClass}
+            placeholder="e.g. Exalted Collector III"
+            value={form.collector_level ?? ""}
+            onChange={(e) => update("collector_level", e.target.value || undefined)}
+          />
+        </div>
+
         <div>
           <label className={labelClass}>Rank (current)</label>
           <select
@@ -118,12 +128,23 @@ export default function AddAccountForm({ onAdded }: { onAdded: () => void }) {
         </div>
 
         <div>
-          <label className={labelClass}>Skins count</label>
+          <label className={labelClass}>Skins owned</label>
           <input
             type="number"
             className={inputClass}
             value={form.skin_count ?? ""}
             onChange={(e) => update("skin_count", num(e.target.value))}
+          />
+        </div>
+
+        <div>
+          <label className={labelClass}>Total skins</label>
+          <input
+            type="number"
+            className={inputClass}
+            placeholder="e.g. 1165"
+            value={form.total_skins ?? ""}
+            onChange={(e) => update("total_skins", num(e.target.value))}
           />
         </div>
 

@@ -557,6 +557,42 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Fixes — multi-image reading, details rework, readable UI
+- **Date:** 2026-11-26
+- **Problems the seller found:** (1) uploading several screenshots broke the
+  readers (they only looked at the newest one); (2) the details extractor read
+  the wrong things; (3) the page text was dark-on-dark (unreadable in dark mode).
+- **What we fixed:**
+  1. **All readers now scan EVERY uploaded screenshot and combine** (details,
+     skins, recall). So the seller uploads the profile page, the collection page,
+     the recall page, several skin pages — all at once — and each reader picks out
+     what it needs. (`_account_image_paths` + `extract_account_fields_many`, and
+     the skins/recall endpoints loop over all images and de-duplicate.)
+  2. **Details extractor reworked** to read the right things from the profile and
+     collector screens:
+     - `collector_level` (e.g. "Exalted Collector III")
+     - `collection_points` (e.g. 110775 — the first of a 5–6 digit pair)
+     - `skin_count` + `total_skins` (e.g. 348 / 1165, from "Skin Collection")
+     - current `rank` (the stars, e.g. 98) — only read from a real **profile**
+       screen, so a collection page's "LEGEND" badges aren't mistaken for a rank.
+     The rank **tier** (Mythic) is a badge, not text, so the seller adds it; the
+     highest-rank number is small and OCR misreads it, so that stays manual.
+     Also stopped reading "Titan Lv.8" as the account level.
+  3. **UI readability:** forced a light theme in `globals.css` (the app is built
+     light; dark mode was turning the page black but leaving text dark).
+- **New fields:** `collector_level`, `total_skins` on accounts (DB + schema +
+  model + forms + header). Rank / highest rank are now free-text (they hold stars
+  like "Mythic 98"). Saving skins no longer overwrites the owned `skin_count`.
+- **Result:** ✅ Tested end-to-end. Uploading the profile + collector screenshots
+  and clicking "Read all screenshots" fills: Exalted Collector III, 110775 points,
+  348/1165 skins, rank 98. Uploading two skin pages + a recall page and reading
+  gives 10 combined skins and the 2 owned recall effects. The dashboard is now
+  light and every text is readable.
+- **Note:** after pulling, **restart the frontend** (`npm run dev`) so the new
+  `globals.css` is picked up (the dev server caches it).
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |

@@ -123,76 +123,125 @@ def _find_rank(full_text: str) -> Optional[str]:
 
 
 def _find_level(lines: List[str], full_text: str) -> Optional[int]:
-    """Find the account level, e.g. 'Lv.72' or 'Level 72'."""
-    # Pattern: the word level / lv, then a number.
-    m = re.search(r"(?:level|lv)\s*[.:]?\s*(\d{1,3})", full_text, re.IGNORECASE)
+    """
+    Find the account level, e.g. 'Level 72'. We match the full word 'level'
+    (not bare 'Lv') so we don't grab things like 'Titan Lv.8'.
+    """
+    m = re.search(r"\blevel\s*[.:]?\s*(\d{1,3})", full_text, re.IGNORECASE)
     if m:
         return int(m.group(1))
     return None
 
 
-def _find_collection_points(lines: List[str], full_text: str) -> Optional[int]:
+def _find_collection_points(full_text: str) -> Optional[int]:
     """
-    Find collection points. We look for the word 'collection' (or 'points')
-    and grab the number that appears near it.
+    Collection points show as 'current/max' with big numbers, e.g.
+    '110775/126000'. We take the first number of a 5-6 digit pair (so we don't
+    mistake smaller pairs like skin counts '348/1165' for points).
     """
-    for i, line in enumerate(lines):
-        if "collection" in line.lower() or "points" in line.lower():
-            # Try a number on the SAME line first.
-            m = re.search(r"(\d{1,5})", line)
-            if m:
-                return int(m.group(1))
-            # Otherwise try the NEXT line (number often sits below the label).
-            if i + 1 < len(lines):
-                m2 = re.search(r"(\d{1,5})", lines[i + 1])
-                if m2:
-                    return int(m2.group(1))
+    m = re.search(r"(\d{5,6})\s*/\s*\d{5,6}", full_text)
+    return int(m.group(1)) if m else None
+
+
+def _find_collector_level(lines: List[str]) -> Optional[str]:
+    """
+    Find the collection tier, e.g. 'Exalted Collector III'. We look for a word
+    before 'Collector' (not 'Collection') and count the I/l marks for the level.
+    """
+    for line in lines:
+        if "collection" in line.lower():
+            continue
+        m = re.search(r"([A-Za-z]+)\s*Collector\s*([IilV]{1,4})?", line)
+        if m:
+            word = m.group(1).strip()
+            n = sum(1 for c in (m.group(2) or "") if c in "Iil")  # I, II, III
+            roman = "I" * n if 1 <= n <= 3 else ""
+            return f"{word} Collector {roman}".strip()
     return None
 
 
-# Words that sit next to the "highest / peak rank" value on a profile screen.
-HIGHEST_RANK_KEYWORDS = ("peak", "highest", "best", "max rank", "record", "top rank")
-
-
-def _find_highest_rank(lines: List[str]) -> Optional[str]:
+def _find_skins_owned(lines: List[str]):
     """
-    Best-effort: find the highest/peak rank. We look for a keyword like
-    'Peak' or 'Highest' and take the rank name on that line or just after it.
-    Returns None if not found (then the seller fills it in).
+    From the 'Skin Collection' label and its 'owned/total' (e.g. '348/1165').
+    Returns (owned, total) or (None, None).
     """
     for i, line in enumerate(lines):
         low = line.lower()
-        if any(k in low for k in HIGHEST_RANK_KEYWORDS):
-            for j in range(i, min(i + 3, len(lines))):
-                rank = _find_rank(lines[j])
-                if rank:
-                    return rank
-    return None
+        if "skin" in low and "collection" in low:
+            for j in (i, i + 1, i + 2):
+                if j < len(lines):
+                    m = re.search(r"(\d{1,5})\s*/\s*(\d{1,5})", lines[j])
+                    if m:
+                        return int(m.group(1)), int(m.group(2))
+    return None, None
+
+
+def _find_current_rank_stars(full_text: str) -> Optional[str]:
+    """
+    Current rank only comes from a PROFILE screen (so we don't mistake a
+    collection page's 'LEGEND' badges for a rank). The profile shows the rank
+    as stars like '★98'. (The rank tier itself is a badge, not text — the seller
+    adds that.)
+    """
+    if "current rank" not in full_text.lower():
+        return None
+    m = re.search(r"★\s*(\d{1,3})", full_text)
+    return m.group(1) if m else None
 
 
 def extract_account_fields(image_path: str) -> Dict:
     """
-    Main function: read the screenshot and return our best guesses.
-
-    Returns a dictionary like:
-      {
-        "level": 72,
-        "rank": "Mythic",
-        "highest_rank": "Mythical Glory",
-        "collection_points": 345,
-        "raw_text": "all text we read...",
-        "lines": ["line1", "line2", ...]
-      }
-    Any field we could not find is None, so the seller can fill it in.
+    Read ONE screenshot and return our best guesses for the profile / collection
+    details. Reads the useful things from the profile and collection screens:
+      - collector_level  (e.g. 'Exalted Collector III')
+      - collection_points (e.g. 110775)
+      - skin_count + total_skins (e.g. 348 / 1165)
+      - rank (current rank stars from the profile) ; highest_rank is manual
+    Any field we could not find is None, so the seller can fill it in. When the
+    seller uploads several screenshots, we merge these across all of them.
     """
     lines = read_text_lines(image_path)
     full_text = " ".join(lines)
+    skin_owned, skin_total = _find_skins_owned(lines)
 
     return {
         "level": _find_level(lines, full_text),
-        "rank": _find_rank(full_text),
-        "highest_rank": _find_highest_rank(lines),
-        "collection_points": _find_collection_points(lines, full_text),
+        "rank": _find_current_rank_stars(full_text),
+        "highest_rank": None,  # rank tier is a badge (not text) — seller sets it
+        "collector_level": _find_collector_level(lines),
+        "collection_points": _find_collection_points(full_text),
+        "skin_count": skin_owned,
+        "total_skins": skin_total,
         "raw_text": full_text,
         "lines": lines,
     }
+
+
+def extract_account_fields_many(image_paths: List[str]) -> Dict:
+    """
+    Read SEVERAL screenshots and merge the details — for each field we keep the
+    first screenshot that found it. This lets the seller upload the profile page,
+    the collection page, etc. and get everything in one go.
+    """
+    merged = {
+        "level": None, "rank": None, "highest_rank": None,
+        "collector_level": None, "collection_points": None,
+        "skin_count": None, "total_skins": None,
+    }
+    all_text = []
+    for path in image_paths:
+        fields = extract_account_fields(path)
+        all_text.append(fields.get("raw_text", ""))
+        for key in merged:
+            val = fields.get(key)
+            if val in (None, ""):
+                continue
+            # For the collector level, keep the fullest text (e.g. with "III").
+            if key == "collector_level":
+                if merged[key] is None or len(str(val)) > len(str(merged[key])):
+                    merged[key] = val
+            elif merged[key] in (None, ""):
+                merged[key] = val
+    merged["raw_text"] = "\n".join(all_text)
+    merged["lines"] = []
+    return merged
