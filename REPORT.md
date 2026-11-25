@@ -543,6 +543,20 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Upload improvement — multiple screenshots at once
+- **Date:** 2026-11-26
+- **What we did:** The upload now takes **several screenshots at once** (sellers
+  have many). The file picker allows multi-select, each file uploads in turn with
+  an "Uploading X of N…" progress line, and the gallery refreshes once at the end.
+  If some fail, it says how many so they can retry just those.
+- **Files/Tools used:** `frontend/src/app/dashboard/accounts/[id]/page.tsx`
+  (`multiple` on the file input + a loop in the upload handler). No backend change —
+  it reuses the existing per-image endpoint.
+- **Result:** ✅ The button now reads "Choose Files"; the multi-select hint shows;
+  type-check passes.
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |

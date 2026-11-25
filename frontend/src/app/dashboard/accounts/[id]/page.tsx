@@ -59,6 +59,7 @@ function AccountDetailInner() {
   const [account, setAccount] = useState<Account | null>(null);
   const [images, setImages] = useState<AccountImage[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -121,21 +122,29 @@ function AccountDetailInner() {
     if (!checkingAuth) load();
   }, [checkingAuth, load]);
 
-  // When the seller picks a file, upload it.
+  // When the seller picks files, upload them all (one after another).
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files ?? []);
+    if (files.length === 0) return;
     setUploading(true);
     setError(null);
-    try {
-      await uploadImage(id, file);
-      await load(); // refresh the gallery
-    } catch {
-      setError("Upload failed. Please try again.");
-    } finally {
-      setUploading(false);
-      if (fileInputRef.current) fileInputRef.current.value = ""; // reset picker
+    setUploadProgress({ done: 0, total: files.length });
+    let failed = 0;
+    for (let i = 0; i < files.length; i++) {
+      try {
+        await uploadImage(id, files[i]);
+      } catch {
+        failed += 1;
+      }
+      setUploadProgress({ done: i + 1, total: files.length });
     }
+    await load(); // refresh the gallery once at the end
+    if (failed > 0) {
+      setError(`${failed} of ${files.length} uploads failed. Please try those again.`);
+    }
+    setUploading(false);
+    setUploadProgress(null);
+    if (fileInputRef.current) fileInputRef.current.value = ""; // reset picker
   }
 
   // Ask the AI to read the newest screenshot.
@@ -291,19 +300,28 @@ function AccountDetailInner() {
 
           {/* Upload */}
           <div className="mb-6 rounded-lg border border-gray-200 bg-white p-5">
-            <h2 className="mb-3 text-lg font-semibold text-gray-800">
+            <h2 className="mb-1 text-lg font-semibold text-gray-800">
               Upload screenshots
             </h2>
+            <p className="mb-3 text-sm text-gray-600">
+              You can select <strong>several at once</strong> (hold Ctrl or Shift to
+              pick many).
+            </p>
             <input
               ref={fileInputRef}
               type="file"
               accept="image/*"
+              multiple
               onChange={handleFileChange}
               disabled={uploading}
               className="block text-sm text-gray-700 file:mr-3 file:rounded file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-blue-700"
             />
             {uploading && (
-              <p className="mt-2 text-sm text-gray-500">Uploading…</p>
+              <p className="mt-2 text-sm text-gray-500">
+                {uploadProgress
+                  ? `Uploading ${uploadProgress.done} of ${uploadProgress.total}…`
+                  : "Uploading…"}
+              </p>
             )}
           </div>
 
