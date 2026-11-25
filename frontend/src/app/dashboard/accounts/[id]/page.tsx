@@ -30,9 +30,12 @@ import {
   readRecall,
   getAccountRecall,
   bulkAddRecall,
+  deleteImage,
   fileUrl,
 } from "@/lib/api";
 import { getToken } from "@/lib/auth";
+import ConfirmDialog from "@/components/ConfirmDialog";
+import Toast from "@/components/Toast";
 
 // The page is wrapped in <Suspense> below. This inner component does the
 // real work and is allowed to use useParams() (which needs runtime data).
@@ -70,6 +73,12 @@ function AccountDetailInner() {
   const [candidates, setCandidates] = useState<SkinRead[] | null>(null);
   const [checked, setChecked] = useState<boolean[]>([]);
   const [savingSkins, setSavingSkins] = useState(false);
+
+  // ---- Selecting & deleting screenshots ----
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [toast, setToast] = useState<{ message: string; kind: "success" | "error" } | null>(null);
 
   // ---- Reading recall effects from a screenshot ----
   const [recall, setRecall] = useState<AccountRecall[]>([]);
@@ -253,6 +262,36 @@ function AccountDetailInner() {
       setError("Could not save the recall effects. Please try again.");
     } finally {
       setSavingRecall(false);
+    }
+  }
+
+  // Tick / untick one screenshot.
+  function toggleSelect(imageId: number) {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(imageId)) next.delete(imageId);
+      else next.add(imageId);
+      return next;
+    });
+  }
+
+  // Delete the ticked screenshots (after the seller confirms).
+  async function handleDeleteSelected() {
+    const ids = Array.from(selectedIds);
+    if (ids.length === 0) return;
+    setDeleting(true);
+    try {
+      for (const imageId of ids) {
+        await deleteImage(id, imageId);
+      }
+      setSelectedIds(new Set());
+      await load();
+      setToast({ message: `Deleted ${ids.length} screenshot${ids.length > 1 ? "s" : ""}`, kind: "success" });
+    } catch {
+      setToast({ message: "Could not delete. Please try again.", kind: "error" });
+    } finally {
+      setDeleting(false);
+      setConfirmDeleteOpen(false);
     }
   }
 
@@ -695,33 +734,96 @@ function AccountDetailInner() {
           </div>
 
           {/* Gallery */}
-          <h2 className="mb-3 text-lg font-semibold text-gray-800">
-            Screenshots ({images.length})
-          </h2>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold text-gray-800">
+              Screenshots ({images.length})
+            </h2>
+            {images.length > 0 && (
+              <div className="flex items-center gap-2 text-sm">
+                {selectedIds.size > 0 ? (
+                  <>
+                    <span className="text-gray-500">{selectedIds.size} selected</span>
+                    <button
+                      onClick={() => setSelectedIds(new Set())}
+                      className="rounded border border-gray-300 px-3 py-1.5 text-gray-700 hover:bg-gray-100"
+                    >
+                      Clear
+                    </button>
+                    <button
+                      onClick={() => setConfirmDeleteOpen(true)}
+                      className="rounded bg-red-600 px-3 py-1.5 font-semibold text-white hover:bg-red-700"
+                    >
+                      Delete {selectedIds.size}
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    onClick={() => setSelectedIds(new Set(images.map((i) => i.id)))}
+                    className="rounded border border-gray-300 px-3 py-1.5 text-gray-700 hover:bg-gray-100"
+                  >
+                    Select all
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
           {images.length === 0 ? (
             <p className="text-gray-500">No screenshots uploaded yet.</p>
           ) : (
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
-              {images.map((img) => (
-                <a
-                  key={img.id}
-                  href={fileUrl(img.file_path)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="block overflow-hidden rounded-lg border border-gray-200 bg-gray-50"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={fileUrl(img.file_path)}
-                    alt="account screenshot"
-                    className="h-32 w-full object-cover"
-                  />
-                </a>
-              ))}
+              {images.map((img) => {
+                const selected = selectedIds.has(img.id);
+                return (
+                  <div
+                    key={img.id}
+                    className={`relative overflow-hidden rounded-lg border bg-gray-50 ${
+                      selected
+                        ? "border-blue-500 ring-2 ring-blue-300"
+                        : "border-gray-200"
+                    }`}
+                  >
+                    <label
+                      className="absolute left-2 top-2 z-10 flex h-6 w-6 cursor-pointer items-center justify-center rounded-md bg-white/90 shadow"
+                      title="Select this screenshot"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selected}
+                        onChange={() => toggleSelect(img.id)}
+                        className="h-4 w-4 cursor-pointer"
+                      />
+                    </label>
+                    <a href={fileUrl(img.file_path)} target="_blank" rel="noreferrer">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={fileUrl(img.file_path)}
+                        alt="account screenshot"
+                        className="h-32 w-full object-cover"
+                      />
+                    </a>
+                  </div>
+                );
+              })}
             </div>
           )}
         </>
       )}
+
+      <ConfirmDialog
+        open={confirmDeleteOpen}
+        title="Delete screenshots?"
+        message={`This will permanently remove ${selectedIds.size} selected screenshot${selectedIds.size > 1 ? "s" : ""}. This can't be undone.`}
+        confirmLabel="Delete"
+        danger
+        busy={deleting}
+        onConfirm={handleDeleteSelected}
+        onCancel={() => setConfirmDeleteOpen(false)}
+      />
+      <Toast
+        message={toast?.message ?? null}
+        kind={toast?.kind}
+        onDone={() => setToast(null)}
+      />
     </main>
   );
 }

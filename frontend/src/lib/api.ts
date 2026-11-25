@@ -112,6 +112,18 @@ export async function uploadImage(
   return res.json();
 }
 
+// Delete one screenshot. (Needs login.)
+export async function deleteImage(
+  accountId: number,
+  imageId: number,
+): Promise<void> {
+  const res = await fetch(`${API_URL}/accounts/${accountId}/images/${imageId}`, {
+    method: "DELETE",
+    headers: { ...authHeaders() },
+  });
+  if (!res.ok) throw new Error("Failed to delete screenshot");
+}
+
 // Create a new account. (Needs login — we add the token header.)
 export async function createAccount(data: NewAccount): Promise<Account> {
   const res = await fetch(`${API_URL}/accounts`, {

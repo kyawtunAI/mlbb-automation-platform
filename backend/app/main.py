@@ -274,6 +274,35 @@ async def upload_image(
     return image
 
 
+@app.delete("/accounts/{account_id}/images/{image_id}")
+def delete_image(
+    account_id: int,
+    image_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),  # must be logged in
+):
+    """Delete one screenshot: remove its file and its database row."""
+    image = (
+        db.query(models.Image)
+        .filter(models.Image.id == image_id, models.Image.account_id == account_id)
+        .first()
+    )
+    if image is None:
+        raise HTTPException(status_code=404, detail="Screenshot not found")
+
+    # Remove the file from disk (ignore if already gone).
+    disk_path = UPLOAD_DIR / Path(image.file_path).name
+    try:
+        if disk_path.exists():
+            disk_path.unlink()
+    except OSError:
+        pass
+
+    db.delete(image)
+    db.commit()
+    return {"deleted": image_id}
+
+
 def _account_image_paths(db: Session, account_id: int, image_id: Optional[int]) -> List[str]:
     """
     Return the real file paths of an account's screenshots.

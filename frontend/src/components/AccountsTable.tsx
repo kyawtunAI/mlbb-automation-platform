@@ -10,6 +10,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Account, updateStatus } from "@/lib/api";
+import Toast from "@/components/Toast";
 
 const STATUSES: Account["status"][] = ["Available", "Reserved", "Sold"];
 
@@ -28,6 +29,7 @@ export default function AccountsTable({
   onChanged: () => void;
 }) {
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
 
   async function setStatus(id: number, status: Account["status"]) {
     setBusyId(id);
@@ -35,7 +37,7 @@ export default function AccountsTable({
       await updateStatus(id, status);
       onChanged();
     } catch {
-      alert("Could not update status. Is the API running?");
+      setToast("Could not update status. Is the API running?");
     } finally {
       setBusyId(null);
     }
@@ -50,6 +52,7 @@ export default function AccountsTable({
   }
 
   return (
+    <>
     <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
       <table className="w-full text-left text-sm">
         <thead className="bg-gray-50 text-gray-600">
@@ -113,5 +116,7 @@ export default function AccountsTable({
         </tbody>
       </table>
     </div>
+    <Toast message={toast} kind="error" onDone={() => setToast(null)} />
+    </>
   );
 }

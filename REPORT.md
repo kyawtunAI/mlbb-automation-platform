@@ -593,6 +593,25 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Delete screenshots + nicer popups (no "localhost says")
+- **Date:** 2026-11-26
+- **What we did:** (1) Sellers can now **select and delete** screenshots. Each
+  screenshot has a tick-box; a "Select all" / "Delete N" toolbar appears, and
+  deleting asks for confirmation. (2) Replaced the ugly browser `alert()`
+  ("localhost says…") with **cool custom UI**: a styled confirm popup and a
+  slide-up toast message.
+- **Files/Tools used:**
+  - Backend: `DELETE /accounts/{id}/images/{image_id}` (removes the file + the row).
+  - Frontend: `components/ConfirmDialog.tsx` (styled modal), `components/Toast.tsx`
+    (bottom toast), selection + delete on the account gallery, `deleteImage` in
+    `api.ts`. The accounts table's old `alert()` now uses the toast too.
+- **Result:** ✅ Tested end-to-end: delete endpoint works (and blocks no-login,
+  403); in the browser, selecting two screenshots → "Delete 2" → the custom
+  "Delete screenshots?" popup → confirm → both removed and a "Deleted 2
+  screenshots" toast appears. No native dialogs anywhere.
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |
