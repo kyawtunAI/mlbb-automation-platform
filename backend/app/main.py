@@ -23,10 +23,10 @@ from fastapi import FastAPI, Depends, HTTPException, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
-from sqlalchemy import text
+from sqlalchemy import text, func
 
 from .database import get_db
-from . import models, schemas, ocr, skins_reader, recall_reader, catalog
+from . import models, schemas, ocr, skins_reader, recall_reader, catalog, listing
 from .auth import (
     hash_password,
     verify_password,
@@ -644,3 +644,98 @@ def bulk_add_recall(
         .order_by(models.AccountRecall.id)
         .all()
     )
+
+
+# ====================  AI SALES LISTING (Phase 7)  ====================
+
+def _latest_listing(db: Session, account_id: int) -> Optional[models.Listing]:
+    """The most recent listing saved for this account (or None)."""
+    return (
+        db.query(models.Listing)
+        .filter(models.Listing.account_id == account_id)
+        .order_by(models.Listing.id.desc())
+        .first()
+    )
+
+
+@app.post(
+    "/accounts/{account_id}/listing/generate",
+    response_model=schemas.ListingGenerated,
+)
+def generate_listing(
+    account_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),  # must be logged in
+):
+    """
+    Write a Burmese sales post from this account's facts (rank, skins, recall,
+    price). Uses Gemini when GEMINI_API_KEY is set, otherwise a built-in Burmese
+    template. This does NOT save — the seller reviews/edits, then calls save.
+    """
+    account = db.get(models.Account, account_id)
+    if account is None:
+        raise HTTPException(status_code=404, detail="Account not found")
+
+    skins = (
+        db.query(models.Skin)
+        .filter(models.Skin.account_id == account_id)
+        .order_by(models.Skin.id)
+        .all()
+    )
+    recall = (
+        db.query(models.AccountRecall)
+        .filter(models.AccountRecall.account_id == account_id)
+        .order_by(models.AccountRecall.id)
+        .all()
+    )
+
+    content, source = listing.generate_listing(account, skins, recall)
+    return schemas.ListingGenerated(content=content, source=source)
+
+
+@app.get("/accounts/{account_id}/listing", response_model=Optional[schemas.ListingOut])
+def get_listing(account_id: int, db: Session = Depends(get_db)):
+    """Return the listing saved for this account, or null if there is none yet."""
+    return _latest_listing(db, account_id)
+
+
+@app.put("/accounts/{account_id}/listing", response_model=schemas.ListingOut)
+def save_listing(
+    account_id: int,
+    payload: schemas.ListingSave,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),  # must be logged in
+):
+    """
+    Save (or update) the seller-approved listing text for this account. If one
+    already exists we update it; otherwise we create it.
+    """
+    account = db.get(models.Account, account_id)
+    if account is None:
+        raise HTTPException(status_code=404, detail="Account not found")
+
+    content = (payload.content or "").strip()
+    if not content:
+        raise HTTPException(status_code=400, detail="Listing text is empty.")
+
+    row = _latest_listing(db, account_id)
+    if row is None:
+        row = models.Listing(
+            account_id=account_id,
+            language="my",
+            content=content,
+            status=payload.status or "draft",
+            approved_by=current_user.id if payload.status == "approved" else None,
+        )
+        db.add(row)
+    else:
+        row.content = content
+        if payload.status:
+            row.status = payload.status
+            if payload.status == "approved":
+                row.approved_by = current_user.id
+        row.updated_at = func.now()
+
+    db.commit()
+    db.refresh(row)
+    return row

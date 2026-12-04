@@ -641,6 +641,38 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Phase 7 — AI Listing Generator
+- **Date:** 2026-12-04
+- **What we did:** Added a one-click **AI sales listing** written in **Burmese**
+  from an account's own facts — collector level, current/highest rank, skins
+  owned/total, collection points, notable skins, recall effects, and price.
+- **Two engines (so it always works):**
+  - **Gemini (real AI):** when a free `GEMINI_API_KEY` is set in `.env`, the
+    backend calls Google's Gemini and asks for a natural Burmese post. No SDK —
+    it uses the Python standard library (`urllib`), so nothing extra to install.
+  - **Built-in template (fallback):** with no key (or if the API call fails), a
+    Burmese template fills in the same facts. The demo works out of the box;
+    adding a key later upgrades it to a real LLM with no code change.
+- **Review & save:** the text appears in an **editable** box on the account page.
+  The seller can fix anything, then **Save draft** or **Approve**. It's stored in
+  the `listings` table (one per account, `language = 'my'`, status
+  draft/approved/posted). A **Copy** button grabs the text for pasting.
+- **Files/Tools used:**
+  - Backend: new `app/listing.py` (facts → prompt → Gemini, plus the template);
+    `Listing` model; `ListingOut`/`ListingGenerated`/`ListingSave` schemas;
+    endpoints `POST /accounts/{id}/listing/generate`, `GET /accounts/{id}/listing`,
+    `PUT /accounts/{id}/listing`; `GEMINI_API_KEY` / `GEMINI_MODEL` in `.env.example`.
+  - Frontend: `generateListing`/`getListing`/`saveListing` in `api.ts`; a
+    **"Sales listing (Burmese) — AI"** card on the account editor with a Generate
+    button, editable text, Gemini/Template + draft/approved badges, and Save/Approve/Copy.
+- **Result:** ✅ Tested end-to-end in the browser (template path): Generate fills
+  a clean Burmese post for the real account; Save draft persisted it to the
+  `listings` table (status `draft`). Gemini path is wired and activates the moment
+  a free key is added.
+- **Note:** Telegram auto-posting of the approved listing is Phase 8.
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |
@@ -652,7 +684,7 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 | Phase 4 — Screenshot Upload | ✅ Done | Upload + gallery on account detail page; files served at /uploads |
 | Phase 5 — OCR | ✅ Done | RapidOCR (no Tesseract install); reads level/rank/CP; seller can fix; tested 3 ways |
 | Phase 6 — Read Skins, Recall & Rank | ✅ Done | Owned-only readers: skins (1,249-skin catalog), recall effects (with images), current + highest rank. Only bright (owned) items counted |
-| Phase 7 — AI Listing Generator | ⬜ Not started | |
+| Phase 7 — AI Listing Generator | ✅ Done | Generates a Burmese sales post from account facts; Gemini free API when GEMINI_API_KEY is set, built-in Burmese template otherwise; seller edits + saves (draft/approved) to the listings table |
 | Phase 8 — Telegram with n8n | ⬜ Not started | |
 | Phase 9 — Customer Chatbot | ⬜ Not started | |
 | Phase 10 — Docker, CI/CD, Deploy | ⬜ Not started | |

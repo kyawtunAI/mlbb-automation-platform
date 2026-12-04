@@ -33,6 +33,10 @@ import {
   deleteImage,
   deleteAccount,
   fileUrl,
+  Listing,
+  generateListing,
+  getListing,
+  saveListing,
 } from "@/lib/api";
 import { getToken } from "@/lib/auth";
 import ConfirmDialog from "@/components/ConfirmDialog";
@@ -103,6 +107,14 @@ function AccountDetailInner() {
   const [recallChecked, setRecallChecked] = useState<boolean[]>([]);
   const [savingRecall, setSavingRecall] = useState(false);
 
+  // ---- Phase 7: AI sales listing ----
+  const [listing, setListing] = useState<Listing | null>(null);
+  const [listingText, setListingText] = useState("");
+  const [listingSource, setListingSource] = useState<"gemini" | "template" | null>(null);
+  const [generatingListing, setGeneratingListing] = useState(false);
+  const [savingListing, setSavingListing] = useState(false);
+  const [listingCopied, setListingCopied] = useState(false);
+
   // Require login.
   useEffect(() => {
     if (!getToken()) {
@@ -116,16 +128,19 @@ function AccountDetailInner() {
   const load = useCallback(async () => {
     setError(null);
     try {
-      const [acc, imgs, acctSkins, acctRecall] = await Promise.all([
+      const [acc, imgs, acctSkins, acctRecall, acctListing] = await Promise.all([
         getAccount(id),
         getImages(id),
         getAccountSkins(id),
         getAccountRecall(id),
+        getListing(id).catch(() => null),
       ]);
       setAccount(acc);
       setImages(imgs);
       setSkins(acctSkins);
       setRecall(acctRecall);
+      setListing(acctListing);
+      if (acctListing) setListingText(acctListing.content);
     } catch {
       setError("Could not load this account. Is the API running?");
     }
@@ -187,6 +202,59 @@ function AccountDetailInner() {
       setToast({ message: "Could not delete the account.", kind: "error" });
       setDeletingAccount(false);
       setConfirmDeleteAccount(false);
+    }
+  }
+
+  // ---- Phase 7: AI sales listing ----
+
+  // Ask the AI to write a Burmese sales post from this account's details.
+  async function handleGenerateListing() {
+    setGeneratingListing(true);
+    try {
+      const res = await generateListing(id);
+      setListingText(res.content);
+      setListingSource(res.source);
+      setToast({
+        message:
+          res.source === "gemini"
+            ? "Listing written by Gemini AI"
+            : "Listing written from the built-in template",
+        kind: "success",
+      });
+    } catch {
+      setToast({ message: "Could not generate the listing.", kind: "error" });
+    } finally {
+      setGeneratingListing(false);
+    }
+  }
+
+  // Save the (edited) listing text. `approve` marks it approved.
+  async function handleSaveListing(approve: boolean) {
+    const text = listingText.trim();
+    if (!text) {
+      setToast({ message: "Write or generate a listing first.", kind: "error" });
+      return;
+    }
+    setSavingListing(true);
+    try {
+      const saved = await saveListing(id, text, approve ? "approved" : "draft");
+      setListing(saved);
+      setListingText(saved.content);
+      setToast({ message: approve ? "Listing approved" : "Listing saved", kind: "success" });
+    } catch {
+      setToast({ message: "Could not save the listing.", kind: "error" });
+    } finally {
+      setSavingListing(false);
+    }
+  }
+
+  async function handleCopyListing() {
+    try {
+      await navigator.clipboard.writeText(listingText);
+      setListingCopied(true);
+      setTimeout(() => setListingCopied(false), 1500);
+    } catch {
+      setToast({ message: "Could not copy. Select and copy manually.", kind: "error" });
     }
   }
 
@@ -927,6 +995,87 @@ function AccountDetailInner() {
                 ))}
               </div>
             )}
+          </div>
+
+          {/* Phase 7 — AI sales listing */}
+          <div className="kcard mb-6 p-5">
+            <div className="mb-1 flex flex-wrap items-center gap-2">
+              <h2 className="text-lg font-semibold text-slate-800">
+                📣 Sales listing (Burmese) — AI
+              </h2>
+              {listingSource && (
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                    listingSource === "gemini"
+                      ? "bg-indigo-100 text-indigo-700"
+                      : "bg-slate-100 text-slate-600"
+                  }`}
+                >
+                  {listingSource === "gemini" ? "Gemini AI" : "Template"}
+                </span>
+              )}
+              {listing && (
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                    listing.status === "approved"
+                      ? "bg-emerald-100 text-emerald-700"
+                      : listing.status === "posted"
+                        ? "bg-sky-100 text-sky-700"
+                        : "bg-amber-100 text-amber-700"
+                  }`}
+                >
+                  {listing.status}
+                </span>
+              )}
+            </div>
+            <p className="mb-3 text-sm text-slate-600">
+              Turn this account&apos;s details, skins, and recall effects into a
+              ready-to-post Burmese sales message. Generate it, edit anything, then
+              save or approve.
+            </p>
+
+            <button
+              onClick={handleGenerateListing}
+              disabled={generatingListing}
+              className="kbtn-primary"
+            >
+              {generatingListing ? "Generating…" : "✨ Generate listing (AI)"}
+            </button>
+
+            <textarea
+              value={listingText}
+              onChange={(e) => setListingText(e.target.value)}
+              rows={12}
+              placeholder="Click “Generate listing” to let the AI write a Burmese post — or type your own here."
+              className="kinput mt-4 font-mono leading-relaxed"
+            />
+
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <button
+                onClick={() => handleSaveListing(false)}
+                disabled={savingListing || !listingText.trim()}
+                className="kbtn-ghost"
+              >
+                {savingListing ? "Saving…" : "Save draft"}
+              </button>
+              <button
+                onClick={() => handleSaveListing(true)}
+                disabled={savingListing || !listingText.trim()}
+                className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-50"
+              >
+                ✓ Approve
+              </button>
+              <button
+                onClick={handleCopyListing}
+                disabled={!listingText.trim()}
+                className="kbtn-ghost"
+              >
+                {listingCopied ? "Copied ✓" : "Copy"}
+              </button>
+              <span className="text-xs text-slate-400">
+                Telegram auto-post comes in Phase 8.
+              </span>
+            </div>
           </div>
 
           {/* Gallery */}

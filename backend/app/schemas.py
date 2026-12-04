@@ -155,6 +155,35 @@ class SkinOut(BaseModel):
         from_attributes = True
 
 
+# ---------- Phase 7: AI sales listing ----------
+
+# A sales listing stored for an account (sent back to the website).
+class ListingOut(BaseModel):
+    id: int
+    account_id: int
+    language: str
+    content: str
+    status: str
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# What the "generate" endpoint SENDS BACK: freshly written text (not yet saved),
+# plus which engine wrote it ("gemini" = real AI, "template" = built-in fallback).
+class ListingGenerated(BaseModel):
+    content: str
+    source: str
+
+
+# Data the seller SENDS to save/approve a listing (after reviewing/editing it).
+class ListingSave(BaseModel):
+    content: str
+    status: Optional[Literal["draft", "approved", "posted"]] = None
+
+
 # Data the API SENDS BACK about an account.
 class ImageOut(BaseModel):
     id: int

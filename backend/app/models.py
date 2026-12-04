@@ -78,3 +78,17 @@ class AccountRecall(Base):
     tier        = Column(Text)                    # e.g. 'Epic'
     image_url   = Column(Text)                    # e.g. /recall-images/fire_crown.png
     created_at  = Column(TIMESTAMP(timezone=True), server_default=func.now())
+
+
+class Listing(Base):
+    """The AI-written sales text for an account (Phase 7). One per account."""
+    __tablename__ = "listings"
+
+    id          = Column(Integer, primary_key=True, index=True)
+    account_id  = Column(Integer, nullable=False)
+    language    = Column(Text, nullable=False, default="my")   # 'my' = Burmese
+    content     = Column(Text, nullable=False)
+    status      = Column(Text, nullable=False, default="draft")  # draft/approved/posted
+    approved_by = Column(Integer)
+    created_at  = Column(TIMESTAMP(timezone=True), server_default=func.now())
+    updated_at  = Column(TIMESTAMP(timezone=True), server_default=func.now())

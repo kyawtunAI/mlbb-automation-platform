@@ -314,6 +314,59 @@ export async function bulkAddRecall(
   return res.json();
 }
 
+// ---------- Phase 7: AI sales listing ----------
+
+// A sales listing saved for an account.
+export type Listing = {
+  id: number;
+  account_id: number;
+  language: string;
+  content: string;
+  status: "draft" | "approved" | "posted";
+  created_at: string;
+  updated_at: string;
+};
+
+// What the "generate" endpoint returns: fresh text + which engine wrote it.
+export type GeneratedListing = {
+  content: string;
+  source: "gemini" | "template";
+};
+
+// Ask the AI to write a Burmese sales post for an account (not saved yet). (Needs login.)
+export async function generateListing(accountId: number): Promise<GeneratedListing> {
+  const res = await fetch(`${API_URL}/accounts/${accountId}/listing/generate`, {
+    method: "POST",
+    headers: { ...authHeaders() },
+  });
+  if (!res.ok) throw new Error("Could not generate the listing");
+  return res.json();
+}
+
+// Get the saved listing for an account (or null if none yet).
+export async function getListing(accountId: number): Promise<Listing | null> {
+  const res = await fetch(`${API_URL}/accounts/${accountId}/listing`, {
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error("Failed to load the listing");
+  return res.json();
+}
+
+// Save (or update) the seller-approved listing text. (Needs login.)
+export async function saveListing(
+  accountId: number,
+  content: string,
+  status?: Listing["status"],
+): Promise<Listing> {
+  const res = await fetch(`${API_URL}/accounts/${accountId}/listing`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify({ content, status }),
+  });
+  if (!res.ok) throw new Error("Failed to save the listing");
+  return res.json();
+}
+
 // ---------- Login / Sign up ----------
 
 // Log in. Returns the token and user.

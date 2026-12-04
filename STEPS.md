@@ -129,15 +129,16 @@ account's current + highest rank → the seller confirms. ✅ DONE
 
 ---
 
-## PHASE 7 — AI Listing Generator
+## PHASE 7 — AI Listing Generator ✅
 
-- [ ] 7.1 Connect an LLM to the backend
-- [ ] 7.2 Send the account data (rank, skins, price) to the LLM
-- [ ] 7.3 Generate a Burmese sales description
-- [ ] 7.4 Let the seller review and edit the listing
-- [ ] 7.5 Save the approved listing to the database
+- [x] 7.1 Connect an LLM to the backend (Gemini free API; built-in Burmese
+      template fallback when no key is set)
+- [x] 7.2 Send the account data (rank, skins, recall, price) to the LLM
+- [x] 7.3 Generate a Burmese sales description
+- [x] 7.4 Let the seller review and edit the listing (editable on the account page)
+- [x] 7.5 Save the approved listing to the database (draft / approved status)
 
-**Done when:** Click a button → nice Burmese listing text appears.
+**Done when:** Click a button → nice Burmese listing text appears. ✅
 
 ---
 
@@ -190,7 +191,7 @@ account's current + highest rank → the seller confirms. ✅ DONE
 - [x] Phase 4 — Screenshot Upload ✅
 - [x] Phase 5 — OCR ✅
 - [x] Phase 6 — Read Skins, Recall & Rank (OCR + catalog) ✅
-- [ ] Phase 7 — AI Listing Generator
+- [x] Phase 7 — AI Listing Generator ✅
 - [ ] Phase 8 — Telegram with n8n
 - [ ] Phase 9 — Customer Chatbot
 - [ ] Phase 10 — Docker, CI/CD, Monitoring, Deploy
