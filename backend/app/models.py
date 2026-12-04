@@ -37,6 +37,7 @@ class Account(Base):
     price             = Column(Numeric(12, 2))
     currency          = Column(Text, default="MMK")
     status            = Column(Text, default="Available")  # Available / Reserved / Sold
+    is_draft          = Column(Boolean, nullable=False, default=False)  # hidden until finished
     notes             = Column(Text)
     created_at        = Column(TIMESTAMP(timezone=True), server_default=func.now())
     updated_at        = Column(TIMESTAMP(timezone=True), server_default=func.now())

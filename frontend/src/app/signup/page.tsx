@@ -39,40 +39,40 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="mx-auto flex max-w-sm flex-1 flex-col justify-center px-4 py-16">
-      <h1 className="mb-1 text-2xl font-bold text-gray-900">Create account</h1>
-      <p className="mb-6 text-sm text-gray-500">Start selling in a minute.</p>
+    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-4 py-16">
+      <div className="mb-6 flex flex-col items-center text-center">
+        <span className="klogo mb-3 !h-12 !w-12 text-xl">K</span>
+        <h1 className="kbrand text-3xl font-extrabold">K-Era MLBB</h1>
+        <p className="mt-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">
+          MLBB AI Account Automation for Sellers
+        </p>
+        <p className="mt-2 text-sm text-slate-500">Start selling in a minute.</p>
+      </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="kcard space-y-4 p-6">
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-600">
-            Username
-          </label>
+          <label className="klabel">Username</label>
           <input
-            className="w-full rounded border border-gray-300 px-3 py-2 text-sm text-gray-800 focus:border-blue-500 focus:outline-none"
+            className="kinput"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             required
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-600">
-            Email (optional)
-          </label>
+          <label className="klabel">Email (optional)</label>
           <input
             type="email"
-            className="w-full rounded border border-gray-300 px-3 py-2 text-sm text-gray-800 focus:border-blue-500 focus:outline-none"
+            className="kinput"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-600">
-            Password
-          </label>
+          <label className="klabel">Password</label>
           <input
             type="password"
-            className="w-full rounded border border-gray-300 px-3 py-2 text-sm text-gray-800 focus:border-blue-500 focus:outline-none"
+            className="kinput"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
@@ -80,20 +80,16 @@ export default function SignupPage() {
           />
         </div>
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-rose-600">{error}</p>}
 
-        <button
-          type="submit"
-          disabled={busy}
-          className="w-full rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
-        >
+        <button type="submit" disabled={busy} className="kbtn-primary w-full">
           {busy ? "Creating…" : "Create account"}
         </button>
       </form>
 
-      <p className="mt-4 text-center text-sm text-gray-500">
+      <p className="mt-4 text-center text-sm text-slate-500">
         Already have an account?{" "}
-        <Link href="/login" className="text-blue-600 hover:underline">
+        <Link href="/login" className="font-medium text-indigo-600 hover:underline">
           Log in
         </Link>
       </p>

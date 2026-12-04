@@ -103,18 +103,22 @@ export default function DashboardPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
-      <header className="mb-6 flex items-start justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
-          <p className="text-sm text-gray-500">
-            Hi{user ? `, ${user.username}` : ""} — upload screenshots, generate the
-            details, then edit and sell.
+      <header className="mb-6 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <span className="klogo">K</span>
+            <div className="min-w-0 leading-tight">
+              <span className="kbrand block text-xl font-extrabold">K-Era MLBB</span>
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                MLBB AI Account Automation for Sellers
+              </span>
+            </div>
+          </div>
+          <p className="mt-1 text-sm text-slate-500">
+            Hi{user ? `, ${user.username}` : ""} — upload screenshots, generate, edit, and sell.
           </p>
         </div>
-        <button
-          onClick={logout}
-          className="rounded border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100"
-        >
+        <button onClick={logout} className="kbtn-ghost">
           Log out
         </button>
       </header>
@@ -122,7 +126,7 @@ export default function DashboardPage() {
       {/* Main action */}
       <Link
         href="/dashboard/new"
-        className="mb-6 flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-4 text-base font-semibold text-white shadow-sm hover:bg-blue-700"
+        className="kbtn-primary mb-6 w-full !py-4 text-base"
       >
         <span className="text-xl leading-none">＋</span> New account from screenshots
       </Link>
@@ -159,7 +163,7 @@ export default function DashboardPage() {
       {!loading && !error && accounts.length > 0 && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {accounts.map((a) => (
-            <div key={a.id} className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+            <div key={a.id} className="kcard p-4">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <h3 className="truncate font-semibold text-gray-900">
@@ -199,7 +203,7 @@ export default function DashboardPage() {
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <Link
                   href={`/dashboard/accounts/${a.id}`}
-                  className="rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-black"
+                  className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500"
                 >
                   Edit
                 </Link>
@@ -252,9 +256,9 @@ export default function DashboardPage() {
 
 function SummaryCard({ label, value, color }: { label: string; value: number; color: string }) {
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4 text-center">
+    <div className="kcard p-4 text-center">
       <div className={`text-2xl font-bold ${color}`}>{value}</div>
-      <div className="text-xs text-gray-500">{label}</div>
+      <div className="text-xs text-slate-500">{label}</div>
     </div>
   );
 }

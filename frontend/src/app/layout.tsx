@@ -13,8 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "MLBB Account Dashboard",
-  description: "Manage MLBB accounts, listings, and sales.",
+  title: "K-Era — MLBB AI Account Automation for Sellers",
+  description:
+    "MLBB AI Account Automation for Sellers. Upload screenshots, auto-generate account details, skins, and recall effects, then edit and sell Mobile Legends accounts.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

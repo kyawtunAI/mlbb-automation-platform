@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS accounts (
     currency          TEXT NOT NULL DEFAULT 'MMK',
     status            TEXT NOT NULL DEFAULT 'Available'
                       CHECK (status IN ('Available', 'Reserved', 'Sold')),
+    is_draft          BOOLEAN NOT NULL DEFAULT false,  -- true = being created, hidden from the dashboard
     notes             TEXT,
     created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()

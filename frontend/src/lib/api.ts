@@ -25,6 +25,7 @@ export type Account = {
   price: string | null; // the API sends price as text, e.g. "250000.00"
   currency: string;
   status: "Available" | "Reserved" | "Sold";
+  is_draft: boolean;
   notes: string | null;
   created_at: string;
   updated_at: string;
@@ -43,6 +44,7 @@ export type NewAccount = {
   price?: number;
   currency?: string;
   status?: "Available" | "Reserved" | "Sold";
+  is_draft?: boolean;
   notes?: string;
 };
 

@@ -3,24 +3,29 @@
 /**
  * dashboard/new/page.tsx
  * ----------------------
- * The step-by-step "new account" flow:
- *   1) Upload screenshots from your device.
- *   2) Click Generate — the AI reads the details, skins, and recall effects.
- *   3) Go to review & edit (the account page), where everything is editable.
+ * Create an account from screenshots, step by step:
+ *   1) Upload screenshots (a hidden draft is created on the first upload).
+ *   2) Generate — the AI reads details, skins, and recall effects and
+ *      auto-fills the review form below.
+ *   3) Review & edit everything, then Save — only now does the account appear
+ *      on the dashboard.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  Account,
   AccountImage,
+  SkinRead,
+  RecallItem,
   createAccount,
   getImages,
   uploadImage,
   scanScreenshot,
   updateAccount,
   readSkins,
-  bulkAddSkins,
   readRecall,
+  bulkAddSkins,
   bulkAddRecall,
   deleteAccount,
   fileUrl,
@@ -36,97 +41,134 @@ export default function NewAccountPage() {
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number } | null>(null);
   const [generating, setGenerating] = useState(false);
-  const [genStatus, setGenStatus] = useState<string>("");
-  const [done, setDone] = useState(false);
+  const [genStatus, setGenStatus] = useState("");
+  const [generated, setGenerated] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  // Create a draft account to attach the screenshots to.
+  // Review form (auto-filled by Generate, fully editable).
+  const [title, setTitle] = useState("");
+  const [price, setPrice] = useState("");
+  const [status, setStatus] = useState<Account["status"]>("Available");
+  const [collector, setCollector] = useState("");
+  const [rank, setRank] = useState("");
+  const [highest, setHighest] = useState("");
+  const [points, setPoints] = useState("");
+  const [skinsOwned, setSkinsOwned] = useState("");
+  const [total, setTotal] = useState("");
+  const [notes, setNotes] = useState("");
+  const [skins, setSkins] = useState<SkinRead[]>([]);
+  const [recall, setRecall] = useState<RecallItem[]>([]);
+
   useEffect(() => {
-    if (!getToken()) {
-      router.replace("/login");
-      return;
-    }
-    setCheckingAuth(false);
-    let cancelled = false;
-    createAccount({ status: "Available" })
-      .then((acc) => {
-        if (!cancelled) setAccountId(acc.id);
-      })
-      .catch(() => {
-        if (!cancelled) setError("Could not start. Is the backend running?");
-      });
-    return () => {
-      cancelled = true;
-    };
+    if (!getToken()) router.replace("/login");
+    else setCheckingAuth(false);
   }, [router]);
 
-  const refreshImages = useCallback(async () => {
-    if (accountId == null) return;
+  const refreshImages = useCallback(async (id: number) => {
     try {
-      setImages(await getImages(accountId));
+      setImages(await getImages(id));
     } catch {
       /* ignore */
     }
-  }, [accountId]);
+  }, []);
 
+  // Upload: create the draft lazily on the first file so nothing shows up on
+  // the dashboard until the seller actually saves.
   async function handleUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    if (accountId == null) return;
     const files = Array.from(e.target.files ?? []);
     if (files.length === 0) return;
     setUploading(true);
     setError(null);
-    setUploadProgress({ done: 0, total: files.length });
-    let failed = 0;
-    for (let i = 0; i < files.length; i++) {
-      try {
-        await uploadImage(accountId, files[i]);
-      } catch {
-        failed += 1;
+    try {
+      let id = accountId;
+      if (id == null) {
+        const acc = await createAccount({ status: "Available", is_draft: true });
+        id = acc.id;
+        setAccountId(id);
       }
-      setUploadProgress({ done: i + 1, total: files.length });
+      setUploadProgress({ done: 0, total: files.length });
+      let failed = 0;
+      for (let i = 0; i < files.length; i++) {
+        try {
+          await uploadImage(id, files[i]);
+        } catch {
+          failed += 1;
+        }
+        setUploadProgress({ done: i + 1, total: files.length });
+      }
+      await refreshImages(id);
+      if (failed > 0) setError(`${failed} of ${files.length} uploads failed.`);
+    } catch {
+      setError("Could not upload. Is the backend running?");
+    } finally {
+      setUploading(false);
+      setUploadProgress(null);
+      if (fileRef.current) fileRef.current.value = "";
     }
-    await refreshImages();
-    if (failed > 0) setError(`${failed} of ${files.length} uploads failed.`);
-    setUploading(false);
-    setUploadProgress(null);
-    if (fileRef.current) fileRef.current.value = "";
   }
 
-  // Run the three readers one after another and save their results.
+  // Generate: read everything and auto-fill the review form (no save yet).
   async function handleGenerate() {
     if (accountId == null) return;
     setGenerating(true);
-    setDone(false);
     setError(null);
     try {
       setGenStatus("Reading account details…");
       const d = await scanScreenshot(accountId);
-      await updateAccount(accountId, {
-        collector_level: d.collector_level ?? undefined,
-        rank: d.rank ?? undefined,
-        highest_rank: d.highest_rank ?? undefined,
-        collection_points: d.collection_points ?? undefined,
-        skin_count: d.skin_count ?? undefined,
-        total_skins: d.total_skins ?? undefined,
-      });
+      if (d.collector_level) setCollector(d.collector_level);
+      if (d.rank) setRank(d.rank);
+      if (d.highest_rank) setHighest(d.highest_rank);
+      if (d.collection_points != null) setPoints(String(d.collection_points));
+      if (d.skin_count != null) setSkinsOwned(String(d.skin_count));
+      if (d.total_skins != null) setTotal(String(d.total_skins));
+      if (d.collector_level && !title) setTitle(d.collector_level);
 
       setGenStatus("Reading skins…");
-      const skins = await readSkins(accountId);
-      if (skins.length) await bulkAddSkins(accountId, skins);
+      const s = await readSkins(accountId);
+      setSkins(s);
 
       setGenStatus("Reading recall effects…");
-      const recall = await readRecall(accountId);
-      if (recall.length) await bulkAddRecall(accountId, recall);
+      const r = await readRecall(accountId);
+      setRecall(r);
 
-      setGenStatus(`Done — found ${skins.length} skins and ${recall.length} recall effects.`);
-      setDone(true);
+      setGenStatus(`Done — found ${s.length} skins and ${r.length} recall effects. Review below.`);
+      setGenerated(true);
     } catch {
-      setError("Something went wrong while generating. You can still review and fix it.");
-      setDone(true); // let them continue to the editor anyway
+      setError("Something went wrong while generating. You can still fill the form by hand.");
+      setGenerated(true);
     } finally {
       setGenerating(false);
+    }
+  }
+
+  // Save: finalize the account (is_draft = false) so it appears on the dashboard.
+  async function handleSave() {
+    if (accountId == null) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await updateAccount(accountId, {
+        title: title || undefined,
+        price: price ? Number(price) : undefined,
+        status,
+        collector_level: collector || undefined,
+        rank: rank || undefined,
+        highest_rank: highest || undefined,
+        collection_points: points ? Number(points) : undefined,
+        skin_count: skinsOwned ? Number(skinsOwned) : undefined,
+        total_skins: total ? Number(total) : undefined,
+        notes: notes || undefined,
+        is_draft: false,
+      });
+      if (skins.length) await bulkAddSkins(accountId, skins);
+      if (recall.length) await bulkAddRecall(accountId, recall);
+      router.replace("/dashboard");
+    } catch {
+      setError("Could not save. Please try again.");
+      setSaving(false);
     }
   }
 
@@ -142,53 +184,54 @@ export default function NewAccountPage() {
   }
 
   if (checkingAuth) {
-    return <p className="py-20 text-center text-gray-500">Loading…</p>;
+    return <p className="py-20 text-center text-slate-500">Loading…</p>;
   }
+
+  const StepBadge = ({ n }: { n: number }) => (
+    <span
+      className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white"
+      style={{ backgroundImage: "linear-gradient(135deg,#4f46e5,#7c3aed)" }}
+    >
+      {n}
+    </span>
+  );
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">New account</h1>
-        <button
-          onClick={handleCancel}
-          className="rounded border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100"
-        >
+        <h1 className="text-2xl font-bold text-slate-900">New account</h1>
+        <button onClick={handleCancel} className="kbtn-ghost">
           Cancel
         </button>
       </div>
 
       {error && (
-        <p className="mb-4 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        <p className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
           {error}
         </p>
       )}
 
       {/* Step 1 — Upload */}
-      <div className="mb-6 rounded-xl border border-gray-200 bg-white p-5">
-        <h2 className="mb-1 text-lg font-semibold text-gray-800">
-          <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-xs text-white">
-            1
-          </span>
-          Upload screenshots
+      <div className="kcard mb-6 p-5">
+        <h2 className="mb-1 flex items-center text-lg font-semibold text-slate-800">
+          <StepBadge n={1} /> Upload screenshots
         </h2>
-        <p className="mb-3 text-sm text-gray-600">
-          From your device, select the account&apos;s screenshots — profile, collection
-          (skins), and recall pages. You can pick <strong>several at once</strong>.
+        <p className="mb-3 text-sm text-slate-600">
+          Pick the account&apos;s screenshots from your device — profile,
+          collection (skins), recall pages. You can select <strong>several at once</strong>.
         </p>
         <input
           ref={fileRef}
           type="file"
           accept="image/*"
           multiple
-          disabled={uploading || accountId == null}
+          disabled={uploading}
           onChange={handleUpload}
-          className="block text-sm text-gray-700 file:mr-3 file:rounded file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-blue-700"
+          className="block text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-600 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-indigo-500"
         />
         {uploading && (
-          <p className="mt-2 text-sm text-gray-500">
-            {uploadProgress
-              ? `Uploading ${uploadProgress.done} of ${uploadProgress.total}…`
-              : "Uploading…"}
+          <p className="mt-2 text-sm text-slate-500">
+            {uploadProgress ? `Uploading ${uploadProgress.done} of ${uploadProgress.total}…` : "Uploading…"}
           </p>
         )}
         {images.length > 0 && (
@@ -199,7 +242,7 @@ export default function NewAccountPage() {
                 key={img.id}
                 src={fileUrl(img.file_path)}
                 alt="screenshot"
-                className="h-20 w-full rounded border border-gray-200 object-cover"
+                className="h-20 w-full rounded-lg border border-slate-200 object-cover"
               />
             ))}
           </div>
@@ -207,52 +250,145 @@ export default function NewAccountPage() {
       </div>
 
       {/* Step 2 — Generate */}
-      <div className="mb-6 rounded-xl border border-gray-200 bg-white p-5">
-        <h2 className="mb-1 text-lg font-semibold text-gray-800">
-          <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-xs text-white">
-            2
-          </span>
-          Generate
+      <div className="kcard mb-6 p-5">
+        <h2 className="mb-1 flex items-center text-lg font-semibold text-slate-800">
+          <StepBadge n={2} /> Generate
         </h2>
-        <p className="mb-3 text-sm text-gray-600">
+        <p className="mb-3 text-sm text-slate-600">
           The AI reads the <strong>details</strong>, <strong>owned skins</strong>, and{" "}
-          <strong>recall effects</strong> from your screenshots.
+          <strong>recall effects</strong> and fills the form below.
         </p>
         <button
           onClick={handleGenerate}
           disabled={generating || images.length === 0}
-          className="rounded-lg bg-purple-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-purple-700 disabled:opacity-50"
+          className="kbtn-primary"
         >
           {generating ? "Generating…" : "Generate from screenshots"}
         </button>
         {images.length === 0 && (
-          <p className="mt-2 text-sm text-gray-500">Upload at least one screenshot first.</p>
+          <p className="mt-2 text-sm text-slate-500">Upload at least one screenshot first.</p>
         )}
         {genStatus && (
-          <p className={`mt-3 text-sm ${done ? "font-medium text-green-700" : "text-gray-600"}`}>
+          <p className={`mt-3 text-sm ${generated ? "font-medium text-emerald-700" : "text-slate-600"}`}>
             {genStatus}
           </p>
         )}
       </div>
 
-      {/* Step 3 — Review */}
-      <div className="rounded-xl border border-gray-200 bg-white p-5">
-        <h2 className="mb-1 text-lg font-semibold text-gray-800">
-          <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-xs text-white">
-            3
-          </span>
-          Review &amp; edit
+      {/* Step 3 — Review & edit */}
+      <div className="kcard p-5">
+        <h2 className="mb-1 flex items-center text-lg font-semibold text-slate-800">
+          <StepBadge n={3} /> Review &amp; edit
         </h2>
-        <p className="mb-3 text-sm text-gray-600">
-          Open the account to check and fix everything — price, title, skins, status.
+        <p className="mb-4 text-sm text-slate-600">
+          Everything the AI found is below — fix anything, set a price, then save.
         </p>
-        <button
-          onClick={() => accountId != null && router.push(`/dashboard/accounts/${accountId}`)}
-          disabled={accountId == null}
-          className="rounded-lg bg-green-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50"
-        >
-          Review &amp; edit account →
-        </button>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <label className="text-sm sm:col-span-2">
+            <span className="klabel">Title</span>
+            <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Exalted Collector — 348 skins" className="kinput" />
+          </label>
+          <label className="text-sm">
+            <span className="klabel">Price (MMK)</span>
+            <input type="number" value={price} onChange={(e) => setPrice(e.target.value)} className="kinput" />
+          </label>
+          <label className="text-sm">
+            <span className="klabel">Status</span>
+            <select value={status} onChange={(e) => setStatus(e.target.value as Account["status"])} className="kinput">
+              <option value="Available">Available</option>
+              <option value="Reserved">Reserved</option>
+              <option value="Sold">Sold</option>
+            </select>
+          </label>
+          <label className="text-sm">
+            <span className="klabel">Collector level</span>
+            <input value={collector} onChange={(e) => setCollector(e.target.value)} placeholder="e.g. Exalted Collector III" className="kinput" />
+          </label>
+          <label className="text-sm">
+            <span className="klabel">Current rank</span>
+            <input value={rank} onChange={(e) => setRank(e.target.value)} placeholder="e.g. Mythic 98" className="kinput" />
+          </label>
+          <label className="text-sm">
+            <span className="klabel">Highest rank</span>
+            <input value={highest} onChange={(e) => setHighest(e.target.value)} placeholder="e.g. Mythic 100" className="kinput" />
+          </label>
+          <label className="text-sm">
+            <span className="klabel">Collection points</span>
+            <input type="number" value={points} onChange={(e) => setPoints(e.target.value)} className="kinput" />
+          </label>
+          <label className="text-sm">
+            <span className="klabel">Skins owned</span>
+            <input type="number" value={skinsOwned} onChange={(e) => setSkinsOwned(e.target.value)} className="kinput" />
+          </label>
+          <label className="text-sm">
+            <span className="klabel">Total skins</span>
+            <input type="number" value={total} onChange={(e) => setTotal(e.target.value)} className="kinput" />
+          </label>
+          <label className="text-sm sm:col-span-2 lg:col-span-3">
+            <span className="klabel">Notes</span>
+            <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} className="kinput" />
+          </label>
+        </div>
+
+        {/* Skins */}
+        <div className="mt-5">
+          <h3 className="mb-2 text-sm font-semibold text-slate-700">Skins ({skins.length})</h3>
+          {skins.length === 0 ? (
+            <p className="text-sm text-slate-500">None found yet.</p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {skins.map((s, i) => (
+                <span key={`${s.skin_name}-${i}`} className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs text-emerald-800">
+                  {s.skin_name}
+                  <button
+                    onClick={() => setSkins(skins.filter((_, j) => j !== i))}
+                    className="ml-1 text-emerald-500 hover:text-emerald-700"
+                    aria-label="remove"
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Recall */}
+        <div className="mt-5">
+          <h3 className="mb-2 text-sm font-semibold text-slate-700">Recall effects ({recall.length})</h3>
+          {recall.length === 0 ? (
+            <p className="text-sm text-slate-500">None found yet.</p>
+          ) : (
+            <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
+              {recall.map((r, i) => (
+                <div key={`${r.effect_name}-${i}`} className="relative flex flex-col items-center rounded-xl border border-slate-200 bg-white p-2 text-center">
+                  <button
+                    onClick={() => setRecall(recall.filter((_, j) => j !== i))}
+                    className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-white/90 text-slate-400 shadow hover:text-rose-600"
+                    aria-label="remove"
+                  >
+                    ×
+                  </button>
+                  {r.image_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={fileUrl(r.image_url)} alt={r.effect_name} className="mb-1 h-16 w-16 rounded object-cover" />
+                  ) : null}
+                  <span className="text-[11px] font-medium text-slate-700">{r.effect_name}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="mt-6 flex items-center gap-3">
+          <button onClick={handleSave} disabled={saving || accountId == null} className="kbtn-primary">
+            {saving ? "Saving…" : "Save account"}
+          </button>
+          <button onClick={handleCancel} className="kbtn-ghost">
+            Cancel
+          </button>
+        </div>
       </div>
 
       <Toast message={toast} onDone={() => setToast(null)} />

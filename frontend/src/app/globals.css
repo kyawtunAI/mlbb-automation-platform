@@ -1,26 +1,79 @@
 @import "tailwindcss";
 
 /*
-  The whole app is designed "light" (white cards, dark text), so we force a
-  light theme. This keeps every text readable even when the device is in dark
-  mode. (Before, dark mode turned the page black but left the text dark, so
-  headings on the page background were invisible.)
+  K-Era MLBB — theme.
+  A clean, modern, slightly futuristic look: soft gradient background, an
+  indigo→violet→fuchsia accent, glassy cards and rounded controls. Always light
+  so every text stays readable.
 */
 :root {
   color-scheme: light;
-  --background: #f3f4f6; /* light grey page so white cards stand out */
-  --foreground: #171717; /* near-black text */
+  --fg: #0f172a; /* slate-900 */
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--fg);
+  min-height: 100vh;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  background:
+    radial-gradient(1100px 560px at 100% -10%, rgba(139, 92, 246, 0.12), transparent 60%),
+    radial-gradient(900px 480px at -10% 8%, rgba(56, 189, 248, 0.12), transparent 55%),
+    linear-gradient(to bottom, #f8fafc, #eef2ff);
+  background-attachment: fixed;
+}
+
+@layer components {
+  /* Card: soft glassy surface */
+  .kcard {
+    @apply rounded-2xl border border-white/70 bg-white/85 shadow-sm backdrop-blur;
+  }
+
+  /* Primary gradient button */
+  .kbtn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-50;
+    background-image: linear-gradient(to right, #4f46e5, #7c3aed);
+    box-shadow: 0 8px 20px -8px rgba(99, 102, 241, 0.55);
+  }
+  .kbtn-primary:hover:not(:disabled) {
+    background-image: linear-gradient(to right, #6366f1, #8b5cf6);
+  }
+
+  /* Secondary / ghost button */
+  .kbtn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50;
+  }
+
+  /* Danger button */
+  .kbtn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-rose-200 bg-white px-4 py-2 text-sm font-medium text-rose-600 transition hover:bg-rose-50 disabled:opacity-50;
+  }
+
+  /* Form input / select / textarea */
+  .kinput {
+    @apply w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 transition placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200;
+  }
+
+  .klabel {
+    @apply mb-1 block text-xs font-medium text-slate-600;
+  }
+
+  /* Gradient brand text */
+  .kbrand {
+    background-image: linear-gradient(to right, #4f46e5, #7c3aed, #c026d3);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Gradient logo chip */
+  .klogo {
+    @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-base font-black text-white;
+    background-image: linear-gradient(135deg, #4f46e5, #7c3aed, #c026d3);
+    box-shadow: 0 8px 20px -8px rgba(124, 58, 237, 0.6);
+  }
 }

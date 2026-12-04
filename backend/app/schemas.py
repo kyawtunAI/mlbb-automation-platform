@@ -59,6 +59,7 @@ class AccountCreate(BaseModel):
     price: Optional[Decimal] = None
     currency: str = "MMK"
     status: Literal["Available", "Reserved", "Sold"] = "Available"
+    is_draft: Optional[bool] = False
     notes: Optional[str] = None
     seller_id: Optional[int] = None
 
@@ -83,6 +84,7 @@ class AccountUpdate(BaseModel):
     price: Optional[Decimal] = None
     notes: Optional[str] = None
     status: Optional[Literal["Available", "Reserved", "Sold"]] = None
+    is_draft: Optional[bool] = None
 
 
 # What the OCR endpoint SENDS BACK: its best guesses from a screenshot.
@@ -179,6 +181,7 @@ class AccountOut(BaseModel):
     price: Optional[Decimal] = None
     currency: str
     status: str
+    is_draft: bool = False
     notes: Optional[str] = None
     created_at: datetime
     updated_at: datetime

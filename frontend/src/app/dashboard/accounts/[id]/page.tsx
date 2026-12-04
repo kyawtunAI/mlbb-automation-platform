@@ -166,6 +166,7 @@ function AccountDetailInner() {
         skin_count: editSkinsOwned ? Number(editSkinsOwned) : undefined,
         total_skins: editTotal ? Number(editTotal) : undefined,
         notes: editNotes || undefined,
+        is_draft: false, // editing/saving also finalizes a draft
       });
       await load();
       setToast({ message: "Saved", kind: "success" });
@@ -402,7 +403,7 @@ function AccountDetailInner() {
           </header>
 
           {/* Editable account details */}
-          <div className="mb-6 rounded-lg border border-gray-200 bg-white p-5">
+          <div className="kcard mb-6 p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-semibold text-gray-800">Account details</h2>
               <div className="flex items-center gap-2">
@@ -424,29 +425,29 @@ function AccountDetailInner() {
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <label className="text-sm sm:col-span-2">
-                <span className="mb-1 block font-medium text-gray-700">Title</span>
+                <span className="klabel">Title</span>
                 <input
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
                   placeholder="e.g. Exalted Collector — 348 skins"
-                  className="w-full rounded border border-gray-300 px-3 py-2"
+                  className="kinput"
                 />
               </label>
               <label className="text-sm">
-                <span className="mb-1 block font-medium text-gray-700">Price (MMK)</span>
+                <span className="klabel">Price (MMK)</span>
                 <input
                   type="number"
                   value={editPrice}
                   onChange={(e) => setEditPrice(e.target.value)}
-                  className="w-full rounded border border-gray-300 px-3 py-2"
+                  className="kinput"
                 />
               </label>
               <label className="text-sm">
-                <span className="mb-1 block font-medium text-gray-700">Status</span>
+                <span className="klabel">Status</span>
                 <select
                   value={editStatus}
                   onChange={(e) => setEditStatus(e.target.value as Account["status"])}
-                  className="w-full rounded border border-gray-300 px-3 py-2"
+                  className="kinput"
                 >
                   <option value="Available">Available</option>
                   <option value="Reserved">Reserved</option>
@@ -454,66 +455,66 @@ function AccountDetailInner() {
                 </select>
               </label>
               <label className="text-sm">
-                <span className="mb-1 block font-medium text-gray-700">Collector level</span>
+                <span className="klabel">Collector level</span>
                 <input
                   value={editCollector}
                   onChange={(e) => setEditCollector(e.target.value)}
                   placeholder="e.g. Exalted Collector III"
-                  className="w-full rounded border border-gray-300 px-3 py-2"
+                  className="kinput"
                 />
               </label>
               <label className="text-sm">
-                <span className="mb-1 block font-medium text-gray-700">Current rank</span>
+                <span className="klabel">Current rank</span>
                 <input
                   value={editRank}
                   onChange={(e) => setEditRank(e.target.value)}
                   placeholder="e.g. Mythic 98"
-                  className="w-full rounded border border-gray-300 px-3 py-2"
+                  className="kinput"
                 />
               </label>
               <label className="text-sm">
-                <span className="mb-1 block font-medium text-gray-700">Highest rank</span>
+                <span className="klabel">Highest rank</span>
                 <input
                   value={editHighest}
                   onChange={(e) => setEditHighest(e.target.value)}
                   placeholder="e.g. Mythic 100"
-                  className="w-full rounded border border-gray-300 px-3 py-2"
+                  className="kinput"
                 />
               </label>
               <label className="text-sm">
-                <span className="mb-1 block font-medium text-gray-700">Collection points</span>
+                <span className="klabel">Collection points</span>
                 <input
                   type="number"
                   value={editPoints}
                   onChange={(e) => setEditPoints(e.target.value)}
-                  className="w-full rounded border border-gray-300 px-3 py-2"
+                  className="kinput"
                 />
               </label>
               <label className="text-sm">
-                <span className="mb-1 block font-medium text-gray-700">Skins owned</span>
+                <span className="klabel">Skins owned</span>
                 <input
                   type="number"
                   value={editSkinsOwned}
                   onChange={(e) => setEditSkinsOwned(e.target.value)}
-                  className="w-full rounded border border-gray-300 px-3 py-2"
+                  className="kinput"
                 />
               </label>
               <label className="text-sm">
-                <span className="mb-1 block font-medium text-gray-700">Total skins</span>
+                <span className="klabel">Total skins</span>
                 <input
                   type="number"
                   value={editTotal}
                   onChange={(e) => setEditTotal(e.target.value)}
-                  className="w-full rounded border border-gray-300 px-3 py-2"
+                  className="kinput"
                 />
               </label>
               <label className="text-sm sm:col-span-2 lg:col-span-3">
-                <span className="mb-1 block font-medium text-gray-700">Notes</span>
+                <span className="klabel">Notes</span>
                 <textarea
                   rows={2}
                   value={editNotes}
                   onChange={(e) => setEditNotes(e.target.value)}
-                  className="w-full rounded border border-gray-300 px-3 py-2"
+                  className="kinput"
                 />
               </label>
             </div>
@@ -527,7 +528,7 @@ function AccountDetailInner() {
           </div>
 
           {/* Upload */}
-          <div className="mb-6 rounded-lg border border-gray-200 bg-white p-5">
+          <div className="kcard mb-6 p-5">
             <h2 className="mb-1 text-lg font-semibold text-gray-800">
               Upload screenshots
             </h2>
@@ -591,40 +592,40 @@ function AccountDetailInner() {
                 </p>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   <label className="text-sm">
-                    <span className="mb-1 block font-medium text-gray-700">
+                    <span className="klabel">
                       Collector level
                     </span>
                     <input
                       value={draftCollector}
                       onChange={(e) => setDraftCollector(e.target.value)}
                       placeholder="e.g. Exalted Collector III"
-                      className="w-full rounded border border-gray-300 px-3 py-2"
+                      className="kinput"
                     />
                   </label>
                   <label className="text-sm">
-                    <span className="mb-1 block font-medium text-gray-700">
+                    <span className="klabel">
                       Current rank
                     </span>
                     <input
                       value={draftRank}
                       onChange={(e) => setDraftRank(e.target.value)}
                       placeholder="e.g. Mythic 98"
-                      className="w-full rounded border border-gray-300 px-3 py-2"
+                      className="kinput"
                     />
                   </label>
                   <label className="text-sm">
-                    <span className="mb-1 block font-medium text-gray-700">
+                    <span className="klabel">
                       Highest rank
                     </span>
                     <input
                       value={draftHighest}
                       onChange={(e) => setDraftHighest(e.target.value)}
                       placeholder="e.g. Mythic 100"
-                      className="w-full rounded border border-gray-300 px-3 py-2"
+                      className="kinput"
                     />
                   </label>
                   <label className="text-sm">
-                    <span className="mb-1 block font-medium text-gray-700">
+                    <span className="klabel">
                       Collection points
                     </span>
                     <input
@@ -632,11 +633,11 @@ function AccountDetailInner() {
                       value={draftPoints}
                       onChange={(e) => setDraftPoints(e.target.value)}
                       placeholder="not found"
-                      className="w-full rounded border border-gray-300 px-3 py-2"
+                      className="kinput"
                     />
                   </label>
                   <label className="text-sm">
-                    <span className="mb-1 block font-medium text-gray-700">
+                    <span className="klabel">
                       Skins owned
                     </span>
                     <input
@@ -644,11 +645,11 @@ function AccountDetailInner() {
                       value={draftSkinsOwned}
                       onChange={(e) => setDraftSkinsOwned(e.target.value)}
                       placeholder="not found"
-                      className="w-full rounded border border-gray-300 px-3 py-2"
+                      className="kinput"
                     />
                   </label>
                   <label className="text-sm">
-                    <span className="mb-1 block font-medium text-gray-700">
+                    <span className="klabel">
                       Total skins
                     </span>
                     <input
@@ -656,7 +657,7 @@ function AccountDetailInner() {
                       value={draftTotal}
                       onChange={(e) => setDraftTotal(e.target.value)}
                       placeholder="e.g. 1165"
-                      className="w-full rounded border border-gray-300 px-3 py-2"
+                      className="kinput"
                     />
                   </label>
                 </div>

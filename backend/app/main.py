@@ -159,8 +159,13 @@ def create_account(
 
 @app.get("/accounts", response_model=List[schemas.AccountOut])
 def list_accounts(db: Session = Depends(get_db)):
-    """List every account (Available, Reserved, and Sold)."""
-    return db.query(models.Account).order_by(models.Account.id).all()
+    """List finished accounts (drafts being created are hidden)."""
+    return (
+        db.query(models.Account)
+        .filter(models.Account.is_draft.is_(False))
+        .order_by(models.Account.id)
+        .all()
+    )
 
 
 # NOTE: this must come BEFORE "/accounts/{account_id}" so the word
@@ -170,7 +175,7 @@ def list_available(db: Session = Depends(get_db)):
     """List ONLY accounts that are Available for sale."""
     return (
         db.query(models.Account)
-        .filter(models.Account.status == "Available")
+        .filter(models.Account.status == "Available", models.Account.is_draft.is_(False))
         .order_by(models.Account.id)
         .all()
     )
