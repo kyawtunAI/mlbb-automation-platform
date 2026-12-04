@@ -135,6 +135,15 @@ export async function createAccount(data: NewAccount): Promise<Account> {
   return res.json();
 }
 
+// Delete an account and all its data (skins, recall, screenshots). (Needs login.)
+export async function deleteAccount(id: number): Promise<void> {
+  const res = await fetch(`${API_URL}/accounts/${id}`, {
+    method: "DELETE",
+    headers: { ...authHeaders() },
+  });
+  if (!res.ok) throw new Error("Failed to delete account");
+}
+
 // Change an account's status (Available / Reserved / Sold). (Needs login.)
 export async function updateStatus(
   id: number,

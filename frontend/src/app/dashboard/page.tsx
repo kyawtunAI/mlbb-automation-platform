@@ -3,19 +3,27 @@
 /**
  * dashboard/page.tsx
  * ------------------
- * The main seller dashboard. It:
- *   - loads all accounts from the API
- *   - shows the "Add account" form
- *   - shows the accounts table (with status buttons)
- *   - shows a small summary (how many Available / Reserved / Sold)
+ * The hub. After login the seller lands here and sees:
+ *   - a big "New account from screenshots" button (the main action)
+ *   - summary counts (Available / Reserved / Sold)
+ *   - every account as a card they can edit, change status, delete, or
+ *     (soon) publish to Telegram.
  */
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Account, getAccounts } from "@/lib/api";
+import Link from "next/link";
+import { Account, getAccounts, updateStatus, deleteAccount } from "@/lib/api";
 import { getToken, getUser, clearAuth, AuthUser } from "@/lib/auth";
-import AddAccountForm from "@/components/AddAccountForm";
-import AccountsTable from "@/components/AccountsTable";
+import ConfirmDialog from "@/components/ConfirmDialog";
+import Toast from "@/components/Toast";
+
+const STATUSES: Account["status"][] = ["Available", "Reserved", "Sold"];
+const statusColor: Record<Account["status"], string> = {
+  Available: "bg-green-100 text-green-800 border-green-300",
+  Reserved: "bg-yellow-100 text-yellow-800 border-yellow-300",
+  Sold: "bg-gray-200 text-gray-700 border-gray-300",
+};
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -24,95 +32,112 @@ export default function DashboardPage() {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<number | null>(null);
+  const [deleteId, setDeleteId] = useState<number | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [toast, setToast] = useState<{ message: string; kind: "success" | "error" } | null>(null);
 
-  // If not logged in, send the user to the login page.
   useEffect(() => {
-    if (!getToken()) {
-      router.replace("/login");
-    } else {
+    if (!getToken()) router.replace("/login");
+    else {
       setUser(getUser());
       setCheckingAuth(false);
     }
   }, [router]);
 
-  // Log out: forget the token and go to login.
   function logout() {
     clearAuth();
     router.replace("/login");
   }
 
-  // Load accounts from the API.
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
       setAccounts(await getAccounts());
     } catch {
-      setError(
-        "Cannot reach the API. Make sure the backend is running on http://127.0.0.1:8000",
-      );
+      setError("Cannot reach the API. Make sure the backend is running on port 8000.");
     } finally {
       setLoading(false);
     }
   }, []);
 
-  // Load accounts once we know the user is logged in.
   useEffect(() => {
-    if (!checkingAuth) {
-      load();
-    }
+    if (!checkingAuth) load();
   }, [checkingAuth, load]);
 
-  // While we check the login, show nothing (avoids a flash of the page).
+  async function setStatus(id: number, status: Account["status"]) {
+    setBusyId(id);
+    try {
+      await updateStatus(id, status);
+      await load();
+    } catch {
+      setToast({ message: "Could not update status. Is the API running?", kind: "error" });
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleDelete() {
+    if (deleteId == null) return;
+    setDeleting(true);
+    try {
+      await deleteAccount(deleteId);
+      await load();
+      setToast({ message: "Account deleted", kind: "success" });
+    } catch {
+      setToast({ message: "Could not delete the account.", kind: "error" });
+    } finally {
+      setDeleting(false);
+      setDeleteId(null);
+    }
+  }
+
   if (checkingAuth) {
     return <p className="py-20 text-center text-gray-500">Loading…</p>;
   }
 
-  // Count how many of each status (for the summary cards).
-  const count = (s: Account["status"]) =>
-    accounts.filter((a) => a.status === s).length;
+  const count = (s: Account["status"]) => accounts.filter((a) => a.status === s).length;
+  const money = (a: Account) =>
+    a.price ? `${Number(a.price).toLocaleString()} ${a.currency}` : "no price";
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
       <header className="mb-6 flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">
-            MLBB Account Dashboard
-          </h1>
+          <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
           <p className="text-sm text-gray-500">
-            Manage your accounts in one place.
+            Hi{user ? `, ${user.username}` : ""} — upload screenshots, generate the
+            details, then edit and sell.
           </p>
         </div>
-        <div className="flex items-center gap-3">
-          {user && (
-            <span className="text-sm text-gray-600">
-              Hi, <strong>{user.username}</strong>
-            </span>
-          )}
-          <button
-            onClick={logout}
-            className="rounded border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100"
-          >
-            Log out
-          </button>
-        </div>
+        <button
+          onClick={logout}
+          className="rounded border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100"
+        >
+          Log out
+        </button>
       </header>
 
-      {/* Summary cards */}
+      {/* Main action */}
+      <Link
+        href="/dashboard/new"
+        className="mb-6 flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-4 text-base font-semibold text-white shadow-sm hover:bg-blue-700"
+      >
+        <span className="text-xl leading-none">＋</span> New account from screenshots
+      </Link>
+
+      {/* Summary */}
       <div className="mb-6 grid grid-cols-3 gap-3">
         <SummaryCard label="Available" value={count("Available")} color="text-green-600" />
         <SummaryCard label="Reserved" value={count("Reserved")} color="text-yellow-600" />
         <SummaryCard label="Sold" value={count("Sold")} color="text-gray-500" />
       </div>
 
-      {/* Add form */}
-      <div className="mb-6">
-        <AddAccountForm onAdded={load} />
-      </div>
-
-      {/* Table */}
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-gray-800">All accounts</h2>
+        <h2 className="text-lg font-semibold text-gray-800">
+          Your accounts ({accounts.length})
+        </h2>
         <button
           onClick={load}
           className="rounded border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100"
@@ -123,26 +148,109 @@ export default function DashboardPage() {
 
       {loading && <p className="py-6 text-center text-gray-500">Loading…</p>}
       {error && (
-        <p className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-          {error}
+        <p className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>
+      )}
+      {!loading && !error && accounts.length === 0 && (
+        <p className="rounded-lg border border-dashed border-gray-300 bg-white p-8 text-center text-gray-500">
+          No accounts yet. Click <strong>New account from screenshots</strong> above to add one.
         </p>
       )}
-      {!loading && !error && (
-        <AccountsTable accounts={accounts} onChanged={load} />
+
+      {!loading && !error && accounts.length > 0 && (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {accounts.map((a) => (
+            <div key={a.id} className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <h3 className="truncate font-semibold text-gray-900">
+                    {a.title ?? `Account #${a.id}`}
+                  </h3>
+                  <p className="truncate text-xs text-gray-500">
+                    {a.collector_level ?? "—"}
+                  </p>
+                </div>
+                <span
+                  className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusColor[a.status]}`}
+                >
+                  {a.status}
+                </span>
+              </div>
+
+              <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-sm text-gray-600">
+                <div>
+                  Rank: <span className="text-gray-900">{a.rank ?? "—"}</span>
+                  {a.highest_rank ? ` (peak ${a.highest_rank})` : ""}
+                </div>
+                <div>
+                  Skins:{" "}
+                  <span className="text-gray-900">
+                    {a.skin_count ?? 0}
+                    {a.total_skins ? `/${a.total_skins}` : ""}
+                  </span>
+                </div>
+                <div>
+                  CP: <span className="text-gray-900">{a.collection_points ?? "—"}</span>
+                </div>
+                <div>
+                  Price: <span className="font-medium text-gray-900">{money(a)}</span>
+                </div>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <Link
+                  href={`/dashboard/accounts/${a.id}`}
+                  className="rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-black"
+                >
+                  Edit
+                </Link>
+                <select
+                  value={a.status}
+                  disabled={busyId === a.id}
+                  onChange={(e) => setStatus(a.id, e.target.value as Account["status"])}
+                  className="rounded-lg border border-gray-300 px-2 py-1.5 text-xs text-gray-700"
+                >
+                  {STATUSES.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  disabled
+                  title="Coming soon"
+                  className="inline-flex cursor-not-allowed items-center gap-1 rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs text-gray-400"
+                >
+                  Publish to Telegram
+                  <span className="rounded bg-gray-200 px-1 text-[10px] text-gray-500">soon</span>
+                </button>
+                <button
+                  onClick={() => setDeleteId(a.id)}
+                  className="ml-auto rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
       )}
+
+      <ConfirmDialog
+        open={deleteId != null}
+        title="Delete account?"
+        message="This permanently removes the account and all its skins, recall effects, and screenshots. This can't be undone."
+        confirmLabel="Delete"
+        danger
+        busy={deleting}
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteId(null)}
+      />
+      <Toast message={toast?.message ?? null} kind={toast?.kind} onDone={() => setToast(null)} />
     </main>
   );
 }
 
-function SummaryCard({
-  label,
-  value,
-  color,
-}: {
-  label: string;
-  value: number;
-  color: string;
-}) {
+function SummaryCard({ label, value, color }: { label: string; value: number; color: string }) {
   return (
     <div className="rounded-lg border border-gray-200 bg-white p-4 text-center">
       <div className={`text-2xl font-bold ${color}`}>{value}</div>

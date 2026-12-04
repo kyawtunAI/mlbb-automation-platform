@@ -213,6 +213,37 @@ def update_account(
     return account
 
 
+@app.delete("/accounts/{account_id}")
+def delete_account(
+    account_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),  # must be logged in
+):
+    """
+    Delete an account and everything attached to it (skins, recall effects,
+    screenshots). We also remove the screenshot files from disk.
+    """
+    account = db.get(models.Account, account_id)
+    if account is None:
+        raise HTTPException(status_code=404, detail="Account not found")
+
+    # Delete the screenshot files from disk first.
+    for im in (
+        db.query(models.Image).filter(models.Image.account_id == account_id).all()
+    ):
+        disk_path = UPLOAD_DIR / Path(im.file_path).name
+        try:
+            if disk_path.exists():
+                disk_path.unlink()
+        except OSError:
+            pass
+
+    # Deleting the account cascades to skins, heroes, images, listings, recall.
+    db.delete(account)
+    db.commit()
+    return {"deleted": account_id}
+
+
 # ====================  SCREENSHOTS / IMAGES  ====================
 
 # Which file types we accept.

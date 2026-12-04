@@ -612,6 +612,35 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### UX redesign — dashboard-first flow
+- **Date:** 2026-12-04
+- **What we did:** Reworked the whole app around the seller's real workflow:
+  **upload → generate → edit in the dashboard → (soon) publish to Telegram.**
+- **New dashboard** (`/dashboard`): the hub. A big **"New account from
+  screenshots"** button, Available/Reserved/Sold summary, and every account as a
+  **card** showing collector level, rank, skins, price, and status — with Edit, a
+  status dropdown, Delete, and a **"Publish to Telegram (soon)"** placeholder.
+- **New account page** (`/dashboard/new`): a clean **step-by-step** flow —
+  (1) upload screenshots from the device, (2) **Generate** (one button reads the
+  details + owned skins + recall effects across all screenshots and saves them),
+  (3) go to **Review & edit**.
+- **Account editor** (`/dashboard/accounts/[id]`): now has an **editable details
+  card** at the top — title, price, status, collector level, current/highest
+  rank, collection points, skins owned/total, notes — with **Save**. Plus Delete
+  account and the Telegram placeholder, on top of the existing read/skins/recall
+  tools and the screenshot gallery.
+- **Files/Tools used:** backend `DELETE /accounts/{id}` (removes the account +
+  its files); `deleteAccount` in `api.ts`; rewritten `dashboard/page.tsx`; new
+  `dashboard/new/page.tsx`; editable card + delete added to the account editor.
+  Removed the old `AddAccountForm` and `AccountsTable` (replaced by the cards).
+- **Result:** ✅ Tested end-to-end in the browser: new dashboard, the 3-step new
+  flow, editing title/price/status (saved + reflected everywhere), and deleting an
+  account via the custom confirm popup + toast. (Telegram is a disabled
+  placeholder for now — Phase 8.)
+- **Note:** restart the frontend to pick up the new pages.
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |

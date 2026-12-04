@@ -31,6 +31,7 @@ import {
   getAccountRecall,
   bulkAddRecall,
   deleteImage,
+  deleteAccount,
   fileUrl,
 } from "@/lib/api";
 import { getToken } from "@/lib/auth";
@@ -73,6 +74,21 @@ function AccountDetailInner() {
   const [candidates, setCandidates] = useState<SkinRead[] | null>(null);
   const [checked, setChecked] = useState<boolean[]>([]);
   const [savingSkins, setSavingSkins] = useState(false);
+
+  // ---- Editable account details ----
+  const [editTitle, setEditTitle] = useState("");
+  const [editPrice, setEditPrice] = useState("");
+  const [editStatus, setEditStatus] = useState<Account["status"]>("Available");
+  const [editCollector, setEditCollector] = useState("");
+  const [editRank, setEditRank] = useState("");
+  const [editHighest, setEditHighest] = useState("");
+  const [editPoints, setEditPoints] = useState("");
+  const [editSkinsOwned, setEditSkinsOwned] = useState("");
+  const [editTotal, setEditTotal] = useState("");
+  const [editNotes, setEditNotes] = useState("");
+  const [savingDetails, setSavingDetails] = useState(false);
+  const [confirmDeleteAccount, setConfirmDeleteAccount] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
 
   // ---- Selecting & deleting screenshots ----
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
@@ -118,6 +134,60 @@ function AccountDetailInner() {
   useEffect(() => {
     if (!checkingAuth) load();
   }, [checkingAuth, load]);
+
+  // Fill the editable fields whenever the account (re)loads.
+  useEffect(() => {
+    if (!account) return;
+    setEditTitle(account.title ?? "");
+    setEditPrice(account.price != null ? String(account.price) : "");
+    setEditStatus(account.status);
+    setEditCollector(account.collector_level ?? "");
+    setEditRank(account.rank ?? "");
+    setEditHighest(account.highest_rank ?? "");
+    setEditPoints(account.collection_points != null ? String(account.collection_points) : "");
+    setEditSkinsOwned(account.skin_count != null ? String(account.skin_count) : "");
+    setEditTotal(account.total_skins != null ? String(account.total_skins) : "");
+    setEditNotes(account.notes ?? "");
+  }, [account]);
+
+  // Save the editable details.
+  async function handleSaveDetails() {
+    setSavingDetails(true);
+    setError(null);
+    try {
+      await updateAccount(id, {
+        title: editTitle || undefined,
+        price: editPrice ? Number(editPrice) : undefined,
+        status: editStatus,
+        collector_level: editCollector || undefined,
+        rank: editRank || undefined,
+        highest_rank: editHighest || undefined,
+        collection_points: editPoints ? Number(editPoints) : undefined,
+        skin_count: editSkinsOwned ? Number(editSkinsOwned) : undefined,
+        total_skins: editTotal ? Number(editTotal) : undefined,
+        notes: editNotes || undefined,
+      });
+      await load();
+      setToast({ message: "Saved", kind: "success" });
+    } catch {
+      setToast({ message: "Could not save. Please try again.", kind: "error" });
+    } finally {
+      setSavingDetails(false);
+    }
+  }
+
+  // Delete the whole account.
+  async function handleDeleteAccount() {
+    setDeletingAccount(true);
+    try {
+      await deleteAccount(id);
+      router.push("/dashboard");
+    } catch {
+      setToast({ message: "Could not delete the account.", kind: "error" });
+      setDeletingAccount(false);
+      setConfirmDeleteAccount(false);
+    }
+  }
 
   // When the seller picks files, upload them all (one after another).
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -330,6 +400,131 @@ function AccountDetailInner() {
               · <span className="font-medium">{account.status}</span>
             </p>
           </header>
+
+          {/* Editable account details */}
+          <div className="mb-6 rounded-lg border border-gray-200 bg-white p-5">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-lg font-semibold text-gray-800">Account details</h2>
+              <div className="flex items-center gap-2">
+                <button
+                  disabled
+                  title="Coming soon"
+                  className="inline-flex cursor-not-allowed items-center gap-1 rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs text-gray-400"
+                >
+                  Publish to Telegram
+                  <span className="rounded bg-gray-200 px-1 text-[10px] text-gray-500">soon</span>
+                </button>
+                <button
+                  onClick={() => setConfirmDeleteAccount(true)}
+                  className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
+                >
+                  Delete account
+                </button>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <label className="text-sm sm:col-span-2">
+                <span className="mb-1 block font-medium text-gray-700">Title</span>
+                <input
+                  value={editTitle}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                  placeholder="e.g. Exalted Collector — 348 skins"
+                  className="w-full rounded border border-gray-300 px-3 py-2"
+                />
+              </label>
+              <label className="text-sm">
+                <span className="mb-1 block font-medium text-gray-700">Price (MMK)</span>
+                <input
+                  type="number"
+                  value={editPrice}
+                  onChange={(e) => setEditPrice(e.target.value)}
+                  className="w-full rounded border border-gray-300 px-3 py-2"
+                />
+              </label>
+              <label className="text-sm">
+                <span className="mb-1 block font-medium text-gray-700">Status</span>
+                <select
+                  value={editStatus}
+                  onChange={(e) => setEditStatus(e.target.value as Account["status"])}
+                  className="w-full rounded border border-gray-300 px-3 py-2"
+                >
+                  <option value="Available">Available</option>
+                  <option value="Reserved">Reserved</option>
+                  <option value="Sold">Sold</option>
+                </select>
+              </label>
+              <label className="text-sm">
+                <span className="mb-1 block font-medium text-gray-700">Collector level</span>
+                <input
+                  value={editCollector}
+                  onChange={(e) => setEditCollector(e.target.value)}
+                  placeholder="e.g. Exalted Collector III"
+                  className="w-full rounded border border-gray-300 px-3 py-2"
+                />
+              </label>
+              <label className="text-sm">
+                <span className="mb-1 block font-medium text-gray-700">Current rank</span>
+                <input
+                  value={editRank}
+                  onChange={(e) => setEditRank(e.target.value)}
+                  placeholder="e.g. Mythic 98"
+                  className="w-full rounded border border-gray-300 px-3 py-2"
+                />
+              </label>
+              <label className="text-sm">
+                <span className="mb-1 block font-medium text-gray-700">Highest rank</span>
+                <input
+                  value={editHighest}
+                  onChange={(e) => setEditHighest(e.target.value)}
+                  placeholder="e.g. Mythic 100"
+                  className="w-full rounded border border-gray-300 px-3 py-2"
+                />
+              </label>
+              <label className="text-sm">
+                <span className="mb-1 block font-medium text-gray-700">Collection points</span>
+                <input
+                  type="number"
+                  value={editPoints}
+                  onChange={(e) => setEditPoints(e.target.value)}
+                  className="w-full rounded border border-gray-300 px-3 py-2"
+                />
+              </label>
+              <label className="text-sm">
+                <span className="mb-1 block font-medium text-gray-700">Skins owned</span>
+                <input
+                  type="number"
+                  value={editSkinsOwned}
+                  onChange={(e) => setEditSkinsOwned(e.target.value)}
+                  className="w-full rounded border border-gray-300 px-3 py-2"
+                />
+              </label>
+              <label className="text-sm">
+                <span className="mb-1 block font-medium text-gray-700">Total skins</span>
+                <input
+                  type="number"
+                  value={editTotal}
+                  onChange={(e) => setEditTotal(e.target.value)}
+                  className="w-full rounded border border-gray-300 px-3 py-2"
+                />
+              </label>
+              <label className="text-sm sm:col-span-2 lg:col-span-3">
+                <span className="mb-1 block font-medium text-gray-700">Notes</span>
+                <textarea
+                  rows={2}
+                  value={editNotes}
+                  onChange={(e) => setEditNotes(e.target.value)}
+                  className="w-full rounded border border-gray-300 px-3 py-2"
+                />
+              </label>
+            </div>
+            <button
+              onClick={handleSaveDetails}
+              disabled={savingDetails}
+              className="mt-4 rounded-lg bg-green-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50"
+            >
+              {savingDetails ? "Saving…" : "Save details"}
+            </button>
+          </div>
 
           {/* Upload */}
           <div className="mb-6 rounded-lg border border-gray-200 bg-white p-5">
@@ -818,6 +1013,16 @@ function AccountDetailInner() {
         busy={deleting}
         onConfirm={handleDeleteSelected}
         onCancel={() => setConfirmDeleteOpen(false)}
+      />
+      <ConfirmDialog
+        open={confirmDeleteAccount}
+        title="Delete this account?"
+        message="This permanently removes the account and all its skins, recall effects, and screenshots. This can't be undone."
+        confirmLabel="Delete account"
+        danger
+        busy={deletingAccount}
+        onConfirm={handleDeleteAccount}
+        onCancel={() => setConfirmDeleteAccount(false)}
       />
       <Toast
         message={toast?.message ?? null}
