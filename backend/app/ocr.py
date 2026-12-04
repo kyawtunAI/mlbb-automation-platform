@@ -176,17 +176,81 @@ def _find_skins_owned(lines: List[str]):
     return None, None
 
 
-def _find_current_rank_stars(full_text: str) -> Optional[str]:
+def _letters_only(text: str) -> str:
+    """Lowercase and drop everything but a-z, so 'Current Rank' == 'CurrentRank'."""
+    return re.sub(r"[^a-z]", "", text.lower())
+
+
+def _digits_in(text: str) -> Optional[str]:
     """
-    Current rank only comes from a PROFILE screen (so we don't mistake a
-    collection page's 'LEGEND' badges for a rank). The profile shows the rank
-    as stars like '★98'. (The rank tier itself is a badge, not text — the seller
-    adds that.)
+    Pull a 1-4 digit number out of a token, fixing common OCR mix-ups first
+    (O->0, l/I/|->1). E.g. '★98' -> '98', '1OO' -> '100'.
     """
-    if "current rank" not in full_text.lower():
-        return None
-    m = re.search(r"★\s*(\d{1,3})", full_text)
-    return m.group(1) if m else None
+    t = (
+        text.replace("★", "")
+        .replace("O", "0")
+        .replace("o", "0")
+        .replace("l", "1")
+        .replace("I", "1")
+        .replace("|", "1")
+    )
+    m = re.search(r"\d{1,4}", t)
+    return m.group(0) if m else None
+
+
+def _number_above_label(items: List[dict], label: dict, max_dx: float = 130, max_dy: float = 180) -> Optional[str]:
+    """
+    On the profile, the rank number sits directly ABOVE its label (same column).
+    Find the closest numeric token that is above `label` and roughly in line
+    with it horizontally.
+    """
+    best, best_dy = None, 1e9
+    for it in items:
+        if it is label:
+            continue
+        num = _digits_in(it["text"])
+        if not num:
+            continue
+        dy = label["cy"] - it["cy"]           # positive => the number is above
+        if dy <= 0 or dy > max_dy:
+            continue
+        if abs(it["cx"] - label["cx"]) > max_dx:
+            continue
+        if dy < best_dy:
+            best, best_dy = num, dy
+    return best
+
+
+def _find_ranks(items: List[dict]) -> (Optional[str], Optional[str]):
+    """
+    Read current + highest rank from a PROFILE screen. The profile shows two
+    numbers above the labels 'Current Rank' and 'Highest Rank', plus a rank tier
+    (e.g. 'Mythic Medal'). We pair each number with its label and prefix the tier
+    so we get e.g. 'Mythic 98' and 'Mythic 100'. Returns (current, highest);
+    either is None when its label isn't on this screen (so collection pages,
+    which have no such labels, contribute nothing here).
+    """
+    cur_label = high_label = None
+    for it in items:
+        n = _letters_only(it["text"])
+        if cur_label is None and "currentrank" in n:
+            cur_label = it
+        if high_label is None and "highestrank" in n:
+            high_label = it
+
+    # Rank tier (the word) from anywhere on this same screen.
+    full_low = " ".join(it["text"] for it in items).lower()
+    tier = next((r for r in sorted(KNOWN_RANKS, key=len, reverse=True) if r.lower() in full_low), None)
+
+    def label_to_rank(label):
+        if label is None:
+            return None
+        num = _number_above_label(items, label)
+        if not num:
+            return None
+        return f"{tier} {num}" if tier else num
+
+    return label_to_rank(cur_label), label_to_rank(high_label)
 
 
 def extract_account_fields(image_path: str) -> Dict:
@@ -200,14 +264,16 @@ def extract_account_fields(image_path: str) -> Dict:
     Any field we could not find is None, so the seller can fill it in. When the
     seller uploads several screenshots, we merge these across all of them.
     """
-    lines = read_text_lines(image_path)
+    items = read_text_items(image_path)
+    lines = [it["text"] for it in items]
     full_text = " ".join(lines)
     skin_owned, skin_total = _find_skins_owned(lines)
+    current_rank, highest_rank = _find_ranks(items)
 
     return {
         "level": _find_level(lines, full_text),
-        "rank": _find_current_rank_stars(full_text),
-        "highest_rank": None,  # rank tier is a badge (not text) — seller sets it
+        "rank": current_rank,
+        "highest_rank": highest_rank,
         "collector_level": _find_collector_level(lines),
         "collection_points": _find_collection_points(full_text),
         "skin_count": skin_owned,

@@ -62,6 +62,34 @@ export default function NewAccountPage() {
   const [skins, setSkins] = useState<SkinRead[]>([]);
   const [recall, setRecall] = useState<RecallItem[]>([]);
 
+  // Wipe everything back to a blank new-account page. Called when leaving (save
+  // or cancel) so the NEXT account always starts fresh — no leftover draft,
+  // screenshots, or generated info from the account we just finished.
+  const resetForm = useCallback(() => {
+    setAccountId(null);
+    setImages([]);
+    setUploading(false);
+    setUploadProgress(null);
+    setGenerating(false);
+    setGenStatus("");
+    setGenerated(false);
+    setSaving(false);
+    setError(null);
+    setTitle("");
+    setPrice("");
+    setStatus("Available");
+    setCollector("");
+    setRank("");
+    setHighest("");
+    setPoints("");
+    setSkinsOwned("");
+    setTotal("");
+    setNotes("");
+    setSkins([]);
+    setRecall([]);
+    if (fileRef.current) fileRef.current.value = "";
+  }, []);
+
   useEffect(() => {
     if (!getToken()) router.replace("/login");
     else setCheckingAuth(false);
@@ -165,6 +193,7 @@ export default function NewAccountPage() {
       });
       if (skins.length) await bulkAddSkins(accountId, skins);
       if (recall.length) await bulkAddRecall(accountId, recall);
+      resetForm();
       router.replace("/dashboard");
     } catch {
       setError("Could not save. Please try again.");
@@ -180,6 +209,7 @@ export default function NewAccountPage() {
         /* ignore */
       }
     }
+    resetForm();
     router.replace("/dashboard");
   }
 
