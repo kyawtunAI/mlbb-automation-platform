@@ -56,6 +56,29 @@ KEEP_WORDS = NOTABLE_TIERS | COLLAB_WORDS
 # For ordering the post: a badge's main tier, lowest shown first.
 _TIER_ORDER = ["legend", "grand", "collector", "epic", "lucky box"]
 
+# The high-value tiers a buyer always wants to see — these are ALWAYS listed in
+# full. Epic is handled separately (capped), and anything below Epic is dropped.
+PREMIUM_TIERS = {"legend", "grand", "collector", "lucky box"}
+# Epic skins are common, so we only show a few popular ones then write "etc.".
+EPIC_CAP = 4
+
+
+def _classify(label: str) -> str:
+    """Bucket a resolved badge/label into how the post should treat it:
+      'premium' — Legend / Grand / Collector / Lucky Box, OR any collaboration
+                  skin (these are always listed, in full);
+      'epic'    — a plain Epic skin (listed only up to EPIC_CAP, then 'etc.');
+      'skip'    — anything else (ordinary tiers — not listed).
+    A collaboration always wins over the Epic bucket (a collab Epic is premium)."""
+    b = (label or "").lower()
+    if any(w in b for w in COLLAB_WORDS):
+        return "premium"
+    if any(w in b for w in PREMIUM_TIERS):
+        return "premium"
+    if "epic" in b:
+        return "epic"
+    return "skip"
+
 
 def _api_key() -> Optional[str]:
     """Read the Gemini key fresh each call (so adding it to .env needs no restart
@@ -152,12 +175,19 @@ def _resolve(skin) -> Dict:
     return {"hero": hero, "name": name, "label": None, "known": False}    # 4) AI
 
 
-def _notable_skins(skins: List) -> List[str]:
-    """Valuable skins (OCR/CSV/PDF resolved), each as 'Hero (Tier/Collab)', e.g.
-    'Balmond (Collector Titans)', 'Karina (KOF)'. Ordinary or unknown skins are
-    not included here. Ordered, de-duplicated."""
+def _select_skins(skins: List) -> Tuple[List[str], List[str], bool]:
+    """Pick the skins worth listing, the way Myanmar sellers do — NOT every skin.
+    Returns (premium, epics, epic_more):
+      premium   — ALWAYS listed in full: Legend / Grand / Collector / Lucky Box
+                  and every collaboration skin, each as 'Hero (Tier/Collab)',
+                  ordered (Legend first).
+      epics     — at most EPIC_CAP plain-Epic skins (the rest are summarised).
+      epic_more — True when there were more Epic skins than we kept, so the post
+                  should add an 'etc.' line after the epics.
+    Ordinary tiers (Elite, Special, Starlight, Season, Basic...) are dropped."""
     seen = set()
-    rows = []
+    prem_rows: List[Tuple[int, str]] = []
+    epics: List[str] = []
     for s in skins:
         r = _resolve(s)
         if not r["known"] or not _is_valuable(r["label"]):
@@ -166,9 +196,15 @@ def _notable_skins(skins: List) -> List[str]:
         if label.lower() in seen:
             continue
         seen.add(label.lower())
-        rows.append((_badge_rank(r["label"]), label))
-    rows.sort(key=lambda r: (r[0], r[1]))
-    return [label for _, label in rows]
+        kind = _classify(r["label"])
+        if kind == "premium":
+            prem_rows.append((_badge_rank(r["label"]), label))
+        elif kind == "epic":
+            epics.append(label)
+    prem_rows.sort(key=lambda r: (r[0], r[1]))
+    premium = [label for _, label in prem_rows]
+    epic_more = len(epics) > EPIC_CAP
+    return premium, epics[:EPIC_CAP], epic_more
 
 
 def _unknown_skins(skins: List) -> List[Dict]:
@@ -195,6 +231,7 @@ def _facts(account, skins: List, recall: List) -> Dict:
         # Show a clean integer when the price has no decimals (e.g. 200000).
         p = account.price
         price = f"{int(p):,}" if p == int(p) else f"{p:,}"
+    premium, epics, epic_more = _select_skins(skins)
     return {
         "title": account.title,
         "rank": account.rank,
@@ -205,7 +242,9 @@ def _facts(account, skins: List, recall: List) -> Dict:
         "total_skins": account.total_skins,
         "price": price,
         "currency": account.currency or "MMK",
-        "skin_lines": _notable_skins(skins),     # OCR/CSV/PDF-resolved 'Hero (X)'
+        "skin_lines": premium,       # ALWAYS listed: Legend/Grand/Collector/LuckyBox/Collab
+        "epic_lines": epics,         # at most EPIC_CAP Epic skins
+        "epic_more": epic_more,      # True -> add an 'etc.' line after the epics
         "unknown_skins": _unknown_skins(skins),  # no source knew — AI/verify only
         "recall": recall_names,                  # recall effects (all Epic tier)
     }
@@ -234,8 +273,15 @@ def _template_my(f: Dict) -> str:
 
     if f["skin_lines"]:
         lines.append("")
-        lines.append("🎨 Skins (Hero + Tier/Collab) —")
+        lines.append("🎨 Top Skins (Legend / Grand / Collector / Lucky Box / Collab) —")
         lines += [f"• {it}" for it in f["skin_lines"]]
+
+    if f["epic_lines"]:
+        lines.append("")
+        lines.append("💠 Epic Skins —")
+        lines += [f"• {it}" for it in f["epic_lines"]]
+        if f["epic_more"]:
+            lines.append("• etc...")
 
     if f["unknown_skins"]:
         lines.append("")
@@ -286,24 +332,37 @@ def _build_prompt(f: Dict) -> str:
         facts.append(f"Price: {f['price']} {f['currency']}")
     facts_block = "\n".join(f"- {x}" for x in facts) or "- (no details provided)"
 
-    # Skins are already resolved in priority order (OCR badge -> CSV -> PDF).
-    # `skin_lines` are the KNOWN valuable ones, pre-written as 'Hero (Tier/Collab)'.
-    # `unknown_skins` are the ones NO source could identify — the AI may use its
-    # own knowledge ONLY for these.
-    known_block = "\n".join(f"- {line}" for line in f["skin_lines"]) or "- (none)"
+    # Skins are already resolved in priority order (OCR badge -> CSV -> PDF) AND
+    # already filtered the way sellers list them:
+    #   `skin_lines` — PREMIUM skins (Legend/Grand/Collector/Lucky Box/Collab),
+    #                  pre-written as 'Hero (Tier/Collab)'. List ALL of these.
+    #   `epic_lines` — a SHORT, capped sample of Epic skins (do not expand).
+    #   `epic_more`  — True when more Epic skins exist than we kept ('etc.').
+    #   `unknown_skins` — not identified by any source (AI knowledge, premium only).
+    premium_block = "\n".join(f"- {line}" for line in f["skin_lines"]) or "- (none)"
+    epic_block = "\n".join(f"- {line}" for line in f["epic_lines"]) or "- (none)"
     unknown_block = "\n".join(
         f"- {u['hero']} — {u['name']}" for u in f["unknown_skins"]
     ) or "- (none)"
 
     sections = [f"Account facts:\n{facts_block}"]
     sections.append(
-        "KNOWN skins — already identified from the card badge / catalog. Use each "
-        "EXACTLY as written, keeping the text in the parentheses verbatim:\n"
-        + known_block
+        "PREMIUM skins — Legend / Grand / Collector / Lucky Box / collaboration. "
+        "List EVERY one of these, EXACTLY as written, keeping the parentheses "
+        "verbatim:\n" + premium_block
+    )
+    epic_note = (
+        epic_block
+        + ("\n- etc... (there are MORE Epic skins — do NOT list them, just write "
+           "\"etc\")" if f["epic_more"] else "")
+    )
+    sections.append(
+        "EPIC skins — a short sample only. List ONLY the Epic skins below; do NOT "
+        "add any other Epic skins:\n" + epic_note
     )
     sections.append(
         "UNIDENTIFIED skins — no source knew these. Use your own MLBB knowledge "
-        "(see STEP 2):\n" + unknown_block
+        "(see STEP 3):\n" + unknown_block
     )
     if f["recall"]:
         sections.append("Epic recall effects:\n" + ", ".join(f["recall"]))
@@ -312,26 +371,35 @@ def _build_prompt(f: Dict) -> str:
         "You are helping a Myanmar seller write a short Mobile Legends: Bang Bang "
         "(MLBB) account sales post in Burmese, in the style sellers use on "
         "Facebook/Telegram.\n\n"
+        "IMPORTANT — do NOT describe every skin. Buyers only care about the "
+        "high-value skins. List ALL of the PREMIUM skins (Legend, Grand, Collector, "
+        "Lucky Box, and collaboration skins), but for EPIC skins show only the few "
+        "given and then write 'etc' — never list every Epic. Skip ordinary skins "
+        "entirely.\n\n"
         "Skins are named in the format 'Hero (Tier/Collab)', e.g. 'Balmond "
         "(Collector Titans)', 'Karina (KOF)', 'Paquito (Street Fighter)'. The "
         "tier/collab in parentheses comes, in order, from the card badge, then the "
         "catalog — it is the SOURCE OF TRUTH.\n\n"
-        "STEP 1 — KNOWN skins: list every one EXACTLY as given, keeping the text in "
-        "the parentheses VERBATIM. Do NOT rephrase, shorten, translate, reorder, "
+        "STEP 1 — PREMIUM skins: list every one EXACTLY as given, keeping the text "
+        "in the parentheses VERBATIM. Do NOT rephrase, shorten, translate, reorder, "
         "add the word 'skin', or write the skin's proper name. These are already "
         "correct — do NOT change a tier/collab from memory.\n\n"
-        "STEP 2 — UNIDENTIFIED skins: for each, use your own MLBB knowledge of that "
+        "STEP 2 — EPIC skins: list ONLY the Epic skins given (a small sample). If an "
+        "'etc...' line is shown, end the Epic list with a simple 'etc' instead of "
+        "more names. NEVER add Epic skins that are not in the given list.\n\n"
+        "STEP 3 — UNIDENTIFIED skins: for each, use your own MLBB knowledge of that "
         "hero + skin name.\n"
-        "- If you are CONFIDENT it is a collaboration/event or a premium tier "
-        "(Legend, Grand, Collector, Epic, Lucky Box), add it in the SAME 'Hero "
-        "(Tier/Collab)' format, e.g. 'Dyrroth (Street Fighter)'.\n"
-        "- If it is an ordinary skin (Normal, Basic, Elite, Special, Starlight, "
-        "Season, Zodiac...), DROP it.\n"
+        "- Add it ONLY if you are CONFIDENT it is a collaboration/event or a PREMIUM "
+        "tier (Legend, Grand, Collector, Lucky Box), in the SAME 'Hero (Tier/Collab)' "
+        "format, e.g. 'Dyrroth (Street Fighter)'.\n"
+        "- If it is Epic or an ordinary skin (Normal, Basic, Elite, Special, "
+        "Starlight, Season, Zodiac...), DROP it — do not add more Epic/ordinary skins.\n"
         "- If you are NOT sure, put it under a group titled '⚠️ Please verify' with "
         "just the hero and skin name — do NOT guess a tier.\n\n"
-        "STEP 3 — write the post:\n"
-        "- You may group the kept skins loosely (e.g. Collab, Collector, Lucky Box) "
-        "but EVERY skin line must stay in the 'Hero (Tier/Collab)' format.\n"
+        "STEP 4 — write the post:\n"
+        "- Put the PREMIUM skins first (you may group them loosely, e.g. Collab, "
+        "Collector, Lucky Box), then a short Epic section ending in 'etc' if shown. "
+        "EVERY skin line must stay in the 'Hero (Tier/Collab)' format.\n"
         "- Write marketing wording in natural Burmese, but keep hero names, "
         "tier/collab names and rank names in English.\n"
         "- Include the account facts (rank, skins owned, collection points, price).\n"
