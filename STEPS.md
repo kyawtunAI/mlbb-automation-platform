@@ -215,8 +215,9 @@ pictures on request), or says we don't have it — without pushing other account
 - [ ] 11.3 **Onboarding guide in the app** — simple step-by-step: create a bot with
       @BotFather, add it to your channel as admin, paste the token. So a
       non-technical seller can follow it alone.
-- [ ] 11.4 **Full UI redesign** — colored/dark background (no plain white),
-      beautiful and aesthetic, gaming + futuristic vibe, across the whole app.
+- [x] 11.4 **Full UI redesign** ✅ — dark grey + gold theme across the whole app
+      (home, login/signup, dashboard, new-account flow, account editor). Centralised
+      in `globals.css` shared classes; no plain-white pages left.
 
 **Done when:** A new seller can sign up, connect their own bot + channel by
 following the in-app guide, and manage only their own accounts — on a polished,

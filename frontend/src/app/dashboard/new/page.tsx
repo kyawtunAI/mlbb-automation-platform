@@ -214,13 +214,13 @@ export default function NewAccountPage() {
   }
 
   if (checkingAuth) {
-    return <p className="py-20 text-center text-slate-500">Loading…</p>;
+    return <p className="py-20 text-center kmuted">Loading…</p>;
   }
 
   const StepBadge = ({ n }: { n: number }) => (
     <span
-      className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white"
-      style={{ backgroundImage: "linear-gradient(135deg,#4f46e5,#7c3aed)" }}
+      className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-full text-xs font-black"
+      style={{ backgroundImage: "linear-gradient(135deg,#fde047,#f59e0b)", color: "#15160f" }}
     >
       {n}
     </span>
@@ -229,26 +229,26 @@ export default function NewAccountPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-slate-900">New account</h1>
+        <h1 className="kbrand text-2xl font-extrabold">New account</h1>
         <button onClick={handleCancel} className="kbtn-ghost">
           Cancel
         </button>
       </div>
 
       {error && (
-        <p className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+        <p className="mb-4 rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-300">
           {error}
         </p>
       )}
 
       {/* Step 1 — Upload */}
       <div className="kcard mb-6 p-5">
-        <h2 className="mb-1 flex items-center text-lg font-semibold text-slate-800">
+        <h2 className="mb-1 flex items-center text-lg font-semibold text-white">
           <StepBadge n={1} /> Upload screenshots
         </h2>
-        <p className="mb-3 text-sm text-slate-600">
+        <p className="mb-3 text-sm kmuted">
           Pick the account&apos;s screenshots from your device — profile,
-          collection (skins), recall pages. You can select <strong>several at once</strong>.
+          collection (skins), recall pages. You can select <strong className="text-zinc-200">several at once</strong>.
         </p>
         <input
           ref={fileRef}
@@ -257,10 +257,10 @@ export default function NewAccountPage() {
           multiple
           disabled={uploading}
           onChange={handleUpload}
-          className="block text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-600 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-indigo-500"
+          className="block text-sm text-zinc-300 file:mr-3 file:rounded-lg file:border-0 file:bg-yellow-400 file:px-4 file:py-2 file:text-sm file:font-bold file:text-black hover:file:bg-yellow-300"
         />
         {uploading && (
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="mt-2 text-sm kmuted">
             {uploadProgress ? `Uploading ${uploadProgress.done} of ${uploadProgress.total}…` : "Uploading…"}
           </p>
         )}
@@ -272,7 +272,7 @@ export default function NewAccountPage() {
                 key={img.id}
                 src={fileUrl(img.file_path)}
                 alt="screenshot"
-                className="h-20 w-full rounded-lg border border-slate-200 object-cover"
+                className="h-20 w-full rounded-lg border border-white/10 object-cover"
               />
             ))}
           </div>
@@ -281,12 +281,12 @@ export default function NewAccountPage() {
 
       {/* Step 2 — Generate */}
       <div className="kcard mb-6 p-5">
-        <h2 className="mb-1 flex items-center text-lg font-semibold text-slate-800">
+        <h2 className="mb-1 flex items-center text-lg font-semibold text-white">
           <StepBadge n={2} /> Generate
         </h2>
-        <p className="mb-3 text-sm text-slate-600">
-          The AI reads the <strong>details</strong>, <strong>owned skins</strong>, and{" "}
-          <strong>recall effects</strong> and fills the form below.
+        <p className="mb-3 text-sm kmuted">
+          The AI reads the <strong className="text-zinc-200">details</strong>, <strong className="text-zinc-200">owned skins</strong>, and{" "}
+          <strong className="text-zinc-200">recall effects</strong> and fills the form below.
         </p>
         <button
           onClick={handleGenerate}
@@ -296,10 +296,10 @@ export default function NewAccountPage() {
           {generating ? "Generating…" : "Generate from screenshots"}
         </button>
         {images.length === 0 && (
-          <p className="mt-2 text-sm text-slate-500">Upload at least one screenshot first.</p>
+          <p className="mt-2 text-sm kfaint">Upload at least one screenshot first.</p>
         )}
         {genStatus && (
-          <p className={`mt-3 text-sm ${generated ? "font-medium text-emerald-700" : "text-slate-600"}`}>
+          <p className={`mt-3 text-sm ${generated ? "font-medium text-emerald-300" : "kmuted"}`}>
             {genStatus}
           </p>
         )}
@@ -307,10 +307,10 @@ export default function NewAccountPage() {
 
       {/* Step 3 — Review & edit */}
       <div className="kcard p-5">
-        <h2 className="mb-1 flex items-center text-lg font-semibold text-slate-800">
+        <h2 className="mb-1 flex items-center text-lg font-semibold text-white">
           <StepBadge n={3} /> Review &amp; edit
         </h2>
-        <p className="mb-4 text-sm text-slate-600">
+        <p className="mb-4 text-sm kmuted">
           Everything the AI found is below — fix anything, set a price, then save.
         </p>
 
@@ -363,17 +363,17 @@ export default function NewAccountPage() {
 
         {/* Skins */}
         <div className="mt-5">
-          <h3 className="mb-2 text-sm font-semibold text-slate-700">Skins ({skins.length})</h3>
+          <h3 className="mb-2 text-sm font-semibold text-zinc-200">Skins ({skins.length})</h3>
           {skins.length === 0 ? (
-            <p className="text-sm text-slate-500">None found yet.</p>
+            <p className="text-sm kfaint">None found yet.</p>
           ) : (
             <div className="flex flex-wrap gap-2">
               {skins.map((s, i) => (
-                <span key={`${s.skin_name}-${i}`} className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs text-emerald-800">
+                <span key={`${s.skin_name}-${i}`} className="inline-flex items-center gap-1 rounded-full border border-white/12 bg-white/5 px-3 py-1 text-xs text-zinc-100">
                   {s.skin_name}
                   <button
                     onClick={() => setSkins(skins.filter((_, j) => j !== i))}
-                    className="ml-1 text-emerald-500 hover:text-emerald-700"
+                    className="ml-1 text-zinc-400 hover:text-rose-400"
                     aria-label="remove"
                   >
                     ×
@@ -386,25 +386,25 @@ export default function NewAccountPage() {
 
         {/* Recall */}
         <div className="mt-5">
-          <h3 className="mb-2 text-sm font-semibold text-slate-700">Recall effects ({recall.length})</h3>
+          <h3 className="mb-2 text-sm font-semibold text-zinc-200">Recall effects ({recall.length})</h3>
           {recall.length === 0 ? (
-            <p className="text-sm text-slate-500">None found yet.</p>
+            <p className="text-sm kfaint">None found yet.</p>
           ) : (
             <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
               {recall.map((r, i) => (
-                <div key={`${r.effect_name}-${i}`} className="relative flex flex-col items-center rounded-xl border border-slate-200 bg-white p-2 text-center">
+                <div key={`${r.effect_name}-${i}`} className="relative flex flex-col items-center rounded-xl border border-white/10 bg-white/[0.03] p-2 text-center">
                   <button
                     onClick={() => setRecall(recall.filter((_, j) => j !== i))}
-                    className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-white/90 text-slate-400 shadow hover:text-rose-600"
+                    className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-zinc-900/80 text-zinc-400 ring-1 ring-white/15 shadow hover:text-rose-400"
                     aria-label="remove"
                   >
                     ×
                   </button>
                   {r.image_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={fileUrl(r.image_url)} alt={r.effect_name} className="mb-1 h-16 w-16 rounded object-cover" />
+                    <img src={fileUrl(r.image_url)} alt={r.effect_name} className="mb-1 h-16 w-16 rounded-lg object-cover" />
                   ) : null}
-                  <span className="text-[11px] font-medium text-slate-700">{r.effect_name}</span>
+                  <span className="text-[11px] font-medium text-zinc-100">{r.effect_name}</span>
                 </div>
               ))}
             </div>
