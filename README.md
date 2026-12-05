@@ -30,7 +30,7 @@ Portfolio Project 2/
 ├── ml/
 │   ├── ocr/             # Read text from screenshots (Phase 5)
 │   └── skin-recognition/# Detect skins: CLIP/DINOv2 + pgvector (Phase 6)
-├── n8n/                 # Workflow automation → Telegram (Phase 8)
+├── n8n/                 # (not used) Phase 8 posts to Telegram from the backend instead
 ├── uploads/            # Local image storage (dev only)
 ├── docs/                # Documentation
 ├── STEPS.md             # Master step-by-step checklist
@@ -47,11 +47,11 @@ Portfolio Project 2/
 | Python + FastAPI | Backend API |
 | OpenCV | Image processing |
 | CLIP / DINOv2 | Skin recognition |
-| OCR (Tesseract) | Read account info |
+| OCR (RapidOCR) | Read account info |
 | PostgreSQL + pgvector | Database & image search |
-| n8n | Workflow automation |
-| LLM | Chatbot & listing generator |
-| Telegram Bot API | Customer communication & publishing |
+| ~~n8n~~ | *(planned for workflow automation; replaced by direct backend posting in Phase 8)* |
+| LLM (Gemini) | Chatbot & listing generator |
+| Telegram Bot API | Publishing listings & customer communication (called directly from the backend) |
 | Docker | Deployment |
 | GitHub Actions | CI/CD |
 | Prometheus + Grafana | Monitoring |
@@ -66,4 +66,6 @@ Portfolio Project 2/
 4. Tick the box in `STEPS.md`.
 5. Repeat.
 
-**Current status:** Phase 0 — Project setup.
+**Current status:** Phases 1–8 done (database, backend API, website login/dashboard,
+screenshot upload, OCR, skin/recall/rank reading, AI Burmese listing generator, and
+Telegram publishing). Next: Phase 9 — AI customer chatbot.

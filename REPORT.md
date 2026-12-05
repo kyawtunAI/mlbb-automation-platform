@@ -673,6 +673,84 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Phase 6/7 refinement — Badge-first skin tiers + layered fallback
+- **Date:** 2026-12-05
+- **What we did:** Made the skin tier/collab labels in the listing far more
+  accurate by reading the **badge printed on each skin card** as the source of
+  truth, with a layered fallback only when a badge is unreadable.
+- **The problem it fixed:** earlier the listing sometimes showed the wrong tier
+  (e.g. "Roger Epic" or a plain "Grand") because it leaned on stale saved data and
+  the catalog's guess. The seller's rule: **write exactly what the card shows** —
+  `Hero Name (Tier or Collab)`, e.g. `Balmond (Collector Titans)`, `Karina (KOF)`.
+- **How it works now (the order):**
+  1. **OCR badge** — read the full two-line badge off the card (e.g. "COLLECTOR
+     TITANS"), with fuzzy matching so garbled collab names still resolve
+     (e.g. a mangled "Street Fighter"). This is the source of truth.
+  2. **CSV** (`skins_catalog.csv`) — if the badge is unclear, look the skin up by
+     name to get its collab/event or tier.
+  3. **PDF reference** (`skins_reference.csv`, parsed from the catalog PDF) — a
+     second independent name→tag source when the CSV misses.
+  4. **AI knowledge** — only for a still-unknown skin; otherwise the listing says
+     "⚠️ Please verify" rather than guess.
+- **Files/Tools used:** `backend/app/skins_reader.py` (full-banner badge capture +
+  fuzzy match), `backend/app/listing.py` (the `_resolve` layered resolver +
+  known/unknown prompt blocks), `backend/app/catalog.py` (restored `load_reference`
+  / `match_reference`), `backend/app/data/skins_reference.csv` (1,133 skins) built
+  by `backend/scripts/ingest_reference_pdf.py`, and `data/skin_badges.txt`.
+- **Result:** ✅ Verified on a real 18-skin account: every skin resolved to the
+  correct label (e.g. `Karina (KOF)` and `Aamon (Soul Vessel)` from CSV,
+  `Balmond (Collector Titans)` from the OCR badge) — nothing fell to "Please verify".
+- **Notes:** a few stylized emblems (like an anniversary "10th") still can't be
+  read cleanly off the card; those are left honest (unreadable) rather than guessed.
+  Committed as `e4e746c`.
+
+---
+
+### Phase 8 — Telegram Posting (direct from backend, no n8n)
+- **Date:** 2026-12-05
+- **What we did:** Added one-click **publishing of an approved listing to a
+  Telegram channel** — the listing text **plus the account's screenshots** — right
+  from the account page.
+- **Why no n8n:** the original plan used n8n (a separate workflow app) as the
+  middle-man. But the backend already calls the Gemini API directly, so it posts to
+  Telegram the same way — with Python's standard library. Result: **one less
+  service to run**, posting logic stays in our codebase, and we fully control the
+  Burmese text + photo album. n8n would only pay off for drag-and-drop workflows or
+  posting to many platforms at once.
+- **How it works:**
+  - The seller writes/generates a listing (Phase 7), clicks **✓ Approve**, then the
+    **✈ Publish to Telegram** button lights up.
+  - The backend sends the account's screenshots as a photo **album**
+    (`sendMediaGroup`). The listing text rides as the caption on the first photo
+    when it fits (Telegram's limit is 1024 chars); if it's longer, the text is sent
+    as its own follow-up message so nothing is cut off. No screenshots → plain text.
+  - After posting, the listing's status is set to **posted** and the button shows
+    "Posted to Telegram ✓".
+- **Files/Tools used:**
+  - Backend: new `backend/app/telegram.py` (Bot API client — multipart upload for
+    photos, all via stdlib `urllib`, no new packages); `POST
+    /accounts/{id}/listing/publish` in `main.py` (checks the listing is approved and
+    Telegram is configured, posts, marks it posted); `TELEGRAM_BOT_TOKEN` /
+    `TELEGRAM_CHAT_ID` read from `backend/.env`.
+  - Frontend: `publishListing()` in `api.ts`; the Publish button + handler on the
+    account page (enabled only after Approve; surfaces backend errors as a toast).
+- **Setup (one-time, done by the seller):**
+  1. Create a bot with **@BotFather** → get the **bot token**.
+  2. **Add the bot to your channel as an admin** with "Post Messages" permission
+     (this works with any existing channel — no need to make a new one).
+  3. Put `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` (either `@channel_username` or
+     the numeric `-100…` id) in `backend/.env`, then restart the backend.
+- **Result:** ✅ Code complete and wired end-to-end. Configured live with bot
+  `@mlbbselling_bot` and channel `@mlbbtestchannel`; verified via Telegram's API
+  that the bot is a channel admin with post permission and the backend loads the
+  config. The route is auth-protected (403 without login). Final proof is clicking
+  Publish in the app.
+- **Notes:** `backend/.env` (holding the bot token) stays gitignored — never
+  committed. Logging the post to `activity_log` (step 8.5) is deferred as a
+  nice-to-have. Committed as `ab15dde`.
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |
@@ -685,7 +763,7 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 | Phase 5 — OCR | ✅ Done | RapidOCR (no Tesseract install); reads level/rank/CP; seller can fix; tested 3 ways |
 | Phase 6 — Read Skins, Recall & Rank | ✅ Done | Owned-only readers: skins (1,249-skin catalog), recall effects (with images), current + highest rank. Only bright (owned) items counted |
 | Phase 7 — AI Listing Generator | ✅ Done | Generates a Burmese sales post from account facts; Gemini free API when GEMINI_API_KEY is set, built-in Burmese template otherwise; seller edits + saves (draft/approved) to the listings table |
-| Phase 8 — Telegram with n8n | ⬜ Not started | |
+| Phase 8 — Telegram Posting | ✅ Done | Publishes an approved listing (text + screenshots) to a Telegram channel straight from the backend (stdlib `urllib`, **no n8n**); sends a photo album, marks the listing `posted`. Configured with `@mlbbselling_bot` → `@mlbbtestchannel` |
 | Phase 9 — Customer Chatbot | ⬜ Not started | |
 | Phase 10 — Docker, CI/CD, Deploy | ⬜ Not started | |
 

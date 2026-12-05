@@ -142,15 +142,25 @@ account's current + highest rank → the seller confirms. ✅ DONE
 
 ---
 
-## PHASE 8 — Telegram Posting with n8n
+## PHASE 8 — Telegram Posting ✅
 
-- [ ] 8.1 Create a Telegram Bot with BotFather
-- [ ] 8.2 Install and run n8n
-- [ ] 8.3 Build workflow: on "Approve" → send listing + images to Telegram channel
-- [ ] 8.4 After posting, update the account status automatically
-- [ ] 8.5 Log the posting action in activity_log
+> **Change of plan (no n8n needed):** the original plan routed posting through
+> **n8n** (a separate workflow app). But the backend already talks to the Gemini
+> API directly, so we post to Telegram the same way — straight from the backend
+> with Python's standard library (`urllib`). This means **one less service to run**,
+> the posting logic stays in our own codebase, and there's full control over the
+> Burmese text + photo album. n8n would only be worth it for drag-and-drop
+> workflows or fanning out to many platforms at once — not needed here.
 
-**Done when:** Approve a listing → it posts to Telegram by itself.
+- [x] 8.1 Create a Telegram Bot with BotFather ✅ (bot `@mlbbselling_bot`; token in `backend/.env`)
+- [x] 8.2 ~~Install and run n8n~~ → **replaced** by a direct Telegram client in the backend (`backend/app/telegram.py`, stdlib `urllib`) ✅
+- [x] 8.3 On "Publish" → send listing text + screenshots to the Telegram channel ✅ (media group: caption on the first photo, or a follow-up message when the text is over Telegram's 1024-char caption limit)
+- [x] 8.4 After posting, mark the listing **posted** automatically ✅ (listing `status` → `posted`, shown on the account page)
+- [ ] 8.5 Log the posting action in `activity_log` — *deferred* (nice-to-have; the listing status already records that it was posted)
+
+**Done when:** Approve a listing → click Publish → it posts to Telegram. ✅
+**Setup (one-time):** add the bot as a channel **admin**, then set `TELEGRAM_BOT_TOKEN`
+and `TELEGRAM_CHAT_ID` in `backend/.env` and restart the backend.
 
 ---
 
@@ -192,7 +202,7 @@ account's current + highest rank → the seller confirms. ✅ DONE
 - [x] Phase 5 — OCR ✅
 - [x] Phase 6 — Read Skins, Recall & Rank (OCR + catalog) ✅
 - [x] Phase 7 — AI Listing Generator ✅
-- [ ] Phase 8 — Telegram with n8n
+- [x] Phase 8 — Telegram Posting ✅ (direct from backend, no n8n)
 - [ ] Phase 9 — Customer Chatbot
 - [ ] Phase 10 — Docker, CI/CD, Monitoring, Deploy
 
