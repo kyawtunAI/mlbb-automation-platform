@@ -1,79 +1,214 @@
 @import "tailwindcss";
 
 /*
-  K-Era MLBB — theme.
-  A clean, modern, slightly futuristic look: soft gradient background, an
-  indigo→violet→fuchsia accent, glassy cards and rounded controls. Always light
-  so every text stays readable.
+  K-Era MLBB — theme (v2: dark, futuristic, gaming).
+  A deep space-navy canvas with neon cyan → violet → fuchsia accents, glassy
+  cards, glowing controls and a faint tech grid. Dark everywhere so neon pops.
+
+  The whole app is styled through the shared classes below (kcard, kbtn-*,
+  kinput, kbrand, klogo, kmuted, kpill…), so most of the UI restyles from here.
 */
 :root {
-  color-scheme: light;
-  --fg: #0f172a; /* slate-900 */
+  color-scheme: dark;
+
+  /* Canvas */
+  --bg-0: #05060f;
+  --bg-1: #090c1c;
+
+  /* Text */
+  --fg: #e8ebf7;
+  --muted: #9aa4c4;
+  --faint: #6b7496;
+
+  /* Neon accents */
+  --neon-cyan: #22d3ee;
+  --neon-blue: #38bdf8;
+  --neon-violet: #8b5cf6;
+  --neon-fuchsia: #e879f9;
+
+  /* Surfaces */
+  --surface: rgba(255, 255, 255, 0.045);
+  --surface-2: rgba(255, 255, 255, 0.07);
+  --border: rgba(255, 255, 255, 0.10);
+  --border-glow: rgba(139, 92, 246, 0.45);
 }
 
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /* Expose theme colors to Tailwind utilities (text-neon, bg-ink, etc.) */
+  --color-ink: #05060f;
+  --color-ink-2: #090c1c;
+  --color-neon: #22d3ee;
+  --color-neonviolet: #8b5cf6;
+  --color-neonfuchsia: #e879f9;
 }
 
 body {
   color: var(--fg);
   min-height: 100vh;
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
-  background:
-    radial-gradient(1100px 560px at 100% -10%, rgba(139, 92, 246, 0.12), transparent 60%),
-    radial-gradient(900px 480px at -10% 8%, rgba(56, 189, 248, 0.12), transparent 55%),
-    linear-gradient(to bottom, #f8fafc, #eef2ff);
+  background-color: var(--bg-0);
+  background-image:
+    radial-gradient(1100px 600px at 100% -10%, rgba(139, 92, 246, 0.18), transparent 60%),
+    radial-gradient(900px 520px at -10% 5%, rgba(34, 211, 238, 0.15), transparent 55%),
+    radial-gradient(800px 500px at 50% 110%, rgba(232, 121, 249, 0.12), transparent 60%),
+    linear-gradient(to bottom, var(--bg-0), var(--bg-1));
   background-attachment: fixed;
+  position: relative;
+}
+
+/* Faint tech grid overlay on top of the gradient. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(circle at 50% 30%, black, transparent 85%);
+  -webkit-mask-image: radial-gradient(circle at 50% 30%, black, transparent 85%);
+}
+
+/* Keep real content above the grid. */
+body > * {
+  position: relative;
+  z-index: 1;
+}
+
+h1, h2, h3 {
+  color: #f3f5ff;
+  letter-spacing: -0.01em;
+}
+
+::selection {
+  background: rgba(139, 92, 246, 0.35);
+}
+
+/* Futuristic thin scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(139, 92, 246, 0.5) transparent;
+}
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb {
+  background: linear-gradient(var(--neon-violet), var(--neon-cyan));
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+@keyframes kglow {
+  0%, 100% { box-shadow: 0 0 18px -6px rgba(139, 92, 246, 0.6); }
+  50%      { box-shadow: 0 0 26px -4px rgba(34, 211, 238, 0.65); }
 }
 
 @layer components {
-  /* Card: soft glassy surface */
+  /* Card: dark glass with a soft neon edge */
   .kcard {
-    @apply rounded-2xl border border-white/70 bg-white/85 shadow-sm backdrop-blur;
+    @apply rounded-2xl backdrop-blur-xl;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.05) inset,
+      0 18px 40px -24px rgba(0, 0, 0, 0.8);
   }
 
-  /* Primary gradient button */
+  /* An accented card that glows a little (use for hero / highlights) */
+  .kcard-glow {
+    @apply rounded-2xl backdrop-blur-xl;
+    background: var(--surface);
+    border: 1px solid var(--border-glow);
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.06) inset,
+      0 0 30px -10px rgba(139, 92, 246, 0.5),
+      0 18px 40px -24px rgba(0, 0, 0, 0.8);
+  }
+
+  /* Primary neon gradient button */
   .kbtn-primary {
     @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-50;
-    background-image: linear-gradient(to right, #4f46e5, #7c3aed);
-    box-shadow: 0 8px 20px -8px rgba(99, 102, 241, 0.55);
+    background-image: linear-gradient(110deg, #0ea5e9, #7c3aed 55%, #d946ef);
+    box-shadow: 0 10px 28px -10px rgba(124, 58, 237, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
   }
   .kbtn-primary:hover:not(:disabled) {
-    background-image: linear-gradient(to right, #6366f1, #8b5cf6);
+    background-image: linear-gradient(110deg, #38bdf8, #8b5cf6 55%, #e879f9);
+    box-shadow: 0 12px 34px -8px rgba(139, 92, 246, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.12) inset;
   }
 
   /* Secondary / ghost button */
   .kbtn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition disabled:opacity-50;
+    color: var(--fg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .kbtn-ghost:hover:not(:disabled) {
+    background: var(--surface-2);
+    border-color: var(--border-glow);
   }
 
   /* Danger button */
   .kbtn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-rose-200 bg-white px-4 py-2 text-sm font-medium text-rose-600 transition hover:bg-rose-50 disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition disabled:opacity-50;
+    color: #fda4af;
+    background: rgba(244, 63, 94, 0.08);
+    border: 1px solid rgba(244, 63, 94, 0.35);
+  }
+  .kbtn-danger:hover:not(:disabled) {
+    background: rgba(244, 63, 94, 0.16);
+    border-color: rgba(244, 63, 94, 0.6);
   }
 
   /* Form input / select / textarea */
   .kinput {
-    @apply w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 transition placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200;
+    @apply w-full rounded-xl px-3 py-2 text-sm transition focus:outline-none;
+    color: var(--fg);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
   }
+  .kinput::placeholder { color: var(--faint); }
+  .kinput:focus {
+    border-color: var(--neon-violet);
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25);
+    background: rgba(255, 255, 255, 0.06);
+  }
+  /* native dropdown options need a dark background on some browsers */
+  .kinput option { background: var(--bg-1); color: var(--fg); }
 
   .klabel {
-    @apply mb-1 block text-xs font-medium text-slate-600;
+    @apply mb-1 block text-xs font-medium;
+    color: var(--muted);
   }
+
+  /* Muted / faint text helpers */
+  .kmuted { color: var(--muted); }
+  .kfaint { color: var(--faint); }
 
   /* Gradient brand text */
   .kbrand {
-    background-image: linear-gradient(to right, #4f46e5, #7c3aed, #c026d3);
+    background-image: linear-gradient(110deg, #22d3ee, #8b5cf6 55%, #e879f9);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
-  /* Gradient logo chip */
+  /* Gradient logo chip with a gentle neon pulse */
   .klogo {
     @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-base font-black text-white;
-    background-image: linear-gradient(135deg, #4f46e5, #7c3aed, #c026d3);
-    box-shadow: 0 8px 20px -8px rgba(124, 58, 237, 0.6);
+    background-image: linear-gradient(135deg, #0ea5e9, #7c3aed, #d946ef);
+    animation: kglow 4.5s ease-in-out infinite;
   }
+
+  /* Status / tag pill */
+  .kpill {
+    @apply inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold;
+  }
+  .kpill-available { color: #6ee7b7; background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.4); }
+  .kpill-reserved  { color: #fcd34d; background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.4); }
+  .kpill-sold      { color: #cbd5e1; background: rgba(148, 163, 184, 0.14); border-color: rgba(148, 163, 184, 0.4); }
 }

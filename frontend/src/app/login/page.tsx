@@ -39,10 +39,10 @@ export default function LoginPage() {
       <div className="mb-6 flex flex-col items-center text-center">
         <span className="klogo mb-3 !h-12 !w-12 text-xl">K</span>
         <h1 className="kbrand text-3xl font-extrabold">K-Era MLBB</h1>
-        <p className="mt-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">
+        <p className="mt-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] kfaint">
           MLBB AI Account Automation for Sellers
         </p>
-        <p className="mt-2 text-sm text-slate-500">Welcome back, seller.</p>
+        <p className="mt-2 text-sm kmuted">Welcome back, seller.</p>
       </div>
 
       <form onSubmit={handleSubmit} className="kcard space-y-4 p-6">
@@ -66,16 +66,16 @@ export default function LoginPage() {
           />
         </div>
 
-        {error && <p className="text-sm text-rose-600">{error}</p>}
+        {error && <p className="text-sm text-rose-400">{error}</p>}
 
         <button type="submit" disabled={busy} className="kbtn-primary w-full">
           {busy ? "Logging in…" : "Log in"}
         </button>
       </form>
 
-      <p className="mt-4 text-center text-sm text-slate-500">
+      <p className="mt-4 text-center text-sm kmuted">
         No account?{" "}
-        <Link href="/signup" className="font-medium text-indigo-600 hover:underline">
+        <Link href="/signup" className="font-medium text-cyan-300 hover:underline">
           Sign up
         </Link>
       </p>

@@ -27,10 +27,15 @@ export default function Toast({
   }, [message, onDone]);
 
   if (!message) return null;
-  const color = kind === "error" ? "bg-red-600" : "bg-gray-900";
+  const tone =
+    kind === "error"
+      ? "border-rose-500/50 bg-rose-500/15 text-rose-200"
+      : "border-emerald-400/50 bg-emerald-500/15 text-emerald-100";
   return (
     <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2">
-      <div className={`rounded-full ${color} px-5 py-2.5 text-sm font-medium text-white shadow-lg`}>
+      <div
+        className={`rounded-full border px-5 py-2.5 text-sm font-medium shadow-lg backdrop-blur-xl ${tone}`}
+      >
         {message}
       </div>
     </div>

@@ -19,10 +19,10 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import Toast from "@/components/Toast";
 
 const STATUSES: Account["status"][] = ["Available", "Reserved", "Sold"];
-const statusColor: Record<Account["status"], string> = {
-  Available: "bg-green-100 text-green-800 border-green-300",
-  Reserved: "bg-yellow-100 text-yellow-800 border-yellow-300",
-  Sold: "bg-gray-200 text-gray-700 border-gray-300",
+const statusPill: Record<Account["status"], string> = {
+  Available: "kpill kpill-available",
+  Reserved: "kpill kpill-reserved",
+  Sold: "kpill kpill-sold",
 };
 
 export default function DashboardPage() {
@@ -94,7 +94,7 @@ export default function DashboardPage() {
   }
 
   if (checkingAuth) {
-    return <p className="py-20 text-center text-gray-500">Loading…</p>;
+    return <p className="py-20 text-center kmuted">Loading…</p>;
   }
 
   const count = (s: Account["status"]) => accounts.filter((a) => a.status === s).length;
@@ -114,7 +114,7 @@ export default function DashboardPage() {
               </span>
             </div>
           </div>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm kmuted">
             Hi{user ? `, ${user.username}` : ""} — upload screenshots, generate, edit, and sell.
           </p>
         </div>
@@ -133,77 +133,72 @@ export default function DashboardPage() {
 
       {/* Summary */}
       <div className="mb-6 grid grid-cols-3 gap-3">
-        <SummaryCard label="Available" value={count("Available")} color="text-green-600" />
-        <SummaryCard label="Reserved" value={count("Reserved")} color="text-yellow-600" />
-        <SummaryCard label="Sold" value={count("Sold")} color="text-gray-500" />
+        <SummaryCard label="Available" value={count("Available")} color="text-emerald-400" />
+        <SummaryCard label="Reserved" value={count("Reserved")} color="text-amber-400" />
+        <SummaryCard label="Sold" value={count("Sold")} color="text-slate-400" />
       </div>
 
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-gray-800">
+        <h2 className="text-lg font-semibold text-white">
           Your accounts ({accounts.length})
         </h2>
-        <button
-          onClick={load}
-          className="rounded border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100"
-        >
+        <button onClick={load} className="kbtn-ghost !px-3 !py-1.5 text-sm">
           Refresh
         </button>
       </div>
 
-      {loading && <p className="py-6 text-center text-gray-500">Loading…</p>}
+      {loading && <p className="py-6 text-center kmuted">Loading…</p>}
       {error && (
-        <p className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>
+        <p className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-300">{error}</p>
       )}
       {!loading && !error && accounts.length === 0 && (
-        <p className="rounded-lg border border-dashed border-gray-300 bg-white p-8 text-center text-gray-500">
-          No accounts yet. Click <strong>New account from screenshots</strong> above to add one.
+        <p className="rounded-xl border border-dashed border-white/15 bg-white/[0.03] p-8 text-center kmuted">
+          No accounts yet. Click <strong className="text-white">New account from screenshots</strong> above to add one.
         </p>
       )}
 
       {!loading && !error && accounts.length > 0 && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {accounts.map((a) => (
-            <div key={a.id} className="kcard p-4">
+            <div key={a.id} className="kcard p-4 transition hover:border-white/20">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <h3 className="truncate font-semibold text-gray-900">
+                  <h3 className="truncate font-semibold text-white">
                     {a.title ?? `Account #${a.id}`}
                   </h3>
-                  <p className="truncate text-xs text-gray-500">
+                  <p className="truncate text-xs kfaint">
                     {a.collector_level ?? "—"}
                   </p>
                 </div>
-                <span
-                  className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusColor[a.status]}`}
-                >
+                <span className={`shrink-0 ${statusPill[a.status]}`}>
                   {a.status}
                 </span>
               </div>
 
-              <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-sm text-gray-600">
+              <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-sm kmuted">
                 <div>
-                  Rank: <span className="text-gray-900">{a.rank ?? "—"}</span>
+                  Rank: <span className="text-slate-100">{a.rank ?? "—"}</span>
                   {a.highest_rank ? ` (peak ${a.highest_rank})` : ""}
                 </div>
                 <div>
                   Skins:{" "}
-                  <span className="text-gray-900">
+                  <span className="text-slate-100">
                     {a.skin_count ?? 0}
                     {a.total_skins ? `/${a.total_skins}` : ""}
                   </span>
                 </div>
                 <div>
-                  CP: <span className="text-gray-900">{a.collection_points ?? "—"}</span>
+                  CP: <span className="text-slate-100">{a.collection_points ?? "—"}</span>
                 </div>
                 <div>
-                  Price: <span className="font-medium text-gray-900">{money(a)}</span>
+                  Price: <span className="font-medium text-cyan-300">{money(a)}</span>
                 </div>
               </div>
 
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <Link
                   href={`/dashboard/accounts/${a.id}`}
-                  className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500"
+                  className="kbtn-primary !px-3 !py-1.5 text-xs"
                 >
                   Edit
                 </Link>
@@ -211,7 +206,7 @@ export default function DashboardPage() {
                   value={a.status}
                   disabled={busyId === a.id}
                   onChange={(e) => setStatus(a.id, e.target.value as Account["status"])}
-                  className="rounded-lg border border-gray-300 px-2 py-1.5 text-xs text-gray-700"
+                  className="kinput !w-auto !px-2 !py-1.5 text-xs"
                 >
                   {STATUSES.map((s) => (
                     <option key={s} value={s}>
@@ -220,16 +215,8 @@ export default function DashboardPage() {
                   ))}
                 </select>
                 <button
-                  disabled
-                  title="Coming soon"
-                  className="inline-flex cursor-not-allowed items-center gap-1 rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs text-gray-400"
-                >
-                  Publish to Telegram
-                  <span className="rounded bg-gray-200 px-1 text-[10px] text-gray-500">soon</span>
-                </button>
-                <button
                   onClick={() => setDeleteId(a.id)}
-                  className="ml-auto rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
+                  className="kbtn-danger ml-auto !px-3 !py-1.5 text-xs"
                 >
                   Delete
                 </button>
@@ -258,7 +245,7 @@ function SummaryCard({ label, value, color }: { label: string; value: number; co
   return (
     <div className="kcard p-4 text-center">
       <div className={`text-2xl font-bold ${color}`}>{value}</div>
-      <div className="text-xs text-slate-500">{label}</div>
+      <div className="text-xs kmuted">{label}</div>
     </div>
   );
 }
