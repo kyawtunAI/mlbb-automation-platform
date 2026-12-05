@@ -133,9 +133,9 @@ export default function DashboardPage() {
 
       {/* Summary */}
       <div className="mb-6 grid grid-cols-3 gap-3">
-        <SummaryCard label="Available" value={count("Available")} color="text-emerald-400" />
-        <SummaryCard label="Reserved" value={count("Reserved")} color="text-amber-400" />
-        <SummaryCard label="Sold" value={count("Sold")} color="text-slate-400" />
+        <SummaryCard label="Available" value={count("Available")} color="text-yellow-400" />
+        <SummaryCard label="Reserved" value={count("Reserved")} color="text-orange-400" />
+        <SummaryCard label="Sold" value={count("Sold")} color="text-zinc-400" />
       </div>
 
       <div className="mb-3 flex items-center justify-between">
@@ -191,7 +191,7 @@ export default function DashboardPage() {
                   CP: <span className="text-slate-100">{a.collection_points ?? "—"}</span>
                 </div>
                 <div>
-                  Price: <span className="font-medium text-cyan-300">{money(a)}</span>
+                  Price: <span className="font-medium text-yellow-300">{money(a)}</span>
                 </div>
               </div>
 

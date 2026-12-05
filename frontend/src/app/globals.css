@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 /*
-  K-Era MLBB — theme (v2: dark, futuristic, gaming).
-  A deep space-navy canvas with neon cyan → violet → fuchsia accents, glassy
-  cards, glowing controls and a faint tech grid. Dark everywhere so neon pops.
+  K-Era MLBB — theme (v3: dark grey + yellow).
+  A charcoal/graphite canvas with warm amber-gold accents, glassy cards, glowing
+  yellow controls and a faint tech grid. Cool, futuristic, aesthetic.
 
   The whole app is styled through the shared classes below (kcard, kbtn-*,
   kinput, kbrand, klogo, kmuted, kpill…), so most of the UI restyles from here.
@@ -11,38 +11,37 @@
 :root {
   color-scheme: dark;
 
-  /* Canvas */
-  --bg-0: #05060f;
-  --bg-1: #090c1c;
+  /* Canvas — neutral graphite greys */
+  --bg-0: #0c0d10;
+  --bg-1: #131519;
 
   /* Text */
-  --fg: #e8ebf7;
-  --muted: #9aa4c4;
-  --faint: #6b7496;
+  --fg: #ececee;
+  --muted: #a7a8ad;
+  --faint: #74757b;
 
-  /* Neon accents */
-  --neon-cyan: #22d3ee;
-  --neon-blue: #38bdf8;
-  --neon-violet: #8b5cf6;
-  --neon-fuchsia: #e879f9;
+  /* Accent — amber / gold */
+  --gold: #facc15;       /* amber-400 */
+  --gold-soft: #fde047;  /* yellow-300 */
+  --gold-deep: #f59e0b;  /* amber-500 */
 
   /* Surfaces */
-  --surface: rgba(255, 255, 255, 0.045);
-  --surface-2: rgba(255, 255, 255, 0.07);
-  --border: rgba(255, 255, 255, 0.10);
-  --border-glow: rgba(139, 92, 246, 0.45);
+  --surface: rgba(255, 255, 255, 0.04);
+  --surface-2: rgba(255, 255, 255, 0.065);
+  --border: rgba(255, 255, 255, 0.09);
+  --border-glow: rgba(250, 204, 21, 0.45);
 }
 
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 
-  /* Expose theme colors to Tailwind utilities (text-neon, bg-ink, etc.) */
-  --color-ink: #05060f;
-  --color-ink-2: #090c1c;
-  --color-neon: #22d3ee;
-  --color-neonviolet: #8b5cf6;
-  --color-neonfuchsia: #e879f9;
+  /* Expose theme colors to Tailwind utilities */
+  --color-ink: #0c0d10;
+  --color-ink-2: #131519;
+  --color-gold: #facc15;
+  --color-gold-soft: #fde047;
+  --color-gold-deep: #f59e0b;
 }
 
 body {
@@ -51,9 +50,9 @@ body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
   background-color: var(--bg-0);
   background-image:
-    radial-gradient(1100px 600px at 100% -10%, rgba(139, 92, 246, 0.18), transparent 60%),
-    radial-gradient(900px 520px at -10% 5%, rgba(34, 211, 238, 0.15), transparent 55%),
-    radial-gradient(800px 500px at 50% 110%, rgba(232, 121, 249, 0.12), transparent 60%),
+    radial-gradient(1100px 600px at 100% -10%, rgba(250, 204, 21, 0.14), transparent 60%),
+    radial-gradient(900px 520px at -10% 5%, rgba(245, 158, 11, 0.10), transparent 55%),
+    radial-gradient(820px 520px at 50% 112%, rgba(253, 224, 71, 0.07), transparent 60%),
     linear-gradient(to bottom, var(--bg-0), var(--bg-1));
   background-attachment: fixed;
   position: relative;
@@ -67,8 +66,8 @@ body::before {
   pointer-events: none;
   z-index: 0;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
   background-size: 44px 44px;
   mask-image: radial-gradient(circle at 50% 30%, black, transparent 85%);
   -webkit-mask-image: radial-gradient(circle at 50% 30%, black, transparent 85%);
@@ -81,63 +80,65 @@ body > * {
 }
 
 h1, h2, h3 {
-  color: #f3f5ff;
+  color: #f6f6f7;
   letter-spacing: -0.01em;
 }
 
 ::selection {
-  background: rgba(139, 92, 246, 0.35);
+  background: rgba(250, 204, 21, 0.3);
+  color: #0c0d10;
 }
 
 /* Futuristic thin scrollbar */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(139, 92, 246, 0.5) transparent;
+  scrollbar-color: rgba(250, 204, 21, 0.5) transparent;
 }
 *::-webkit-scrollbar { width: 10px; height: 10px; }
 *::-webkit-scrollbar-thumb {
-  background: linear-gradient(var(--neon-violet), var(--neon-cyan));
+  background: linear-gradient(var(--gold), var(--gold-deep));
   border-radius: 999px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
 
 @keyframes kglow {
-  0%, 100% { box-shadow: 0 0 18px -6px rgba(139, 92, 246, 0.6); }
-  50%      { box-shadow: 0 0 26px -4px rgba(34, 211, 238, 0.65); }
+  0%, 100% { box-shadow: 0 0 18px -6px rgba(250, 204, 21, 0.55); }
+  50%      { box-shadow: 0 0 26px -4px rgba(245, 158, 11, 0.65); }
 }
 
 @layer components {
-  /* Card: dark glass with a soft neon edge */
+  /* Card: dark glass with a soft edge */
   .kcard {
     @apply rounded-2xl backdrop-blur-xl;
     background: var(--surface);
     border: 1px solid var(--border);
     box-shadow:
-      0 1px 0 0 rgba(255, 255, 255, 0.05) inset,
-      0 18px 40px -24px rgba(0, 0, 0, 0.8);
+      0 1px 0 0 rgba(255, 255, 255, 0.04) inset,
+      0 18px 40px -24px rgba(0, 0, 0, 0.85);
   }
 
-  /* An accented card that glows a little (use for hero / highlights) */
+  /* An accented card with a gold glow (hero / highlights) */
   .kcard-glow {
     @apply rounded-2xl backdrop-blur-xl;
     background: var(--surface);
     border: 1px solid var(--border-glow);
     box-shadow:
-      0 1px 0 0 rgba(255, 255, 255, 0.06) inset,
-      0 0 30px -10px rgba(139, 92, 246, 0.5),
-      0 18px 40px -24px rgba(0, 0, 0, 0.8);
+      0 1px 0 0 rgba(255, 255, 255, 0.05) inset,
+      0 0 30px -10px rgba(250, 204, 21, 0.45),
+      0 18px 40px -24px rgba(0, 0, 0, 0.85);
   }
 
-  /* Primary neon gradient button */
+  /* Primary gold button (dark text for contrast on yellow) */
   .kbtn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-50;
-    background-image: linear-gradient(110deg, #0ea5e9, #7c3aed 55%, #d946ef);
-    box-shadow: 0 10px 28px -10px rgba(124, 58, 237, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-50;
+    color: #15160f;
+    background-image: linear-gradient(110deg, #fde047, #f59e0b);
+    box-shadow: 0 10px 28px -10px rgba(245, 158, 11, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
   }
   .kbtn-primary:hover:not(:disabled) {
-    background-image: linear-gradient(110deg, #38bdf8, #8b5cf6 55%, #e879f9);
-    box-shadow: 0 12px 34px -8px rgba(139, 92, 246, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.12) inset;
+    background-image: linear-gradient(110deg, #fef08a, #fbbf24);
+    box-shadow: 0 12px 34px -8px rgba(250, 204, 21, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
   }
 
   /* Secondary / ghost button */
@@ -150,6 +151,7 @@ h1, h2, h3 {
   .kbtn-ghost:hover:not(:disabled) {
     background: var(--surface-2);
     border-color: var(--border-glow);
+    color: var(--gold-soft);
   }
 
   /* Danger button */
@@ -168,16 +170,15 @@ h1, h2, h3 {
   .kinput {
     @apply w-full rounded-xl px-3 py-2 text-sm transition focus:outline-none;
     color: var(--fg);
-    background: rgba(255, 255, 255, 0.04);
+    background: rgba(255, 255, 255, 0.035);
     border: 1px solid var(--border);
   }
   .kinput::placeholder { color: var(--faint); }
   .kinput:focus {
-    border-color: var(--neon-violet);
-    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25);
-    background: rgba(255, 255, 255, 0.06);
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.22);
+    background: rgba(255, 255, 255, 0.055);
   }
-  /* native dropdown options need a dark background on some browsers */
   .kinput option { background: var(--bg-1); color: var(--fg); }
 
   .klabel {
@@ -189,18 +190,19 @@ h1, h2, h3 {
   .kmuted { color: var(--muted); }
   .kfaint { color: var(--faint); }
 
-  /* Gradient brand text */
+  /* Gradient brand text (gold) */
   .kbrand {
-    background-image: linear-gradient(110deg, #22d3ee, #8b5cf6 55%, #e879f9);
+    background-image: linear-gradient(110deg, #fde047, #f59e0b);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
-  /* Gradient logo chip with a gentle neon pulse */
+  /* Gradient logo chip with a gentle gold pulse (dark glyph on gold) */
   .klogo {
-    @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-base font-black text-white;
-    background-image: linear-gradient(135deg, #0ea5e9, #7c3aed, #d946ef);
+    @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-base font-black;
+    color: #15160f;
+    background-image: linear-gradient(135deg, #fde047, #f59e0b);
     animation: kglow 4.5s ease-in-out infinite;
   }
 
@@ -208,7 +210,7 @@ h1, h2, h3 {
   .kpill {
     @apply inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold;
   }
-  .kpill-available { color: #6ee7b7; background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.4); }
-  .kpill-reserved  { color: #fcd34d; background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.4); }
-  .kpill-sold      { color: #cbd5e1; background: rgba(148, 163, 184, 0.14); border-color: rgba(148, 163, 184, 0.4); }
+  .kpill-available { color: #fde047; background: rgba(250, 204, 21, 0.14); border-color: rgba(250, 204, 21, 0.45); }
+  .kpill-reserved  { color: #fdba74; background: rgba(249, 115, 22, 0.14); border-color: rgba(249, 115, 22, 0.42); }
+  .kpill-sold      { color: #c3c4c9; background: rgba(161, 161, 170, 0.14); border-color: rgba(161, 161, 170, 0.38); }
 }

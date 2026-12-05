@@ -75,7 +75,7 @@ export default function LoginPage() {
 
       <p className="mt-4 text-center text-sm kmuted">
         No account?{" "}
-        <Link href="/signup" className="font-medium text-cyan-300 hover:underline">
+        <Link href="/signup" className="font-medium text-yellow-300 hover:underline">
           Sign up
         </Link>
       </p>

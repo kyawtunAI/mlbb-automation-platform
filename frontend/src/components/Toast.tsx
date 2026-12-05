@@ -30,7 +30,7 @@ export default function Toast({
   const tone =
     kind === "error"
       ? "border-rose-500/50 bg-rose-500/15 text-rose-200"
-      : "border-emerald-400/50 bg-emerald-500/15 text-emerald-100";
+      : "border-yellow-400/50 bg-yellow-400/15 text-yellow-100";
   return (
     <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2">
       <div

@@ -89,7 +89,7 @@ export default function SignupPage() {
 
       <p className="mt-4 text-center text-sm kmuted">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-cyan-300 hover:underline">
+        <Link href="/login" className="font-medium text-yellow-300 hover:underline">
           Log in
         </Link>
       </p>
