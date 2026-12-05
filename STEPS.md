@@ -169,14 +169,16 @@ and `TELEGRAM_CHAT_ID` in `backend/.env` and restart the backend.
 > Rule: the chatbot reads the REAL database only. It never invents accounts.
 > It must never show Reserved or Sold accounts as Available.
 
-- [ ] 9.1 Connect a chatbot to Telegram (customer side)
-- [ ] 9.2 Function A — Stock check: "Do you have accounts?" → list Available
-- [ ] 9.3 Function B — Account info: "Which account has most Collector skins?"
-- [ ] 9.4 Function C — Recommend: "Mythic rank with many skins" → filter and suggest
-- [ ] 9.5 Make sure answers use only live database data
-- [ ] 9.6 Block Reserved/Sold accounts from showing as Available
+- [x] 9.1 Connect a chatbot to Telegram (customer side) ✅ (`backend/app/chatbot.py`, long-polls `getUpdates` — no webhook/public URL needed; reuses `@mlbbselling_bot`, or set `TELEGRAM_CUSTOMER_BOT_TOKEN` for a dedicated bot)
+- [x] 9.2 Function A — Stock check: "Do you have accounts?" → list Available ✅
+- [x] 9.3 Function B — Account info: "Which account has most Collector skins?" ✅
+- [x] 9.4 Function C — Recommend: "Mythic rank with many skins" → filter and suggest ✅
+  - *(9.2–9.4 are answered together: Python builds a real-data block of the Available accounts — including per-account tier counts (Collector/Legend/Collab…) and notable skins — and Gemini phrases the Burmese reply from ONLY that block.)*
+- [x] 9.5 Make sure answers use only live database data ✅ (the LLM only ever sees the real rows; with no Gemini key it falls back to a plain built-in summary of the same rows)
+- [x] 9.6 Block Reserved/Sold accounts from showing as Available ✅ (`available_accounts()` filters `status = 'Available'` AND not a draft — Reserved/Sold/draft rows never leave the backend)
 
-**Done when:** A customer asks a question → bot answers with real Available accounts only.
+**Done when:** A customer asks a question → bot answers with real Available accounts only. ✅
+**Run it:** from `backend/`, `python -m app.chatbot` (needs the DB running and `TELEGRAM_BOT_TOKEN` in `.env`).
 
 ---
 
@@ -203,7 +205,7 @@ and `TELEGRAM_CHAT_ID` in `backend/.env` and restart the backend.
 - [x] Phase 6 — Read Skins, Recall & Rank (OCR + catalog) ✅
 - [x] Phase 7 — AI Listing Generator ✅
 - [x] Phase 8 — Telegram Posting ✅ (direct from backend, no n8n)
-- [ ] Phase 9 — Customer Chatbot
+- [x] Phase 9 — Customer Chatbot ✅ (grounded on live DB, Available-only)
 - [ ] Phase 10 — Docker, CI/CD, Monitoring, Deploy
 
 ---

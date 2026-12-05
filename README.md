@@ -80,6 +80,13 @@ cd "C:\Users\kyawt\Desktop\Portfolio Project 2\frontend"; npm run dev
 
 Then open **http://localhost:3000** in your browser.
 
+**4. Customer chatbot** (optional — Telegram, Phase 9)
+```powershell
+cd "C:\Users\kyawt\Desktop\Portfolio Project 2\backend"; .\.venv\Scripts\python.exe -m app.chatbot
+```
+Needs the database running and `TELEGRAM_BOT_TOKEN` in `backend/.env`. It
+long-polls Telegram, so no public URL is needed — just message the bot to chat.
+
 **Notes**
 - The **database must be running before the backend** — otherwise the backend
   can't connect to it and exits.
@@ -103,6 +110,7 @@ Then open **http://localhost:3000** in your browser.
 4. Tick the box in `STEPS.md`.
 5. Repeat.
 
-**Current status:** Phases 1–8 done (database, backend API, website login/dashboard,
-screenshot upload, OCR, skin/recall/rank reading, AI Burmese listing generator, and
-Telegram publishing). Next: Phase 9 — AI customer chatbot.
+**Current status:** Phases 1–9 done (database, backend API, website login/dashboard,
+screenshot upload, OCR, skin/recall/rank reading, AI Burmese listing generator,
+Telegram publishing, and the AI customer chatbot). Next: Phase 10 — Docker, CI/CD,
+monitoring, and deploy.

@@ -751,6 +751,54 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Phase 9 — AI Customer Chatbot (Telegram, grounded on the live DB)
+- **Date:** 2026-12-06
+- **What we did:** Built a **customer-facing Telegram chatbot** that answers buyer
+  questions — stock checks ("what accounts do you have?"), account info ("which
+  has the most Collector skins?"), and recommendations ("Mythic rank with many
+  skins") — using **only the live database**. It never invents accounts and never
+  shows a Reserved/Sold (or draft) account as available.
+- **How it stays honest (grounding):**
+  1. Python reads the DB and keeps **only** accounts with `status = 'Available'`
+     and not a draft (`available_accounts()`). This hard filter lives in code, so
+     Reserved/Sold rows never reach the AI or the customer (step 9.6).
+  2. Those real rows are turned into a short "ACCOUNTS DATA" block — including
+     each account's rank, skins owned, collection points, price, **per-tier skin
+     counts** (Collector/Legend/Grand/Lucky Box/Epic/Collab) and notable skins.
+  3. **Gemini** phrases a friendly Burmese reply using ONLY that block, told never
+     to invent anything. With no Gemini key (or on failure) a plain built-in
+     summary of the same rows is sent instead — so it always answers (step 9.5).
+- **Why one grounded answer instead of three hard-coded functions:** stock /
+  info / recommend (9.2–9.4) are all "read the available accounts and answer" —
+  the grounded LLM handles all three from the same real-data block, which is
+  simpler and more natural than three fixed query functions.
+- **How it runs:** it **long-polls** Telegram (`getUpdates`), so no public URL or
+  webhook is needed — ideal for local dev. It reuses the existing
+  `@mlbbselling_bot` (the publisher bot can also receive customer DMs); set
+  `TELEGRAM_CUSTOMER_BOT_TOKEN` in `.env` to use a separate bot instead. Only
+  private chat messages are answered — channel posts (our own listings) are
+  ignored.
+- **Files/Tools used:**
+  - `backend/app/chatbot.py` — the whole feature: `available_accounts()` (the
+    guardrail), `_account_block()` + `_tier_counts()` (real-data context),
+    `answer()` (grounded Gemini, with a rule-based fallback), and the long-poll
+    `run()` loop. Reuses `telegram._call` (Bot API) and `listing._generate_gemini`
+    / `listing._select_skins` — no new packages.
+- **How to run it:** DB up + `TELEGRAM_BOT_TOKEN` in `backend/.env`, then from
+  `backend/`: `python -m app.chatbot`. Message the bot on Telegram to chat.
+- **Result:** ✅ Tested against the live DB. With one Available account (#22), the
+  bot answered "which has the most Collector/Legend skins, any Mythic?" correctly:
+  it reported the real Collector count (3) and collab count (7), named the real
+  skins, confirmed Mythic 98 (peak Mythic 100), and **honestly said there were no
+  Legend skins** rather than inventing any. `getUpdates` polling verified with the
+  live bot token.
+- **Notes:** the Available-only rule is enforced in Python, not trusted to the
+  LLM, so a Reserved/Sold account can never leak even if the model is prompted to.
+  Gemini output is occasionally imperfect (a stray non-Burmese character now and
+  then) — harmless and varies per call.
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |
@@ -764,6 +812,7 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 | Phase 6 — Read Skins, Recall & Rank | ✅ Done | Owned-only readers: skins (1,249-skin catalog), recall effects (with images), current + highest rank. Only bright (owned) items counted |
 | Phase 7 — AI Listing Generator | ✅ Done | Generates a Burmese sales post from account facts; Gemini free API when GEMINI_API_KEY is set, built-in Burmese template otherwise; seller edits + saves (draft/approved) to the listings table |
 | Phase 8 — Telegram Posting | ✅ Done | Publishes an approved listing (text + screenshots) to a Telegram channel straight from the backend (stdlib `urllib`, **no n8n**); sends a photo album, marks the listing `posted`. Configured with `@mlbbselling_bot` → `@mlbbtestchannel` |
+| Phase 9 — Customer Chatbot | ✅ Done | Telegram bot (long-polling, `backend/app/chatbot.py`) answers buyer questions from the **live DB only**; Available-only guardrail in Python, Gemini phrases the Burmese reply from real rows, rule-based fallback. Reuses `@mlbbselling_bot` |
 | Phase 9 — Customer Chatbot | ⬜ Not started | |
 | Phase 10 — Docker, CI/CD, Deploy | ⬜ Not started | |
 
