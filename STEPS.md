@@ -218,9 +218,11 @@ pictures on request), or says we don't have it — without pushing other account
       checks the setup (getMe/getChat). The chatbot is seller-aware: with
       `CHATBOT_SELLER_ID` set it uses that seller's token and only their accounts,
       so each seller runs their own instance.
-- [ ] 11.3 **Onboarding guide in the app** — simple step-by-step: create a bot with
-      @BotFather, add it to your channel as admin, paste the token. So a
-      non-technical seller can follow it alone.
+- [x] 11.3 **Onboarding guide in the app** ✅ — a bilingual (English + Burmese),
+      5-step walkthrough on the Settings page: create a bot with @BotFather, add it
+      to your channel as admin, get your chat id from @userinfobot, save + test.
+      Clickable Telegram links, a copy button for `/newbot`, and an admin-permission
+      tip — so a non-technical seller can follow it alone. (`TelegramGuide.tsx`)
 - [x] 11.4 **Full UI redesign** ✅ — dark grey + gold theme across the whole app
       (home, login/signup, dashboard, new-account flow, account editor). Centralised
       in `globals.css` shared classes; no plain-white pages left.
@@ -244,7 +246,7 @@ gaming-styled UI.
 - [x] Phase 8 — Telegram Posting ✅ (direct from backend, no n8n)
 - [x] Phase 9 — Customer Chatbot ✅ (keyword/skin search, pictures, seller alerts, Available-only)
 - [ ] Phase 10 — Docker, CI/CD, Monitoring, Deploy
-- [ ] Phase 11 — Multi-user product (per-user data, bring-your-own bot, onboarding guide, UI redesign)
+- [x] Phase 11 — Multi-user product ✅ (per-user data isolation, bring-your-own bot, in-app onboarding guide, grey+gold UI redesign)
 
 ---
 

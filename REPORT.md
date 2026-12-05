@@ -958,6 +958,27 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Phase 11.3 — In-app onboarding guide
+- **Date:** 2026-12-06
+- **What changed:** the Settings page had only a terse 3-line setup note. It now
+  has a proper, friendly walkthrough so a non-technical seller can connect their
+  bot alone — in both English and Burmese (the sellers are Burmese).
+- **How it works:** a reusable `TelegramGuide` component renders a collapsible card
+  (open until the seller is connected, then tucked away). Five numbered steps —
+  create the bot with @BotFather, paste the token, add the bot to the channel as
+  admin, get your chat id from @userinfobot, then Save + Test. Each step has an
+  English line and a Burmese line. Niceties: clickable `t.me/BotFather` and
+  `t.me/userinfobot` links (new tab), a copy button for the `/newbot` command, and
+  an amber tip callout about the admin-permission and private-channel id gotchas.
+- **Files/Tools used:** `frontend/src/components/TelegramGuide.tsx` (new), wired into
+  `frontend/src/app/dashboard/settings/page.tsx` (replacing the old 3-line note).
+- **Result:** ✅ Verified in the browser — the guide shows all five bilingual steps,
+  the copy chip and Telegram links render, and it collapses once connected. This
+  completes **Phase 11** (per-user isolation, bring-your-own bot, onboarding guide,
+  grey+gold UI).
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |

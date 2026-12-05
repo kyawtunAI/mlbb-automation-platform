@@ -21,6 +21,7 @@ import {
 } from "@/lib/api";
 import { getToken } from "@/lib/auth";
 import Toast from "@/components/Toast";
+import TelegramGuide from "@/components/TelegramGuide";
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -220,27 +221,8 @@ export default function SettingsPage() {
             )}
           </div>
 
-          {/* Quick setup guide (a fuller walkthrough comes in 11.3) */}
-          <div className="kcard p-5">
-            <h2 className="mb-3 text-lg font-semibold text-white">How to set up (3 steps)</h2>
-            <ol className="space-y-2 text-sm kmuted">
-              <li>
-                <strong className="text-zinc-200">1.</strong> In Telegram, message{" "}
-                <span className="text-yellow-300">@BotFather</span> → <em>/newbot</em> → follow the
-                prompts. It gives you a <strong className="text-zinc-200">bot token</strong> — paste it above.
-              </li>
-              <li>
-                <strong className="text-zinc-200">2.</strong> Open your channel → <em>Administrators</em> →{" "}
-                <em>Add Admin</em> → add your bot (so it can post). Paste the channel’s{" "}
-                <strong className="text-zinc-200">@username</strong> above.
-              </li>
-              <li>
-                <strong className="text-zinc-200">3.</strong> Message{" "}
-                <span className="text-yellow-300">@userinfobot</span> to get your own chat id, paste it
-                above, then press <strong className="text-zinc-200">Test connection</strong>.
-              </li>
-            </ol>
-          </div>
+          {/* Full step-by-step onboarding guide (Phase 11.3). */}
+          <TelegramGuide connected={connected} />
         </>
       )}
 
