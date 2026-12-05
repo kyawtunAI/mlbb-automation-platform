@@ -37,6 +37,7 @@ import {
   generateListing,
   getListing,
   saveListing,
+  publishListing,
 } from "@/lib/api";
 import { getToken } from "@/lib/auth";
 import ConfirmDialog from "@/components/ConfirmDialog";
@@ -113,6 +114,7 @@ function AccountDetailInner() {
   const [listingSource, setListingSource] = useState<"gemini" | "template" | null>(null);
   const [generatingListing, setGeneratingListing] = useState(false);
   const [savingListing, setSavingListing] = useState(false);
+  const [publishingListing, setPublishingListing] = useState(false);
   const [listingCopied, setListingCopied] = useState(false);
 
   // Require login.
@@ -255,6 +257,30 @@ function AccountDetailInner() {
       setTimeout(() => setListingCopied(false), 1500);
     } catch {
       setToast({ message: "Could not copy. Select and copy manually.", kind: "error" });
+    }
+  }
+
+  // Post the approved listing (text + screenshots) to the Telegram channel.
+  async function handlePublish() {
+    setPublishingListing(true);
+    try {
+      const res = await publishListing(id);
+      // Reflect the new "posted" status in the UI.
+      setListing((prev) => (prev ? { ...prev, status: res.status } : prev));
+      setToast({
+        message:
+          res.photos > 0
+            ? `Posted to Telegram with ${res.photos} screenshot${res.photos === 1 ? "" : "s"}`
+            : "Posted to Telegram",
+        kind: "success",
+      });
+    } catch (err) {
+      setToast({
+        message: err instanceof Error ? err.message : "Could not publish to Telegram.",
+        kind: "error",
+      });
+    } finally {
+      setPublishingListing(false);
     }
   }
 
@@ -1072,9 +1098,35 @@ function AccountDetailInner() {
               >
                 {listingCopied ? "Copied ✓" : "Copy"}
               </button>
-              <span className="text-xs text-slate-400">
-                Telegram auto-post comes in Phase 8.
-              </span>
+              <button
+                onClick={handlePublish}
+                disabled={
+                  publishingListing ||
+                  !(listing?.status === "approved" || listing?.status === "posted")
+                }
+                title={
+                  listing?.status === "approved" || listing?.status === "posted"
+                    ? "Post this listing + screenshots to your Telegram channel"
+                    : "Approve the listing first, then you can publish it."
+                }
+                className="rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-500 disabled:opacity-50"
+              >
+                {publishingListing
+                  ? "Publishing…"
+                  : listing?.status === "posted"
+                    ? "✈ Re-post to Telegram"
+                    : "✈ Publish to Telegram"}
+              </button>
+              {listing?.status === "posted" && (
+                <span className="text-xs font-medium text-emerald-600">
+                  Posted to Telegram ✓
+                </span>
+              )}
+              {listing?.status !== "approved" && listing?.status !== "posted" && (
+                <span className="text-xs text-slate-400">
+                  Approve the listing to enable Telegram publishing.
+                </span>
+              )}
             </div>
           </div>
 

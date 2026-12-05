@@ -367,6 +367,28 @@ export async function saveListing(
   return res.json();
 }
 
+// Publish the approved listing to Telegram (text + account screenshots). (Needs login.)
+export async function publishListing(
+  accountId: number,
+): Promise<{ ok: boolean; photos: number; status: Listing["status"] }> {
+  const res = await fetch(`${API_URL}/accounts/${accountId}/listing/publish`, {
+    method: "POST",
+    headers: { ...authHeaders() },
+  });
+  if (!res.ok) {
+    // Surface the backend's helpful message (e.g. "Telegram is not set up...").
+    let detail = "Could not publish to Telegram";
+    try {
+      const body = await res.json();
+      if (body?.detail) detail = body.detail;
+    } catch {
+      /* ignore */
+    }
+    throw new Error(detail);
+  }
+  return res.json();
+}
+
 // ---------- Login / Sign up ----------
 
 // Log in. Returns the token and user.

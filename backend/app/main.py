@@ -26,7 +26,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import text, func
 
 from .database import get_db
-from . import models, schemas, ocr, skins_reader, recall_reader, catalog, listing
+from . import models, schemas, ocr, skins_reader, recall_reader, catalog, listing, telegram
 from .auth import (
     hash_password,
     verify_password,
@@ -739,3 +739,44 @@ def save_listing(
     db.commit()
     db.refresh(row)
     return row
+
+
+@app.post("/accounts/{account_id}/listing/publish")
+def publish_listing(
+    account_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),  # must be logged in
+):
+    """
+    Phase 8 — post the account's saved listing to the Telegram channel, along
+    with its screenshots. On success the listing is marked 'posted'. Needs
+    TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in backend/.env (see app/telegram.py).
+    """
+    account = db.get(models.Account, account_id)
+    if account is None:
+        raise HTTPException(status_code=404, detail="Account not found")
+
+    row = _latest_listing(db, account_id)
+    if row is None or not (row.content or "").strip():
+        raise HTTPException(
+            status_code=400, detail="Generate and approve a listing before publishing."
+        )
+    if not telegram.is_configured():
+        raise HTTPException(
+            status_code=400,
+            detail="Telegram is not set up. Add TELEGRAM_BOT_TOKEN and "
+                   "TELEGRAM_CHAT_ID to backend/.env, then restart the backend.",
+        )
+
+    image_paths = _account_image_paths(db, account_id, None)
+    try:
+        result = telegram.publish(row.content, image_paths)
+    except telegram.TelegramError as exc:
+        # 502: we reached our code fine, but Telegram (an upstream service) failed.
+        raise HTTPException(status_code=502, detail=str(exc))
+
+    row.status = "posted"
+    row.updated_at = func.now()
+    db.commit()
+    db.refresh(row)
+    return {"ok": True, "photos": result.get("photos", 0), "status": row.status}
