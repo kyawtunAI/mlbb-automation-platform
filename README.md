@@ -57,6 +57,44 @@ Portfolio Project 2/
 
 ---
 
+## Running the app (local development)
+
+The app has **3 parts** and they must start **in this order**. Open **Docker
+Desktop** first and wait until its whale icon stops animating (the engine is
+ready), then run each command below in its **own** terminal and leave it running.
+
+**1. Database** (PostgreSQL in Docker — port 5433)
+```powershell
+docker compose -f "C:\Users\kyawt\Desktop\Portfolio Project 2\database\docker-compose.yml" up -d
+```
+
+**2. Backend API** (FastAPI — port 8000)
+```powershell
+cd "C:\Users\kyawt\Desktop\Portfolio Project 2\backend"; .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+**3. Frontend website** (Next.js — port 3000)
+```powershell
+cd "C:\Users\kyawt\Desktop\Portfolio Project 2\frontend"; npm run dev
+```
+
+Then open **http://localhost:3000** in your browser.
+
+**Notes**
+- The **database must be running before the backend** — otherwise the backend
+  can't connect to it and exits.
+- Keep the backend and frontend terminals open while you use the app; closing
+  them stops the servers.
+- To stop everything: close the backend + frontend terminals, then stop the
+  database with
+  `docker compose -f "...\database\docker-compose.yml" down` (your data stays
+  safe in the Docker volume).
+- First run needs setup once: `pip install -r backend/requirements.txt` into
+  `backend/.venv`, `npm install` in `frontend/`, and the secrets in
+  `backend/.env` (copy from `backend/.env.example`).
+
+---
+
 ## How to follow this project
 
 1. Open **`STEPS.md`** — this is the full plan, step by step.
