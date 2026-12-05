@@ -25,13 +25,12 @@ An AI-powered platform to help MLBB account sellers **manage accounts, automate 
 ```
 Portfolio Project 2/
 ├── frontend/            # Next.js website / dashboard (Phase 3)
-├── backend/             # Python + FastAPI API (Phase 2)
+├── backend/             # Python + FastAPI API — includes OCR, skin/recall
+│   │                    #   reading, AI listing, and Telegram posting
+│   ├── app/             # application code + data/ (catalogs, badge lists)
+│   └── scripts/         # dev-only tools (e.g. rebuild the reference CSV)
 ├── database/            # PostgreSQL + pgvector (Phase 1)
-├── ml/
-│   ├── ocr/             # Read text from screenshots (Phase 5)
-│   └── skin-recognition/# Detect skins: CLIP/DINOv2 + pgvector (Phase 6)
-├── n8n/                 # (not used) Phase 8 posts to Telegram from the backend instead
-├── uploads/            # Local image storage (dev only)
+├── uploads/             # Local image storage (dev only, gitignored)
 ├── docs/                # Documentation
 ├── STEPS.md             # Master step-by-step checklist
 └── REPORT.md            # Progress report (what we built and why)
