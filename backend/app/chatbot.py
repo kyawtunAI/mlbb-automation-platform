@@ -4,47 +4,75 @@ chatbot.py
 Phase 9 — the customer-facing Telegram chatbot.
 
 In simple words:
-  A buyer sends a question to our Telegram bot ("Do you have any Mythic
-  accounts?", "Which one has the most Collector skins?"). The bot answers using
-  ONLY our live database of accounts — it never makes up an account, a price, a
-  rank or a skin, and it NEVER shows a Reserved or Sold account as available.
+  A buyer messages our Telegram bot asking whether we have an account with a
+  certain skin ("Paquito KOF account ရှိလား?"). The bot searches ONLY our live
+  database of Available accounts:
+    - If an account has that skin  -> it says yes and describes THAT one account.
+    - If the buyer then asks for pictures -> it sends ALL of that account's
+      screenshots.
+    - If nothing matches -> it says we don't have it, and does NOT list the other
+      accounts (no pushing our inventory).
+    - If the buyer says they want to BUY, or the bot is not sure how to answer ->
+      it tells the customer a human will help, and notifies the SELLER.
 
-How it answers (grounded):
-  1. Python reads the database and keeps ONLY accounts that are Available (and
-     not a draft). This is the hard rule — Reserved/Sold never leave this file.
-  2. We turn those real rows into a short "ACCOUNTS DATA" block.
-  3. Gemini (the LLM) phrases a friendly Burmese reply using ONLY that block.
-     If there is no Gemini key, a plain built-in summary is used instead.
+Guardrails (hard rules enforced in Python, never left to the AI):
+    - Only accounts with status 'Available' and not a draft are ever used.
+    - Reserved / Sold / draft accounts never reach the AI or the customer.
 
 How it runs:
   It LONG-POLLS Telegram (getUpdates), so no public URL / webhook is needed.
   Reuses the same bot as the publisher (TELEGRAM_BOT_TOKEN) unless a dedicated
-  TELEGRAM_CUSTOMER_BOT_TOKEN is set. Start it from the backend/ folder:
+  TELEGRAM_CUSTOMER_BOT_TOKEN is set. Optional: TELEGRAM_SELLER_CHAT_ID — the
+  seller's own Telegram id, where "wants to buy" / "needs help" alerts are sent
+  (get it by messaging @userinfobot). Start it from the backend/ folder:
 
       python -m app.chatbot
 """
 
 import os
+import re
+import json
 import time
-from typing import List, Dict, Optional
+from pathlib import Path
+from typing import List, Dict, Optional, Tuple
 
 from sqlalchemy.orm import Session
 
 from . import models, telegram, listing
 from .database import SessionLocal
 
-# Telegram long-poll wait (seconds). getUpdates holds the connection open this
-# long waiting for a message, which keeps the loop cheap and responsive.
+# Where the uploaded screenshots live on disk (…/uploads), same as the backend.
+UPLOAD_DIR = Path(__file__).resolve().parents[2] / "uploads"
+
+# Telegram long-poll wait (seconds).
 POLL_TIMEOUT = 30
+# Telegram allows at most 10 photos per media group.
+MEDIA_GROUP_MAX = 10
+
+# Remember the last account each chat was shown, so "send pictures" after a
+# search knows which account they mean. {chat_id: account_id}. In-memory only.
+_last_account: Dict[int, int] = {}
 
 WELCOME = (
-    "မင်္ဂလာပါ 👋 ကျွန်တော်တို့ဆိုင်မှာ ရနိုင်တဲ့ MLBB Account တွေအကြောင်း "
-    "မေးမြန်းနိုင်ပါတယ်။\n\n"
+    "မင်္ဂလာပါ 👋 ဘယ် skin ပါတဲ့ account လိုချင်လဲ ပြောပြပေးပါ။\n\n"
     "ဥပမာ —\n"
-    "• ဘယ် account တွေ ရနိုင်လဲ?\n"
-    "• Mythic rank နဲ့ skin များတဲ့ account ရှိလား?\n"
-    "• Collector skin အများဆုံး account က ဘယ်ဟာလဲ?"
+    "• \"Paquito KOF ပါတဲ့ account ရှိလား?\"\n"
+    "• \"Collector skin များတဲ့ account ရှိလား?\"\n\n"
+    "ရှိရင် အဲ့ account ကို ပြပေးပြီး၊ \"ပုံ\" လို့ပြောရင် ပုံတွေ ပို့ပေးပါမယ် 📸"
 )
+
+# Words that mean "send pictures" (Burmese + English).
+PICTURE_WORDS = ("ပုံ", "ဓာတ်ပုံ", "ရုပ်ပုံ", "picture", "photo", "pic", "image", "screenshot")
+# Words that mean "I want to buy".
+BUY_WORDS = ("ဝယ်", "ယူမယ်", "order", "buy", "purchase", "ဈေး")
+# Generic query words to ignore when matching skins (the real skin/hero/collab
+# terms are all in English, so this keeps matching precise).
+_STOP = {
+    "account", "accounts", "skin", "skins", "have", "has", "do", "does", "you",
+    "your", "is", "are", "there", "the", "and", "or", "with", "any", "this",
+    "that", "for", "got", "send", "me", "show", "please", "pls", "want", "need",
+    "of", "to", "yes", "no", "hi", "hello", "ok", "okay",
+}
 
 
 # ---------------------------------------------------------------------------
@@ -52,8 +80,7 @@ WELCOME = (
 # ---------------------------------------------------------------------------
 def available_accounts(db: Session) -> List[models.Account]:
     """The ONLY accounts the bot may talk about: status 'Available' and NOT a
-    draft. Reserved / Sold / unfinished accounts are never returned, so they can
-    never reach the LLM or the customer."""
+    draft. Reserved / Sold / unfinished accounts are never returned."""
     return (
         db.query(models.Account)
         .filter(models.Account.status == "Available")
@@ -63,11 +90,13 @@ def available_accounts(db: Session) -> List[models.Account]:
     )
 
 
+def _is_sellable(acc: Optional[models.Account]) -> bool:
+    return bool(acc and acc.status == "Available" and not acc.is_draft)
+
+
 def _tier_counts(db: Session, account_id: int) -> Dict[str, int]:
-    """Count how many owned skins fall in each high-value bucket, by reading the
-    badge our OCR stored. A skin can count in more than one bucket (e.g. a
-    'Collector Titans' skin is both Collector and a Collaboration) — that's fine,
-    they answer different buyer questions."""
+    """Count owned skins per high-value bucket (a skin may count in more than
+    one, e.g. 'Collector Titans' is both Collector and a Collaboration)."""
     skins = db.query(models.Skin).filter(models.Skin.account_id == account_id).all()
     counts = {"Legend": 0, "Grand": 0, "Collector": 0, "Lucky Box": 0, "Epic": 0, "Collab": 0}
     for s in skins:
@@ -95,7 +124,7 @@ def _price(account: models.Account) -> Optional[str]:
 
 
 def _account_block(db: Session, acc: models.Account) -> str:
-    """One account's real facts as a short text block for the LLM context."""
+    """One account's real facts as a short text block (for the LLM / template)."""
     skins = db.query(models.Skin).filter(models.Skin.account_id == acc.id).all()
     premium, epics, epic_more = listing._select_skins(skins)
     counts = _tier_counts(db, acc.id)
@@ -111,7 +140,6 @@ def _account_block(db: Session, acc: models.Account) -> str:
         lines.append(f"  Skins owned: {acc.skin_count}{total}")
     if acc.collection_points is not None:
         lines.append(f"  Collection points: {acc.collection_points:,}")
-    # Tier counts (only the non-zero ones, so the LLM can answer "most Collector" etc.)
     nonzero = [f"{k} {v}" for k, v in counts.items() if v]
     if nonzero:
         lines.append("  Tier counts: " + ", ".join(nonzero))
@@ -129,84 +157,159 @@ def _account_block(db: Session, acc: models.Account) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Answering a question
+# Keyword search — find the Available account that has the asked-for skin.
 # ---------------------------------------------------------------------------
-def _build_prompt(question: str, data_block: str) -> str:
-    return (
-        "You are a friendly sales assistant for a Mobile Legends: Bang Bang "
-        "(MLBB) account shop in Myanmar. A customer is asking about accounts for "
-        "sale.\n\n"
-        "RULES (very important):\n"
-        "- Use ONLY the ACCOUNTS DATA below. Every account listed there is "
-        "currently AVAILABLE for sale.\n"
-        "- NEVER invent an account, price, rank, skin, or number that is not in "
-        "the data. Do not guess.\n"
-        "- If the customer asks for something we do not have, say politely that we "
-        "don't have it right now, and mention what IS available.\n"
-        "- Refer to an account by its number and title (e.g. 'Account #3').\n"
-        "- Reply in natural Burmese, but keep hero names, rank names, skin tiers "
-        "and collaboration names in English.\n"
-        "- Be concise and helpful. Add a few relevant emojis. End by inviting them "
-        "to ask more or to message to buy.\n\n"
-        f"ACCOUNTS DATA (the only accounts for sale):\n{data_block}\n\n"
-        f"Customer question: {question}\n\n"
-        "Write only the reply, no preamble."
-    )
+def _tokens(text: str) -> List[str]:
+    """English/number terms worth matching against skin data (skins, heroes and
+    collab names are stored in English, so Burmese filler words simply drop out)."""
+    return [t for t in re.findall(r"[a-z0-9]+", (text or "").lower())
+            if len(t) >= 2 and t not in _STOP]
 
 
-def _rule_answer(db: Session, accounts: List[models.Account]) -> str:
-    """Plain built-in reply (used when there is no Gemini key or it fails). Lists
-    the available accounts with their key facts — still only real data."""
-    out = [f"🛒 ရနိုင်တဲ့ account {len(accounts)} ခု —", ""]
-    for acc in accounts:
-        counts = _tier_counts(db, acc.id)
-        bits = []
-        if acc.rank:
-            bits.append(acc.rank)
-        if acc.skin_count is not None:
-            bits.append(f"{acc.skin_count} skins")
-        hi = [f"{k} {v}" for k, v in counts.items() if v and k in ("Legend", "Collector", "Collab")]
-        if hi:
-            bits.append(", ".join(hi))
-        price = _price(acc)
-        head = f'#{acc.id} {acc.title or "MLBB account"}'
-        out.append(f"• {head} — " + " | ".join(bits) + (f" — {price} {acc.currency or 'MMK'}" if price else ""))
+def _find_by_keywords(db: Session, text: str) -> List[models.Account]:
+    """Available accounts whose owned skins match the query terms, best first.
+    Matches against each skin's hero, name and badge (e.g. 'Paquito', 'KOF')."""
+    tokens = _tokens(text)
+    if not tokens:
+        return []
+    scored: List[Tuple[int, models.Account]] = []
+    for acc in available_accounts(db):
+        skins = db.query(models.Skin).filter(models.Skin.account_id == acc.id).all()
+        hay = " ".join(
+            f"{s.hero_name or ''} {s.skin_name or ''} {s.rarity or ''}" for s in skins
+        ).lower()
+        hits = sum(1 for t in tokens if t in hay)
+        if hits:
+            scored.append((hits, acc))
+    scored.sort(key=lambda x: (-x[0], x[1].id))
+    return [acc for _, acc in scored]
+
+
+# ---------------------------------------------------------------------------
+# Replies
+# ---------------------------------------------------------------------------
+def _found_reply(db: Session, acc: models.Account, question: str) -> str:
+    """Confirm we have the account and describe THIS ONE only (never others).
+    Uses Gemini when a key is set, otherwise a plain Burmese template."""
+    block = _account_block(db, acc)
+    key = listing._api_key()
+    if key:
+        prompt = (
+            "You are a friendly MLBB account shop assistant in Myanmar. The "
+            "customer asked about a skin/account and we FOUND one matching account "
+            "that is available. Reply in natural Burmese confirming we have it and "
+            "briefly describing THIS ONE account. Keep hero names, skin names, "
+            "tiers, collab names and ranks in English. Do NOT mention, list, or "
+            "hint at any other account. Invite them to say 'ပုံ' to see pictures, "
+            "or to buy. Use a few emojis. Reply only.\n\n"
+            f"Account:\n{block}\n\nCustomer asked: {question}"
+        )
+        try:
+            return listing._generate_gemini(prompt, key)
+        except Exception:
+            pass
+    # Template fallback — still only this one account.
+    counts = _tier_counts(db, acc.id)
+    skins = db.query(models.Skin).filter(models.Skin.account_id == acc.id).all()
+    premium, _epics, _more = listing._select_skins(skins)
+    out = ["✅ ရှိပါတယ်! ဒီ account ကို ကြည့်ပါ 👇", ""]
+    if acc.rank:
+        peak = f" (peak {acc.highest_rank})" if acc.highest_rank else ""
+        out.append(f"🏆 Rank — {acc.rank}{peak}")
+    if acc.skin_count is not None:
+        total = f"/{acc.total_skins}" if acc.total_skins else ""
+        out.append(f"🎮 Skins — {acc.skin_count}{total}")
+    if premium:
+        out.append("🎨 Notable — " + "; ".join(premium[:8]))
+    price = _price(acc)
+    if price:
+        out.append(f"💰 ဈေး — {price} {acc.currency or 'MMK'}")
     out.append("")
-    out.append("📩 ဝယ်ယူလိုပါက / အသေးစိတ်သိလိုပါက message ပို့နိုင်ပါတယ် ✅")
+    out.append("📸 ပုံကြည့်ချင်ရင် \"ပုံ\" လို့ ပြောပါ။ ဝယ်ချင်ရင်လည်း ပြောနိုင်ပါတယ် ✅")
     return "\n".join(out)
 
 
-def answer(db: Session, question: str) -> str:
-    """Produce a grounded answer to one customer question."""
-    accounts = available_accounts(db)
-    if not accounts:
-        return (
-            "အခုအချိန်မှာ ရောင်းစရာ account မရှိသေးပါဘူး 🙏 "
-            "နောက်မှ ပြန်စစ်ပေးပါနော်။"
-        )
+NOT_FOUND = (
+    "တောင်းပန်ပါတယ် 🙏 အခုအချိန်မှာ အဲ့ဒီ skin ပါတဲ့ account မရှိသေးပါဘူး။\n"
+    "တခြား လိုချင်တဲ့ skin ရှိရင် ပြောပြပေးပါနော် ✨"
+)
+ASK_WHICH = (
+    "ဘယ် account လဲဆိုတာ သိရအောင် — ပါတဲ့ skin နာမည်လေး ပြောပေးပါ 🙏\n"
+    "ဥပမာ — \"Paquito KOF\" ၊ \"Collector skin\""
+)
+BUY_REPLY = (
+    "ဝယ်ယူလိုတာ ကျေးဇူးတင်ပါတယ် 🙏 Seller ကို အကြောင်းကြားလိုက်ပါပြီ၊ "
+    "ခဏစောင့်ပေးပါ — မကြာမီ ကိုယ်တိုင် ဆက်သွယ်ပေးပါလိမ့်မယ် ✅"
+)
+UNSURE_REPLY = (
+    "ဒီမေးခွန်းကို Seller ကိုယ်တိုင် ဖြေပေးဖို့ အကြောင်းကြားလိုက်ပါပြီ 🙏 "
+    "ခဏစောင့်ပေးပါနော်။"
+)
+NO_PHOTOS = "ဒီ account အတွက် ပုံ မတင်ရသေးပါ 🙏"
 
-    data_block = "\n\n".join(_account_block(db, acc) for acc in accounts)
 
-    key = listing._api_key()
-    if key:
+# ---------------------------------------------------------------------------
+# Telegram senders
+# ---------------------------------------------------------------------------
+def _account_photo_paths(db: Session, account_id: int) -> List[Path]:
+    imgs = db.query(models.Image).filter(models.Image.account_id == account_id).all()
+    paths = [UPLOAD_DIR / Path(im.file_path).name for im in imgs]
+    return [p for p in paths if p.exists()]
+
+
+def _send_text(token: str, chat_id, text: str) -> None:
+    try:
+        telegram._call("sendMessage", token, data={"chat_id": chat_id, "text": text})
+    except telegram.TelegramError as exc:
+        print(f"[chatbot] sendMessage failed: {exc}")
+
+
+def _send_photos(token: str, chat_id, paths: List[Path], caption: str) -> None:
+    """Send every photo as albums of up to 10, caption on the first photo."""
+    for start in range(0, len(paths), MEDIA_GROUP_MAX):
+        chunk = paths[start:start + MEDIA_GROUP_MAX]
+        media = []
+        files = []
+        for i, p in enumerate(chunk):
+            name = f"photo{i}"
+            item = {"type": "photo", "media": f"attach://{name}"}
+            if i == 0 and start == 0 and caption:
+                item["caption"] = caption
+            media.append(item)
+            files.append((name, p))
         try:
-            return listing._generate_gemini(_build_prompt(question, data_block), key)
-        except Exception:
-            pass  # fall back to the plain reply so the customer still gets an answer
-    return _rule_answer(db, accounts)
+            telegram._call("sendMediaGroup", token,
+                           fields={"chat_id": chat_id, "media": json.dumps(media)},
+                           files=files)
+        except telegram.TelegramError as exc:
+            print(f"[chatbot] sendMediaGroup failed: {exc}")
+
+
+def _notify_seller(token: str, text: str) -> bool:
+    sid = (os.getenv("TELEGRAM_SELLER_CHAT_ID") or "").strip()
+    if not sid:
+        print("[chatbot] TELEGRAM_SELLER_CHAT_ID not set — cannot notify seller.")
+        return False
+    try:
+        telegram._call("sendMessage", token, data={"chat_id": sid, "text": text})
+        return True
+    except telegram.TelegramError as exc:
+        print(f"[chatbot] notify seller failed: {exc}")
+        return False
+
+
+def _who(msg: dict) -> str:
+    frm = msg.get("from") or {}
+    uname = frm.get("username")
+    if uname:
+        return f"@{uname}"
+    name = (frm.get("first_name") or "").strip()
+    return f"{name} (id {frm.get('id')})" if name else f"id {frm.get('id')}"
 
 
 # ---------------------------------------------------------------------------
-# Telegram long-polling loop
+# Handle one incoming message
 # ---------------------------------------------------------------------------
-def _token() -> Optional[str]:
-    """Prefer a dedicated customer bot token; otherwise reuse the publisher bot."""
-    tok = (os.getenv("TELEGRAM_CUSTOMER_BOT_TOKEN") or "").strip()
-    if tok:
-        return tok
-    return telegram._config()[0]
-
-
 def _handle_update(token: str, update: dict) -> None:
     # Only answer real chat messages (private DMs / groups). Ignore channel posts
     # so the bot never replies to our own listing posts in the channel.
@@ -219,22 +322,79 @@ def _handle_update(token: str, update: dict) -> None:
     if chat_id is None or not text:
         return
 
-    if text.startswith("/start") or text.startswith("/help"):
-        reply = WELCOME
-    else:
-        db = SessionLocal()
-        try:
-            reply = answer(db, text)
-        except Exception as exc:  # never crash the loop on one bad message
-            reply = "တစ်ခုခုမှားသွားပါတယ် 🙏 ထပ်မံကြိုးစားပေးပါ။"
-            print(f"[chatbot] answer error: {exc}")
-        finally:
-            db.close()
+    low = text.lower()
 
+    # 1) Greetings / help.
+    if low in ("hi", "hello", "mingalaba", "mingala") or text.startswith(("/start", "/help")):
+        _send_text(token, chat_id, WELCOME)
+        return
+
+    db = SessionLocal()
     try:
-        telegram._call("sendMessage", token, data={"chat_id": chat_id, "text": reply})
-    except telegram.TelegramError as exc:
-        print(f"[chatbot] sendMessage failed: {exc}")
+        # 2) Wants to buy -> tell them a human will help, notify the seller.
+        if any(w in low or w in text for w in BUY_WORDS):
+            acc_id = _last_account.get(chat_id)
+            acc_line = f"\nAccount: #{acc_id}" if acc_id else ""
+            _notify_seller(token, f"🛎️ ဝယ်လိုသူ — {_who(msg)}\nMessage: {text}{acc_line}")
+            _send_text(token, chat_id, BUY_REPLY)
+            return
+
+        # 3) Asking for pictures.
+        if any(w in low or w in text for w in PICTURE_WORDS):
+            acc = None
+            if _tokens(text):                       # named a skin in the same message
+                matches = _find_by_keywords(db, text)
+                acc = matches[0] if matches else None
+                if not acc:
+                    _send_text(token, chat_id, NOT_FOUND)
+                    return
+            else:                                   # "send pictures" of the last shown
+                last = _last_account.get(chat_id)
+                cand = db.get(models.Account, last) if last else None
+                acc = cand if _is_sellable(cand) else None
+            if not acc:
+                _send_text(token, chat_id, ASK_WHICH)
+                return
+            _last_account[chat_id] = acc.id
+            paths = _account_photo_paths(db, acc.id)
+            if not paths:
+                _send_text(token, chat_id, NO_PHOTOS)
+                return
+            price = _price(acc)
+            caption = f'📸 {acc.title or "MLBB account"}' + (f" — {price} {acc.currency or 'MMK'}" if price else "")
+            _send_photos(token, chat_id, paths, caption)
+            return
+
+        # 4) Otherwise: treat it as a skin/account search.
+        toks = _tokens(text)
+        if not toks:
+            # Nothing we can match and not a clear request -> let a human handle it.
+            _notify_seller(token, f"❓ ဖြေရခက်တဲ့ မေးခွန်း — {_who(msg)}\nMessage: {text}")
+            _send_text(token, chat_id, UNSURE_REPLY)
+            return
+        matches = _find_by_keywords(db, text)
+        if not matches:
+            _send_text(token, chat_id, NOT_FOUND)     # do NOT list other accounts
+            return
+        acc = matches[0]
+        _last_account[chat_id] = acc.id
+        _send_text(token, chat_id, _found_reply(db, acc, text))
+    except Exception as exc:  # never crash the loop on one bad message
+        print(f"[chatbot] handler error: {exc}")
+        _send_text(token, chat_id, "တစ်ခုခုမှားသွားပါတယ် 🙏 ထပ်မံကြိုးစားပေးပါ။")
+    finally:
+        db.close()
+
+
+# ---------------------------------------------------------------------------
+# Long-polling loop
+# ---------------------------------------------------------------------------
+def _token() -> Optional[str]:
+    """Prefer a dedicated customer bot token; otherwise reuse the publisher bot."""
+    tok = (os.getenv("TELEGRAM_CUSTOMER_BOT_TOKEN") or "").strip()
+    if tok:
+        return tok
+    return telegram._config()[0]
 
 
 def run() -> None:
@@ -244,7 +404,7 @@ def run() -> None:
             "No bot token. Set TELEGRAM_BOT_TOKEN (or TELEGRAM_CUSTOMER_BOT_TOKEN) "
             "in backend/.env, then run again."
         )
-    print("Customer chatbot running (long-polling Telegram). Press Ctrl+C to stop.")
+    print("Customer chatbot running (long-polling Telegram). Press Ctrl+C to stop.", flush=True)
     offset: Optional[int] = None
     while True:
         try:

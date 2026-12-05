@@ -170,15 +170,21 @@ and `TELEGRAM_CHAT_ID` in `backend/.env` and restart the backend.
 > It must never show Reserved or Sold accounts as Available.
 
 - [x] 9.1 Connect a chatbot to Telegram (customer side) ✅ (`backend/app/chatbot.py`, long-polls `getUpdates` — no webhook/public URL needed; reuses `@mlbbselling_bot`, or set `TELEGRAM_CUSTOMER_BOT_TOKEN` for a dedicated bot)
-- [x] 9.2 Function A — Stock check: "Do you have accounts?" → list Available ✅
-- [x] 9.3 Function B — Account info: "Which account has most Collector skins?" ✅
-- [x] 9.4 Function C — Recommend: "Mythic rank with many skins" → filter and suggest ✅
-  - *(9.2–9.4 are answered together: Python builds a real-data block of the Available accounts — including per-account tier counts (Collector/Legend/Collab…) and notable skins — and Gemini phrases the Burmese reply from ONLY that block.)*
-- [x] 9.5 Make sure answers use only live database data ✅ (the LLM only ever sees the real rows; with no Gemini key it falls back to a plain built-in summary of the same rows)
-- [x] 9.6 Block Reserved/Sold accounts from showing as Available ✅ (`available_accounts()` filters `status = 'Available'` AND not a draft — Reserved/Sold/draft rows never leave the backend)
+- [x] 9.2 Keyword/skin search: "Paquito KOF ပါတဲ့ account ရှိလား?" → if an Available account has it, confirm + show THAT one account ✅
+- [x] 9.3 Send pictures on request: "ပုံ"/"picture" → send ALL of that account's screenshots ✅
+- [x] 9.4 If it does NOT exist → say so politely and do **NOT** push/list the other available accounts ✅
+- [x] 9.5 Wants to buy, or bot unsure how to answer → notify the **seller (human)** and tell the customer a human will help ✅ (`TELEGRAM_SELLER_CHAT_ID`)
+- [x] 9.6 Make sure answers use only live DB data AND never show Reserved/Sold/draft ✅ (`available_accounts()` filters `status = 'Available'` AND not a draft — those rows never reach the AI or the customer)
 
-**Done when:** A customer asks a question → bot answers with real Available accounts only. ✅
-**Run it:** from `backend/`, `python -m app.chatbot` (needs the DB running and `TELEGRAM_BOT_TOKEN` in `.env`).
+**How it works:** Python matches the query terms against each Available account's
+owned skins (hero/name/badge), so "Paquito KOF" finds the right account. Gemini
+phrases the Burmese reply for the ONE matched account (template fallback, no key).
+It never lists the inventory — it only answers about the account the customer named.
+
+**Done when:** A customer asks for a skin → bot shows the matching account (and its
+pictures on request), or says we don't have it — without pushing other accounts. ✅
+**Run it:** from `backend/`, `python -m app.chatbot` (needs the DB running and
+`TELEGRAM_BOT_TOKEN` in `.env`; set `TELEGRAM_SELLER_CHAT_ID` to get buy/help alerts).
 
 ---
 
@@ -194,6 +200,29 @@ and `TELEGRAM_CHAT_ID` in `backend/.env` and restart the backend.
 
 ---
 
+## PHASE 11 — Make it a real multi-user product (planned)
+
+> Turn the single-seller tool into a SaaS many sellers can sign up for and use
+> with their OWN Telegram bot and channel. Requested after Phase 9.
+
+- [ ] 11.1 **Per-user data isolation** — every account/skin/listing belongs to the
+      logged-in seller; a seller can only see and manage their OWN data (scope all
+      reads/writes by `seller_id`, not just writes).
+- [ ] 11.2 **Bring-your-own bot** — a settings box where each seller pastes their
+      own `TELEGRAM_BOT_TOKEN` + channel id (stored per user, used for that
+      seller's publishing and chatbot). Run the chatbot per seller.
+- [ ] 11.3 **Onboarding guide in the app** — simple step-by-step: create a bot with
+      @BotFather, add it to your channel as admin, paste the token. So a
+      non-technical seller can follow it alone.
+- [ ] 11.4 **Full UI redesign** — colored/dark background (no plain white),
+      beautiful and aesthetic, gaming + futuristic vibe, across the whole app.
+
+**Done when:** A new seller can sign up, connect their own bot + channel by
+following the in-app guide, and manage only their own accounts — on a polished,
+gaming-styled UI.
+
+---
+
 ## Progress Tracker (Phase Level)
 
 - [ ] Phase 0 — Tools & Setup
@@ -205,8 +234,9 @@ and `TELEGRAM_CHAT_ID` in `backend/.env` and restart the backend.
 - [x] Phase 6 — Read Skins, Recall & Rank (OCR + catalog) ✅
 - [x] Phase 7 — AI Listing Generator ✅
 - [x] Phase 8 — Telegram Posting ✅ (direct from backend, no n8n)
-- [x] Phase 9 — Customer Chatbot ✅ (grounded on live DB, Available-only)
+- [x] Phase 9 — Customer Chatbot ✅ (keyword/skin search, pictures, seller alerts, Available-only)
 - [ ] Phase 10 — Docker, CI/CD, Monitoring, Deploy
+- [ ] Phase 11 — Multi-user product (per-user data, bring-your-own bot, onboarding guide, UI redesign)
 
 ---
 

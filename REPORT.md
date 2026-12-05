@@ -799,6 +799,42 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Phase 9 refinement — keyword/skin search, pictures, seller alerts
+- **Date:** 2026-12-06
+- **What changed (seller's request):** the bot should behave like a real shop
+  assistant, not a catalog:
+  - The customer asks for a **skin by keyword** ("Paquito KOF ပါတဲ့ account
+    ရှိလား?"). If an Available account has it → confirm and show **that one**
+    account. If they then say **"ပုံ"** → send **all** of that account's photos.
+  - If no account has that skin → say so politely and **do NOT list / push** the
+    other available accounts.
+  - If the customer wants to **buy**, or the bot is **unsure** how to answer →
+    notify the **seller (human)** and tell the customer a person will help.
+- **How it works now:** Python tokenises the message and matches the terms against
+  each Available account's owned skins (hero / skin name / badge), so Burmese
+  sentences still resolve the English skin term (e.g. "...KOF..." → `kof`). Gemini
+  phrases the reply for the ONE matched account (told never to mention another
+  account); a template is the fallback. Pictures are sent straight to the
+  customer's chat as photo albums (`sendMediaGroup`, batches of 10). The bot
+  remembers the last account per chat, so "ပုံ" after a search knows which one.
+- **Files/Tools used:** rewrote `backend/app/chatbot.py` — `_find_by_keywords()`,
+  `_found_reply()`, `_account_photo_paths()` / `_send_photos()`, `_notify_seller()`,
+  and an intent router (buy → picture → search). New env vars documented in
+  `backend/.env.example`: `TELEGRAM_CUSTOMER_BOT_TOKEN` (optional separate bot) and
+  `TELEGRAM_SELLER_CHAT_ID` (where buy/help alerts go — message @userinfobot to
+  get your id).
+- **Result:** ✅ Tested on the live DB: "Paquito KOF" / "Aamon Soul Vessel" both
+  resolved to the right account; a non-existent skin returned a clean "we don't
+  have it" with no inventory pushed; a Burmese sentence correctly yielded the skin
+  term; the matched account had 7 photos ready to send; the Gemini reply described
+  only that one account and invited "ပုံ".
+- **Note:** seller alerts need `TELEGRAM_SELLER_CHAT_ID` set; without it the
+  customer still gets the "a human will help" reply but no alert is delivered
+  (logged). Next up is **Phase 11** (multi-user, bring-your-own bot + onboarding,
+  UI redesign) — see STEPS.md.
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |
