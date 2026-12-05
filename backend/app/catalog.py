@@ -22,6 +22,12 @@ from typing import Dict, List, Optional
 DATA_DIR = Path(__file__).resolve().parent / "data"
 SKINS_CSV = DATA_DIR / "skins_catalog.csv"
 RECALL_CSV = DATA_DIR / "recall_effects.csv"
+# Second, independent skin source: parsed from the reference PDF
+# (scripts/ingest_reference_pdf.py). Columns: hero, skin, tag — where `tag` is a
+# single tier OR collaboration/event label (e.g. 'Collector', 'KOF', 'Zenith').
+# Used only as a FALLBACK when the OCR badge was unclear and the main CSV did not
+# know the skin either.
+REFERENCE_CSV = DATA_DIR / "skins_reference.csv"
 
 # How close an OCR name must be to a catalog name to count as a match (0..1).
 MATCH_CUTOFF = 0.84
@@ -30,6 +36,40 @@ MATCH_CUTOFF = 0.84
 def _norm(text: str) -> str:
     """Lowercase, keep only letters/numbers, so matching is forgiving."""
     return re.sub(r"[^a-z0-9]", "", (text or "").lower())
+
+
+def _canon_tier(skin_tier: str) -> Optional[str]:
+    """
+    Reduce the catalog's verbose tier label to the canonical tier word.
+    The catalog writes tiers like 'Supreme (Legend)', 'Deluxe (Epic)',
+    'Exquisite (Collector)', 'Common (Basic)', 'Exceptional (Special)'. We keep
+    the word in the brackets when present ('Legend', 'Epic', 'Collector',
+    'Special', ...), otherwise the label itself ('Grand', 'Lucky Box').
+    """
+    s = (skin_tier or "").strip()
+    if not s:
+        return None
+    m = re.search(r"\(([^)]+)\)", s)
+    return (m.group(1).strip() if m else s) or None
+
+
+def _clean_series(value: str) -> Optional[str]:
+    """The collaboration/event column uses the literal 'None' for 'no collab'."""
+    s = (value or "").strip()
+    if not s or s.lower() == "none":
+        return None
+    return s
+
+
+def _strip_variant(name: str) -> str:
+    """
+    Remove the in-game variant/outfit suffix the collection screen adds, so an
+    OCR-read name like 'Guile (Outfit 2)' or 'Ryu (Elite)' still matches the
+    catalog's 'Guile' / 'Ryu'. Collab/outfit skins share the base skin name.
+    """
+    s = re.sub(r"\(.*?\)", " ", name or "")          # drop "(Outfit 2)", "(Elite)"
+    s = re.sub(r"\s*-\s*(outfit|skin)\s*\d*$", " ", s, flags=re.IGNORECASE)
+    return s.strip()
 
 
 def _read_csv(path: Path) -> List[dict]:
@@ -45,17 +85,27 @@ def _read_csv(path: Path) -> List[dict]:
 
 @lru_cache(maxsize=1)
 def load_skins() -> List[dict]:
-    """All catalog skins: [{skin_name, hero, rarity, norm}]."""
+    """
+    All catalog skins: [{skin_name, hero, rarity, series, norm}].
+
+    The CSV columns are:
+      hero_name, skin_name, skin_tier, skin_collaboration_event_name
+    We normalise the verbose tier ('Supreme (Legend)' -> 'Legend') and drop the
+    literal 'None' from the collaboration/event column.
+    """
     out = []
     for r in _read_csv(SKINS_CSV):
-        name = r.get("skin_name") or ""
+        name = (r.get("skin_name") or "").strip()
         if not name or name.startswith("#"):
             continue
         out.append(
             {
                 "skin_name": name,
-                "hero": r.get("hero") or None,
-                "rarity": r.get("rarity") or None,
+                "hero": (r.get("hero_name") or "").strip() or None,
+                "rarity": _canon_tier(r.get("skin_tier")),
+                # collab/event line, e.g. 'MLBB x The King of Fighters (KOF)',
+                # 'Soul Vessels', 'Neobeasts', 'Zenith' (None when absent).
+                "series": _clean_series(r.get("skin_collaboration_event_name")),
                 "norm": _norm(name),
             }
         )
@@ -107,7 +157,46 @@ def match_skin(name: str, hero: Optional[str] = None) -> Optional[dict]:
             pool = same_hero
 
     by_norm = {s["norm"]: s for s in pool}
-    best = difflib.get_close_matches(_norm(name), list(by_norm.keys()), n=1, cutoff=MATCH_CUTOFF)
+    target = _norm(_strip_variant(name))
+    best = difflib.get_close_matches(target, list(by_norm.keys()), n=1, cutoff=MATCH_CUTOFF)
+    return by_norm[best[0]] if best else None
+
+
+@lru_cache(maxsize=1)
+def load_reference() -> List[dict]:
+    """The PDF-derived reference: [{skin_name, hero, tag, norm}]. `tag` is one
+    tier OR collaboration/event label (e.g. 'Collector', 'KOF', 'Zenith')."""
+    out = []
+    for r in _read_csv(REFERENCE_CSV):
+        name = (r.get("skin") or "").strip()
+        if not name or name.startswith("#"):
+            continue
+        out.append(
+            {
+                "skin_name": name,
+                "hero": (r.get("hero") or "").strip() or None,
+                "tag": (r.get("tag") or "").strip() or None,
+                "norm": _norm(name),
+            }
+        )
+    return out
+
+
+def match_reference(name: str, hero: Optional[str] = None) -> Optional[dict]:
+    """Best match for an OCR-read name in the PDF reference (fallback source).
+    If `hero` is given, we only look at that hero's skins. Returns the row
+    ({skin_name, hero, tag, ...}) or None."""
+    ref = load_reference()
+    if not ref:
+        return None
+    pool = ref
+    if hero is not None:
+        same_hero = [s for s in ref if _norm(s["hero"] or "") == _norm(hero)]
+        if same_hero:
+            pool = same_hero
+    by_norm = {s["norm"]: s for s in pool}
+    target = _norm(_strip_variant(name))
+    best = difflib.get_close_matches(target, list(by_norm.keys()), n=1, cutoff=MATCH_CUTOFF)
     return by_norm[best[0]] if best else None
 
 
@@ -117,7 +206,8 @@ def match_recall(name: str) -> Optional[dict]:
     if not effects:
         return None
     by_norm = {e["norm"]: e for e in effects}
-    best = difflib.get_close_matches(_norm(name), list(by_norm.keys()), n=1, cutoff=MATCH_CUTOFF)
+    target = _norm(_strip_variant(name))
+    best = difflib.get_close_matches(target, list(by_norm.keys()), n=1, cutoff=MATCH_CUTOFF)
     return by_norm[best[0]] if best else None
 
 

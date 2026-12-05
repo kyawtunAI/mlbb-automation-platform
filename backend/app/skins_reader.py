@@ -15,6 +15,7 @@ then reviews and saves.
 """
 
 import re
+import difflib
 from functools import lru_cache
 from pathlib import Path
 from typing import List, Dict, Optional
@@ -27,6 +28,9 @@ DATA_DIR = Path(__file__).resolve().parent / "data"
 MAX_VERTICAL_GAP = 140   # skin name is just above the hero name
 MIN_VERTICAL_GAP = 4
 X_TOLERANCE = 170        # same card column (cards are ~560px wide)
+
+# An anniversary token printed as part of a badge, e.g. '10th', '5th'.
+_ANNIV_RE = re.compile(r"^\d{1,2}(st|nd|rd|th)$", re.IGNORECASE)
 
 # A skin is OWNED only when its hero name is BRIGHT. Not-owned skins show a
 # greyed-out (dim) hero name. Bright hero names measure ~200+, grey ones ~120.
@@ -69,6 +73,23 @@ def load_badges() -> Dict[str, str]:
     return _load_set("skin_badges.txt")
 
 
+# How close a garbled badge must be to a known one to count (0..1). OCR mangles
+# collab banners ('STREETFIGHTER' -> 'SYREETEIGHTER' ~0.85), while skin names
+# score <=0.5 against every badge, so 0.7 separates them cleanly.
+BADGE_FUZZY_CUTOFF = 0.70
+
+
+def _fuzzy_badge(key: str, badges: Dict[str, str], badge_norms: List[str]) -> Optional[str]:
+    """Return the clean badge label for an OCR word, allowing for OCR garble.
+    Exact match first, then a close fuzzy match. None if it is not a badge."""
+    if not key:
+        return None
+    if key in badges:
+        return badges[key]
+    m = difflib.get_close_matches(key, badge_norms, n=1, cutoff=BADGE_FUZZY_CUTOFF)
+    return badges[m[0]] if m else None
+
+
 def read_skins(image_path: str) -> List[Dict]:
     """
     Read the (skin_name, hero_name, rarity) list from one collection screenshot.
@@ -81,6 +102,7 @@ def read_skins(image_path: str) -> List[Dict]:
     heroes = dict(load_heroes())
     heroes.update(catalog.heroes_from_catalog())
     badges = load_badges()
+    badge_norms = list(badges.keys())
     items = ocr.read_text_items(image_path, with_brightness=True)
 
     # Tag each OCR item.
@@ -112,25 +134,47 @@ def read_skins(image_path: str) -> List[Dict]:
         if skin is None:
             continue
 
-        # Find the rarity badge for this card. The badge sits at the TOP of the
-        # card and the skin name at the BOTTOM, so it can be most of a card
-        # height above the name — search a wider window, same column.
-        badge = _nearest_above(
-            items, skin,
-            reject=lambda it: not it["is_badge"],
-            max_gap=480,
-        )
-        rarity = badges[badge["key"]] if badge else None
+        # Read the badge banner at the TOP of the card. The badge is the exact
+        # tier/collab printed there, and is often TWO stacked lines, e.g.
+        # "COLLECTOR" over "TITANS", or "COLLECTOR" over "10th". The skin name is
+        # at the bottom, so the badge can be most of a card height above it —
+        # collect every badge-like line in this card's column, above the name.
+        # OCR often garbles collab banners ("STREETFIGHTER" -> "SYREETEIGHTER"),
+        # so we fuzzy-match each line to the known badges, and also keep an
+        # anniversary token like "10th". Non-badge garble is ignored.
+        cands = []  # (cy, label)
+        for it in items:
+            if it["is_hero"] or it["is_ui"]:
+                continue
+            gap = skin["cy"] - it["cy"]                        # positive => above
+            if gap < MIN_VERTICAL_GAP or gap > 480:
+                continue
+            if abs(it["cx"] - skin["cx"]) > X_TOLERANCE:       # same card column
+                continue
+            lab = _fuzzy_badge(it["key"], badges, badge_norms)
+            if not lab and _ANNIV_RE.match((it["text"] or "").strip()):
+                lab = (it["text"] or "").strip()
+            if lab:
+                cands.append((it["cy"], lab))
+        cands.sort(key=lambda c: c[0])                         # top line first
+        parts, bseen = [], set()
+        for _, lab in cands:
+            k = _norm(lab)
+            if k and k not in bseen:
+                bseen.add(k)
+                parts.append(lab)
+        rarity = " ".join(parts) or None
 
         skin_name = skin["text"].strip()
         hero_name = heroes[hero["key"]]
 
-        # If the catalog knows this skin, use its EXACT name + rarity
-        # (fixes small OCR spelling mistakes). Otherwise keep what we read.
+        # The badge read off the card IS the tier/collab, and the ONLY source for
+        # it. The catalog is used ONLY to fix OCR spelling of the skin NAME —
+        # never to supply a tier. If no badge could be read, rarity stays blank
+        # so the seller verifies it; we never guess a tier from the catalog.
         match = catalog.match_skin(skin_name, hero_name)
         if match:
-            skin_name = match["skin_name"]
-            rarity = match["rarity"] or rarity
+            skin_name = match["skin_name"]          # correct the NAME only
 
         dedupe_key = (_norm(skin_name), hero["key"])
         if dedupe_key in seen:

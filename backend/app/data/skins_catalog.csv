@@ -1,1250 +1,1016 @@
-skin_name,hero,rarity,series
-Bloody Beast,Balmond,Basic (Default),
-Power Source,Balmond,Elite,
-Ghoul's Fury,Balmond,Special,
-Savage Hunter,Balmond,Special,
-God of Mountains,Balmond,Collector,Collector
-Savage Pointguard,Balmond,Special,
-Bioroid,Balmond,Starlight,
-Infernal Warlord,Balmond,Epic,
-Razor Edge,Balmond,Special/Event,
-Ironhide Berserker,Balmond,Seasonal,
-Mighty Pointguard,Balmond,Painted,
-Brimstone Berserker,Balmond,Painted,
-Wandering Sword,Saber,Basic (Default),
-Golden Flash,Saber,Elite,
-Force Warrior,Saber,Starlight,
-Codename - Storm,Saber,Legend,Legend
-Fullmetal Ronin,Saber,Special,
-S.A.B.E.R. Regulator,Saber,Epic,S.A.B.E.R.
-Onimaru,Saber,Special/Event,
-Silver Edge,Saber,Special/Event,
-Iron Hound,Saber,Starlight,
-Steel of Hound,Saber,Painted,
-Moonlight Archer,Miya,Special,
-Green Flash,Miya,Elite,
-Burning Bush,Miya,Seasonal,
-Modena Butterfly,Miya,Legend,Legend
-Captain Thorns,Miya,Special/Event,
-Honor,Miya,Special/Event,
-Saint Bow,Miya,Special/Event,
-Energy Gunner,Layla,Basic (Default),
-Green Flash,Layla,Elite,
-Bunny Babe,Layla,Starlight,
-Cannon and Roses,Layla,Special/Event,
-Blue Spectre,Layla,Special/Event,
-Classic Malefic Gunner,Layla,Special/Event,
-S.A.B.E.R. Breacher,Layla,Epic,S.A.B.E.R.
-Blazing Gun,Layla,Epic,
-Miss Hikari,Layla,Special/Event,
-Twilight Waltz,Layla,Starlight,
-Paranormal Operative,Layla,Collector,Collector
-The Beacon,Layla,Special/Event,
-Prismatic Rhythm,Layla,Collector,Collector
-Midnight Waltz,Layla,Painted,
-Sunset Waltz,Layla,Painted,
-Queen of Blood,Alice,Special,
-Spirit Woman,Alice,Special,
-Wizardry Teacher,Alice,Special/Event,
-Divine Owl,Alice,Special,
-Steam Glider,Alice,Starlight,
-Jade Empress,Alice,Seasonal,
-Darknet Temptress,Alice,Special/Event,
-Divine Phoenix,Alice,Painted,
-Sweet Leonin,Nana,Basic (Default),
-Clockwork Maid,Nana,Special,
-Graveyard Party,Nana,Seasonal,
-Slumber Party,Nana,Special,
-Wind Fairy,Nana,Special/Event,
-Mecha Baby,Nana,Epic,
-Sundress,Nana,Special,
-Aqua Pura,Nana,Collector,Collector
-Cyclone Clash,Nana,Starlight,
-Mistbender Nana,Nana,Epic,Mistbenders
-Stardust Dreamer,Nana,Special/Event,
-Warrior of Dawn,Tigreal,Basic (Default),
-Dark Guardian,Tigreal,Special,
-Fallen Guard,Tigreal,Special,
-Wyrmslayer,Tigreal,Seasonal,
-Lightborn - Defender,Tigreal,Epic,Lightborn
-Steel Guardian,Tigreal,Special/Event,
-Gold Baron,Tigreal,Special,
-Galactic Marshal,Tigreal,Starlight,
-Pasha of Justice,Tigreal,Special,
-Celestial General,Tigreal,Collector,Collector
-Fallen Dominator,Tigreal,Painted,
-Demon Hunter,Alucard,Special,
-Lone Hero,Alucard,Elite,
-Fiery Inferno,Alucard,Seasonal,
-Child of the Fall,Alucard,Special/Event,
-Viscount,Alucard,Starlight,
-Romantic Fantasy,Alucard,Special/Event,
-Obsidian Blade,Alucard,Legend,Legend
-Empire Agent,Alucard,Special/Event,
-Lightborn - Striker,Alucard,Epic,Lightborn
-Obi-Wan Kenobi,Alucard,Grand,MLBB x Star Wars
-Demon's Bane,Alucard,Special/Event,
-Shadow Blade,Karina,Special,
-Phantom Blade,Karina,Special,
-Christmas Carnival,Karina,Special/Event,
-Black Pearl,Karina,Starlight,
-Spider Lily,Karina,Special,
-Doom Duelist,Karina,Special/Event,
-Leona,Karina,Grand,MLBB x The King of Fighters
-Gemini - Halo,Karina,Epic,Zodiac
-Blood Moon,Karina,Special/Event,
-Keyforged Champion,Karina,Special/Event,
-Spider Lily - Winter,Karina,Painted,
-Spider Lily - Autumn,Karina,Painted,
-Panda Warrior,Akai,Special,
-Summer Party,Akai,Special,
-Monk,Akai,Special,
-Akazonae Samurai,Akai,Starlight,
-Imperial Assassin,Akai,Special/Event,
-Stream Recluse,Akai,Special/Event,
-Street Enforcer,Akai,Seasonal,
-Kung Fu Panda,Akai,Grand,MLBB x Kung Fu Panda
-Pumpkin Brawler,Akai,Special,
-Marvelous Maestro,Akai,Special/Event,
-Kung Fu Monk,Akai,Painted,
-Frozen Warrior,Franco,Special,
-Masterchef,Franco,Special,
-Apocalypse,Franco,Starlight,
-Locomotive,Franco,Seasonal,
-Wheatfield Nightmare,Franco,Special,
-Valhalla Ruler,Franco,Special/Event,
-Blazing Axe,Franco,Epic,
-Bone Crusher,Franco,Special/Event,
-King of Hell,Franco,Legend,Legend
-Quantum Vanguard,Franco,Special,
-Captain of the Lost,Franco,Special/Event,
-Luminous Nightmare,Franco,Painted,
-Frozen King,Bane,Basic (Default),
-Castle Master,Bane,Special/Event,
-Deep Sea Monster,Bane,Elite,
-Warlord,Bane,Seasonal,
-Underworld Outlaw,Bane,Special/Event,
-Soul Defiler,Bane,Epic,
-Lord of Scalding Seas,Bane,Starlight,
-Mr. Krabs,Bane,Grand,MLBB x SpongeBob SquarePants
-Lord of Nether Fire,Bane,Painted,
-The Protector,Bruno,Special,
-Vanguard Elite,Bruno,Special,
-Best DJ,Bruno,Special,
-Street Football,Bruno,Special,
-The Falcon,Bruno,Special,
-Firebolt,Bruno,Special/Event,
-Street Hype,Bruno,Starlight,
-Halo Striker,Bruno,Grand,MLBB x Neymar Jr
-Neymar Jr,Bruno,Grand,MLBB x Neymar Jr
-The Purifier,Bruno,Collector,Collector
-Tropical DJ,Bruno,Painted,
-Urban Hype,Bruno,Painted,
-West Justice,Clint,Special,
-Sun n Sand,Clint,Special,
-Guns and Roses,Clint,Special/Event,
-Rock and Roll,Clint,Starlight,
-Badminton Champion,Clint,Special,
-Witch Hunter,Clint,Seasonal,
-Shadow Omen,Clint,Special/Event,
-Operator CL,Clint,Starlight,
-Crimson Blast,Clint,Special/Event,
-Captain of the Reefs,Clint,Epic,
-Scarlet Musketeer,Clint,Elite,
-Dragon's Maw,Clint,Special/Event,
-Full Smash,Clint,Painted,
-Wings of Holiness,Rafaela,Basic (Default),
-Fertility Goddess,Rafaela,Special,
-Flower Fairy,Rafaela,Epic,
-Biomedic,Rafaela,Special/Event,
-S.A.B.E.R. Savior,Rafaela,Epic,S.A.B.E.R.
-Star Chaser,Rafaela,Seasonal,
-Angelic Sonata,Rafaela,Special/Event,
-Seraphic Selfie,Rafaela,Special/Event,
-Bloom of Abundance,Rafaela,Special/Event,
-Lightning Weaver,Eudora,,
-Flame Red Lips,Eudora,Elite,
-Christmas Carnival,Eudora,Special/Event,
-Emerald Enchantress,Eudora,Special/Event,
-Vivo Selfie Goddess,Eudora,Special,
-Countess Scarlet,Eudora,Seasonal,
-Cosmic Voyage,Eudora,Starlight,
-Atomic Pop Eudora,Eudora,Epic,Atomic Pop
-Midnight's Allure,Eudora,Special/Event,
-Photogenic,Eudora,Painted,
-Spear of Dragon,Zilong,,
-Elite Warrior,Zilong,Special,
-Glorious General,Zilong,Epic,
-Eastern Warrior,Zilong,Starlight,
-Blazing Lancer,Zilong,Special,
-Changbanpo Commander,Zilong,Special/Event,
-Christmas Carnival,Zilong,Special/Event,
-Loyal Spear,Zilong,Special/Event,
-Summer Waves,Zilong,Special/Event,
-Empyrean Paladin,Zilong,Collector,Collector
-Storm Rider,Zilong,Special/Event,
-Dragon of Prosperity,Zilong,Special/Event,
-Ascendant of Flame,Zilong,Epic,
-Argenta Warrior,Zilong,Painted,
-Dragon Warrior,Zilong,Painted,
-Blade Dancer,Fanny,Basic (Default),
-Campus Youth,Fanny,Special,
-Punk Princess,Fanny,Seasonal,
-Skylark,Fanny,Special/Event,
-Royal Cavalry,Fanny,Starlight,
-Lifeguard,Fanny,Special,
-Lightborn - Ranger,Fanny,Epic,Lightborn
-Christmas Carnival,Fanny,Special/Event,
-Imperial Warrior,Fanny,Special/Event,
-Blade of Kibou,Fanny,Special/Event,
-Heart Afloat,Fanny,Special/Event,
-Mikasa,Fanny,Grand,MLBB x Attack on Titan
-P.ACE Fanny,Fanny,Special/Event,
-Son of Minos,Minotaur,Special,
-Bursting Yama,Minotaur,Special,
-Orbiter,Minotaur,Seasonal,
-Sacred Hammer,Minotaur,Special,
-Taurus,Minotaur,Epic,Zodiac
-Dreadnought,Minotaur,Special/Event,
-Nether Overseer,Minotaur,Epic,
-Hammer of Despair,Minotaur,Painted,
-Steel Elf,Lolita,Special,
-Soldier in Training,Lolita,Special,
-Impish Trickster,Lolita,Special,
-Lion Dance,Lolita,Special/Event,
-Special Op,Lolita,Special/Event,
-Genki Slam,Lolita,Special,
-Starwatcher,Lolita,,
-Astro Mallet,Lolita,Special/Event,
-Angelic Fan,Lolita,Special/Event,
-Pumpkin Smash,Lolita,Painted,
-Radiant Fan,Lolita,Painted,
-Crimson Shadow,Hayabusa,Special,
-Spacetime Shadow,Hayabusa,Elite,
-Future Enforcer,Hayabusa,Special,
-Sushi Master,Hayabusa,Special,
-Experiment 21,Hayabusa,Starlight,
-Shadow of Obscurity,Hayabusa,Special/Event,
-Biological Weapon,Hayabusa,Starlight,
-Shura,Hayabusa,Special/Event,
-Techie Ninja,Hayabusa,Special/Event,
-Exorcist Hayabusa,Hayabusa,Special/Event,
-Kakashi Hatake,Hayabusa,Grand,MLBB x Naruto Shippuden
-Kitsune's Shadow,Hayabusa,Starlight,
-Future Enforcer - Iron,Hayabusa,Painted,
-Sushi Master - Purple,Hayabusa,Painted,
-Kitsune's Blade,Hayabusa,Painted,
-Kitsune's Phantom,Hayabusa,Painted,
-Valkyrie,Freya,Special,
-Dark Rose,Freya,Elite,
-Dragon Hunter,Freya,Starlight,
-Beach Sweetheart,Freya,Special,
-War Angel,Freya,Special/Event,
-Gladiator,Freya,Special,
-Christmas Carnival,Freya,Special/Event,
-Raven Shogun,Freya,Epic,
-S.A.B.E.R. Manhunter,Freya,Epic,S.A.B.E.R.
-Galactic Vanquisher,Freya,Legend,Legend
-Spartan Spirit,Freya,Painted,
-Professor of the Mystics,Gord,Basic (Default),
-Professor of Hell,Gord,Elite,
-Christmas Carnival,Gord,Special/Event,
-Conqueror,Gord,Legend,Legend
-No.1 Controller,Gord,Starlight,
-New Baron,Gord,Seasonal,
-Cyber Hacker,Gord,Epic,
-Imperator Vitalis,Gord,Starlight,
-Imperator Silas,Gord,Painted,
-Imperator Stellaris,Gord,Painted,
-Bright Claw,Natalia,Special,
-Glass Blade,Natalia,Elite,
-Phantom Dancer,Natalia,Starlight,
-Deadly Mamba,Natalia,Special/Event,
-Midnight Raven,Natalia,Special,
-Grim Strangler,Natalia,Special/Event,
-Cyber Spectre,Natalia,Special,
-Warrioress Paragon,Natalia,Collector,Collector
-Soul Huntress,Natalia,Epic,
-Rogue Mamba,Natalia,Painted,
-Crimson Raven,Natalia,Painted,
-Onmyouji Master,Kagura,Special,
-Flower Season,Kagura,Elite,
-Cherry Witch,Kagura,Special,
-Summer Festival,Kagura,Special,
-Dragon Maiden,Kagura,Special/Event,
-Rainy Walk,Kagura,Starlight,
-Water Lily,Kagura,Starlight,
-Exorcist Kagura,Kagura,Special/Event,
-Beyond the Clouds Kagura,Kagura,Special/Event,
-Jade Blossom,Kagura,Special/Event,
-Lady Parasol,Kagura,Special/Event,
-Amethyst Wizard,Kagura,Painted,
-Pink Summer Festival,Kagura,Painted,
-Kung Fu Boy,Chou,,
-Hip-hop Boy,Chou,Elite,
-Dragon Boy,Chou,Special/Event,
-King of Muay Thai,Chou,Special,
-Furious Tiger,Chou,Special,
-Iori Yagami,Chou,Grand,MLBB x The King of Fighters
-Go Ballistic,Chou,Starlight,
-Thunderfist,Chou,Special/Event,
-S.T.U.N. Chou,Chou,Epic,S.T.U.N.
-Dragon Shiryu,Chou,Grand,MLBB x Saint Seiya
-Libra Shiryu,Chou,Grand,MLBB x Saint Seiya
-Ken Masters,Chou,Grand,MLBB x Street Fighter
-ECHO,Chou,Special/Event,
-Starforger's Glory,Chou,Special/Event,
-Undefeated Champion,Chou,Painted,
-Red Tiger,Chou,Painted,
-Monkey King,Sun,Special,
-Battle Buddha,Sun,Special,
-Rock Star,Sun,Special,
-Street Legend,Sun,,
-Simian Curse,Sun,Starlight,
-Celestial Outlaw,Sun,Special/Event,
-Spring Blessings,Sun,Special/Event,
-Wicked Flames,Sun,Collector,Collector
-Celestial Rebel,Sun,Collector,Collector
-Street King,Sun,Painted,
-Blade of Enmity,Alpha,Special,
-Onimusha Commander,Alpha,Special/Event,
-Fierce Dragon,Alpha,Elite,
-Sea Gladiator,Alpha,Seasonal,
-Crimson Warrior,Alpha,Special/Event,
-General Void,Alpha,Special/Event,
-Star Enforcer,Alpha,Starlight,
-Mecha-King Perseus,Alpha,Collector,Collector
-Revenant of Roses,Alpha,Special/Event,
-Galactic Enforcer,Alpha,Painted,
-Little Red Hood,Ruby,Special,
-Cat Girl,Ruby,Elite,
-Hidden Orchid Butterfly,Ruby,Special,
-Edelweiss,Ruby,Special/Event,
-Lady Zombie,Ruby,Special/Event,
-Pirate Parrot,Ruby,Starlight,
-Prismatic Plume,Ruby,Collector,Collector
-Mecha Maiden,Ruby,Special/Event,
-Soul Reaper,Ruby,Special,
-Crescent Dervish,Ruby,Special/Event,
-Neon Edge,Ruby,Special/Event,
-Powderblue Butterfly,Ruby,Painted,
-Paenlong Legend,Yi Sun-shin,Special,
-Major General,Yi Sun-shin,Elite,
-Apocalypse Agent,Yi Sun-shin,Special,
-Roguish Ranger,Yi Sun-shin,Special,
-Astral Wanderer,Yi Sun-shin,Special/Event,
-Azure Sentry,Yi Sun-shin,Starlight,
-Fleet Warden,Yi Sun-shin,Epic,
-Surging Torrent,Yi Sun-shin,Seasonal,
-Wavebreaker,Yi Sun-shin,Special/Event,
-Tactical Specialist,Yi Sun-shin,Painted,
-Spear of Quiescence,Moskov,Special,
-Spear of Bone Dragon,Moskov,Elite,
-Snake Eye Commander,Moskov,Starlight,
-Yasha,Moskov,Seasonal,
-Javelin Champion,Moskov,Special,
-Twilight Dragon,Moskov,Special/Event,
-Decapitator,Moskov,Special,
-Blood Spear,Moskov,Epic,
-Doom Incarnate,Moskov,Special/Event,
-Violet Spear,Moskov,Starlight,
-Infernal Wrymlord,Moskov,Special/Event,
-Asian Javelin Champion,Moskov,Painted,
-Spear of Dystopia,Moskov,Painted,
-Wild Engine,Johnson,Special,
-Fire Chief,Johnson,Elite,
-S.A.B.E.R. Automata,Johnson,Epic,S.A.B.E.R.
-Jeepney Racer,Johnson,Special,
-Wreck King,Johnson,Special/Event,
-Death Ride,Johnson,,
-Optimus Prime,Johnson,Grand,MLBB x Transformers
-Starblazer,Johnson,Special/Event,
-Sovereign of Realms,Johnson,Legend,Legend
-Pink Jeepney Racer,Johnson,Painted,
-Starsoul Magician,Cyclops,Special,
-Exorcist,Cyclops,Elite,
-Super Adventurer,Cyclops,Special,
-S.A.B.E.R. Enforcer,Cyclops,Epic,S.A.B.E.R.
-Deep Sea Rescuer,Cyclops,Starlight,
-Zombie Bambino,Cyclops,Seasonal,
-Master Yoda,Cyclops,Grand,MLBB x Star Wars
-Straw Doll,Cyclops,Special,
-Yokai Warlock,Cyclops,Collector,Collector
-SpongeBob,Cyclops,Grand,MLBB x SpongeBob SquarePants
-Super Sportsman,Cyclops,Painted,
-Moon Elf King,Estes,Special,
-Holy Priest,Estes,Elite,
-Galaxy Dominator,Estes,Special/Event,
-White Crane,Estes,Seasonal,
-Crow Bishop,Estes,Special,
-Rattan Dragon,Estes,Epic,
-Blacklist International,Estes,Special/Event,
-Arcane Magistrate,Estes,Special/Event,
-SPARKLE Estes,Estes,Epic,SPARKLE
-Red Crow,Estes,Painted,
-Arcane Judicator,Estes,Painted,
-Power of Megalith,Hilda,Basic (Default),
-Power of Wildness,Hilda,Elite,
-Flower of the Wastes,Hilda,Seasonal,
-Sacred Guard,Hilda,,
-Aries,Hilda,Epic,Zodiac
-Bass Craze,Hilda,Special,
-Carmine Craze,Hilda,Painted,
-Maiden of the Glacier,Aurora,Basic (Default),
-Nature's Throne,Aurora,Elite,
-Heartbreak Empress,Aurora,Starlight,
-Foxy Lady,Aurora,Special/Event,
-Aquarius,Aurora,Epic,Zodiac
-Kula Diamond,Aurora,Grand,MLBB x The King of Fighters
-Veil of the Celestials,Aurora,Collector,Collector
-Courageous Blade,Lapu-Lapu,Special,
-Ancestral Blade,Lapu-Lapu,Elite,
-Imperial Champion,Lapu-Lapu,Special,
-Vulcan,Lapu-Lapu,Special/Event,
-Special Force,Lapu-Lapu,Starlight,
-Son of the Wild,Lapu-Lapu,Seasonal,
-Adlaw's Chosen,Lapu-Lapu,Collector,Collector
-Imperial Soldier,Lapu-Lapu,Painted,
-Shimmer of Hope,Vexana,Special,
-Lucent Beacon,Vexana,Elite,
-Sanguine Rose,Vexana,Special/Event,
-Cursed Shackle,Vexana,Seasonal,
-Circus Magician,Vexana,Starlight,
-The Sun Empress,Vexana,Collector,Collector
-Twisted Fairytale,Vexana,Special/Event,
-Twilight Star,Vexana,Special/Event,
-Eternal Vow,Vexana,Epic,
-Dire Wolf Hunter,Roger,Basic (Default),
-Dark Gent,Roger,Elite,
-Dr. Beast,Roger,Special/Event,
-Anubis,Roger,Starlight,
-Phantom Hunter,Roger,Epic,
-Cyborg Werewolf,Roger,Special/Event,
-Phantom Ranger,Roger,Special/Event,
-Fiend Hunter,Roger,Special/Event,
-Grimlock,Roger,Grand,MLBB x Transformers
-Invoker's Restraint,Roger,Special/Event,
-Raging Hunter,Roger,Painted,
-Lost Star,Karrie,Basic (Default),
-Rising Star,Karrie,Elite,
-Bladed Mantis,Karrie,Special,
-Dragon Queen,Karrie,Starlight,
-Jester,Karrie,Special,
-Hawkwatch,Karrie,Special/Event,
-Gill-Girl,Karrie,Special/Event,
-Neon Lightwheel,Karrie,Starlight,
-Wheel of Justice,Karrie,Special/Event,
-Ice Talon,Karrie,Epic,
-Breath of Naraka,Karrie,Special/Event,
-Fool,Karrie,Painted,
-Mighty Legend,Gatotkaca,Special,
-Mighty Guardian,Gatotkaca,Elite,
-Arhat King,Gatotkaca,Special/Event,
-Sentinel,Gatotkaca,Special/Event,
-Spark,Gatotkaca,Special/Event,
-Tide Preserver,Gatotkaca,Epic,
-Nutcracker Monarch,Gatotkaca,Starlight,
-Steeler,Gatotkaca,Painted,
-Nutcracker Earl,Gatotkaca,Painted,
-Nutcracker Duke,Gatotkaca,Painted,
-Mage Genius,Harley,Special,
-Naughty Joker,Harley,Elite,
-Royal Magister,Harley,Starlight,
-Referee,Harley,Special/Event,
-Great Inventor,Harley,Epic,
-V.E.N.O.M. Octopus,Harley,Epic,V.E.N.O.M.
-Dream Caster,Harley,Collector,Collector
-Pulsar Prodigy,Harley,Special/Event,
-Star Magician,Harley,Special/Event,
-Dreaming Koi,Harley,Starlight,
-Rippling Koi,Harley,Painted,
-Glimmering Koi,Harley,Painted,
-Jungle Heart,Irithel,Special,
-Silver Cyclone,Irithel,Elite,
-Hellfire,Irithel,Epic,
-Nightarrow,Irithel,Starlight,
-Sagittarius,Irithel,Epic,Zodiac
-Astral Wanderer,Irithel,Special/Event,
-Monster SP Rider,Irithel,Grand,MLBB x Ducati
-Checkered Knight,Irithel,Starlight,
-Ice Spike,Irithel,Painted,
-Neon Knight,Irithel,Painted,
-Rosy Knight,Irithel,Painted,
-Fortress Titan,Grock,Special,
-Grave Guardian,Grock,Elite,
-Castle Guard,Grock,Special,
-V.E.N.O.M. Monitor Lizard,Grock,Epic,V.E.N.O.M.
-Iceland Golem,Grock,Starlight,
-Codename: Rhino,Grock,Epic,
-Ancient Golem,Grock,Seasonal,
-Wasteland Psycho,Grock,,
-Tremor of the Deep,Grock,Collector,Collector
-Royal Guard,Grock,Painted,
-Dark Angel,Argus,Special,
-Light of Dawn,Argus,Elite,
-Dark Draconic,Argus,Starlight,
-Catastrophe,Argus,Special,
-Darth Vader,Argus,Grand,MLBB x Star Wars
-Winged Nightmare,Argus,Seasonal,
-Raiden Maru,Argus,Collector,Collector
-Malediction,Argus,Painted,
-Swan Princess,Odette,,
-Black Swan,Odette,Elite,
-Christmas Carnival,Odette,Special/Event,
-Mermaid Princess,Odette,Special/Event,
-Butterfly Goddess,Odette,,
-Virgo,Odette,Epic,Zodiac
-Auspicious Charm,Odette,Special/Event,
-Sage of the Currents,Odette,Epic,
-Wisdom of the Stars,Odette,Starlight,
-Song of Devotion,Odette,Collector,Collector
-Butterfly Faerie,Odette,Painted,
-Wisdom of Hearts,Odette,Painted,
-Wisdom of Devotion,Odette,Painted,
-Blade of Roses,Lancelot,Special,
-Masked Knight,Lancelot,Elite,
-Christmas Carnival,Lancelot,Special/Event,
-Royal Matador,Lancelot,Special/Event,
-Dark Earl,Lancelot,Starlight,
-Pisces,Lancelot,Epic,Zodiac
-Floral Knight,Lancelot,Epic,
-Swordmaster,Lancelot,Special/Event,
-Bren Esports,Lancelot,Special/Event,
-Empyrean Flame,Lancelot,Epic,
-Marques of Blades,Lancelot,Special/Event,
-Guardian of the Shrine,Lancelot,Special/Event,
-Blade of Devotion,Lancelot,Collector,Collector
-Timekeeper,Diggie,Special,
-Pigeoneer,Diggie,Elite,
-Constellation,Diggie,Special,
-Circus Clown,Diggie,Special,
-Fairytaler,Diggie,Special/Event,
-Underwood Steward,Diggie,Seasonal,
-Astrologist,Diggie,Painted,
-Grand Warden,Hylos,Special,
-Abyssal Shaman,Hylos,Special,
-Phantom Seer,Hylos,Special,
-Jungle Watcher,Hylos,Seasonal,
-Iron Steed,Hylos,Special/Event,
-Bloodhoof Marauder,Hylos,Special/Event,
-Lord of the Tundra,Hylos,Special/Event,
-The King of Swarms,Zhask,Special,
-Crystallized Predator,Zhask,Elite,
-Bone Flamen,Zhask,Special/Event,
-Cancer,Zhask,Epic,Zodiac
-Extraterrestrial,Zhask,Special,
-Death's Shadow,Zhask,Starlight,
-Terrant Deviant,Zhask,Painted,
-Death's Harbinger,Zhask,Painted,
-Death's Omen,Zhask,Painted,
-Shadowbringer,Helcurt,Special,
-Exoracial Executer,Helcurt,Elite,
-Ice Scythe,Helcurt,Special/Event,
-Evolved Predator,Helcurt,Special,
-Scorpio,Helcurt,Epic,Zodiac
-Dream Prowler,Helcurt,Starlight,
-Kaiju of the Deep,Helcurt,Collector,Collector
-Fatal Stinger,Helcurt,Painted,
-Phantom Prowler,Helcurt,Painted,
-Wings of Vengeance,Pharsa,Special,
-Wings of Heaven,Pharsa,Elite,
-Peafowl's Dance,Pharsa,Special,
-Indigo Aviatrix,Pharsa,Special/Event,
-Enchanting Witch,Pharsa,Seasonal,
-Empress Phoenix,Pharsa,Collector,Collector
-Samba Muse,Pharsa,Special/Event,
-Peony Bloom,Pharsa,Starlight,
-Hierophant,Pharsa,Special/Event,
-Neon Shingetsu,Pharsa,Epic,
-Neobeast Pharsa,Pharsa,Epic,Neobeasts
-Deadly Sniper,Lesley,Special,
-Royal Musketeer,Lesley,Elite,
-General Rosa,Lesley,Special,
-Cheergunner,Lesley,Special,
-Stellaris Ghost,Lesley,Special/Event,
-Dangerous Love,Lesley,Special,
-Angelic Agent,Lesley,Legend,Legend
-Lethal Lady,Lesley,Starlight,
-Falcon Mistress,Lesley,Collector,Collector
-Hawk-eyed Sniper,Lesley,Starlight,
-Deadeye Spectre,Lesley,Special/Event,
-Meowkin Hunter,Lesley,Special/Event,
-Duchess of Tides,Lesley,Special/Event,
-Cheersniper,Lesley,Painted,
-Romantic Love,Lesley,Painted,
-Duchess of Depths,Lesley,Painted,
-Steel Sweetheart,Jawhead,Special,
-Girl Scout,Jawhead,Elite,
-Space Explorer,Jawhead,Starlight,
-Foo Quarterback,Jawhead,Special/Event,
-The Nutcracker,Jawhead,Special,
-Samurai Mech,Jawhead,Collector,Collector
-Candy Bear,Jawhead,Starlight,
-Cyber Ranger,Jawhead,Special,
-Victory Loader,Jawhead,Seasonal,
-Proto Guardian,Jawhead,Special/Event,
-Field Commander,Jawhead,Painted,
-Proto Sentinel,Jawhead,Painted,
-Bunnylove,Angela,Special,
-Dove&Love,Angela,Elite,
-Shanghai Maiden,Angela,Starlight,
-V.E.N.O.M. Vespid,Angela,Epic,V.E.N.O.M.
-Scream Doll,Angela,Special,
-Summer Vibes,Angela,Special,
-Floral Elf,Angela,Collector,Collector
-Heartstring,Angela,Grand,MLBB x Sanrio characters
-Cyber Cherubin,Angela,Special/Event,
-Avatar of Time,Angela,Starlight,
-Strings of Fate,Angela,Special/Event,
-Midnight Marionette,Angela,Painted,
-Holy Blade,Gusion,Special,
-Moonlight Sonata,Gusion,Elite,
-Hairstylist,Gusion,Special,
-Cyber Ops,Gusion,Starlight,
-Dangerous Liaison,Gusion,Special,
-V.E.N.O.M. Emperor Scorpion,Gusion,Epic,V.E.N.O.M.
-K',Gusion,Grand,MLBB x The King of Fighters
-Cosmic Gleam,Gusion,Legend,Legend
-Night Owl,Gusion,Collector,Collector
-Soul Revelation,Gusion,Epic,
-Dimension Walker,Gusion,Special/Event,
-Desert Spider,Gusion,Starlight,
-Minato Namikaze,Gusion,Grand,MLBB x Naruto Shippuden
-Gothic Hairstylist,Gusion,Painted,
-Romantic Liaison,Gusion,Painted,
-Royal Spider,Gusion,Painted,
-Emerald Spider,Gusion,Painted,
-Son of Flames,Valir,Special,
-Pale Flame,Valir,Elite,
-Shikigami Sumonner,Valir,Special,
-Dictator,Valir,Starlight,
-Draconic Flame,Valir,Epic,
-Demonlord,Valir,Collector,Collector
-Infernal Blaze,Valir,Legend,Legend
-Phoenix Ikki,Valir,Grand,MLBB x Saint Seiya
-Leo Ikki,Valir,Grand,MLBB x Saint Seiya
-Arcane Seeker,Valir,Special/Event,
-Kyo Kusanagi,Valir,Grand,MLBB x The King of Fighters
-Shikigami Envoy,Valir,Painted,
-Ashura King,Martis,Special,
-Tyrant,Martis,Elite,
-Searing Maw,Martis,Starlight,
-God of War,Martis,Special/Event,
-Capricorn,Martis,Epic,Zodiac
-Deathrock,Martis,Special/Event,
-Levi,Martis,Grand,MLBB x Attack on Titan
-Darkwater Terror,Martis,Starlight,
-Warlord King,Martis,Special/Event,
-Nethersea Terror,Martis,Painted,
-Bloodtide Terror,Martis,Painted,
-Aethereal Defender,Uranus,Special,
-Ancient Soul,Uranus,Elite,
-Mech Protector,Uranus,,
-Video-Game Dominator,Uranus,Special/Event,
-Pinball Machine,Uranus,Special,
-Celestial Bastion,Uranus,Epic,
-Earthen Relic,Uranus,Seasonal,
-Fortune Machine,Uranus,Painted,
-Scarlet Flower,Hanabi,Special,
-Resplendent Iris,Hanabi,Elite,
-Viper,Hanabi,Special,
-V.E.N.O.M. Nephila,Hanabi,Epic,V.E.N.O.M.
-Fiery Moth,Hanabi,Starlight,
-Rakshesha,Hanabi,Special/Event,
-Field Op,Hanabi,Special,
-Riverland Phoenix,Hanabi,Collector,Collector
-Moonlit Ninja,Hanabi,Special/Event,
-Vessel of Rage,Hanabi,Special/Event,
-Chic Glamour,Hanabi,Starlight,
-Neonscape Icon,Hanabi,Special/Event,
-Twin Crescent,Hanabi,Special/Event,
-Emerald Viper,Hanabi,Painted,
-Moon Palace Immortal,Chang'e,Special,
-Moonstruck,Chang'e,Elite,
-Crimson Moon,Chang'e,Special,
-Floral Elfo,Chang'e,Special,
-Lunar Magic,Chang'e,Special/Event,
-Strawberry Parfait,Chang'e,Starlight,
-Vine Cradle,Chang'e,Epic,
-Moon Artist,Chang'e,Grand,MLBB x Sanrio characters
-New Moon,Chang'e,Special/Event,
-Tech Tensai,Chang'e,Special/Event,
-Moonglow Troupe,Chang'e,Special/Event,
-Golden Osmanthus,Chang'e,Special/Event,
-Azure Moon,Chang'e,Painted,
-Nazar King,Kaja,Special,
-Commandment,Kaja,Elite,
-Kaminari,Kaja,Starlight,
-Horror Whiplash,Kaja,Special,
-Skyblocker,Kaja,Special/Event,
-Crow Magician,Kaja,Seasonal,
-Inferno Taskmaster,Kaja,Special/Event,
-Death Whiplash,Kaja,Painted,
-Abyssal Witch,Selena,Special,
-Wasp Queen,Selena,Elite,
-Virus,Selena,Special/Event,
-Gemini - Shadow,Selena,Epic,Zodiac
-Double Identity,Selena,Starlight,
-Thunder Flash,Selena,Special/Event,
-Gothic Curse,Selena,Special/Event,
-S.T.U.N. Selena,Selena,Epic,S.T.U.N.
-Lady Vengeance,Selena,Special/Event,
-Curse of Cinder,Selena,Special/Event,
-Silverbolt Raiko,Selena,Special/Event,
-Contractor,Aldous,Special,
-Red Mantle,Aldous,Elite,
-Death,Aldous,Special,
-The Insentient,Aldous,Starlight,
-King of Supremacy,Aldous,Special/Event,
-Blazing Force,Aldous,Epic,
-Realm Watcher,Aldous,Collector,Collector
-Starscream,Aldous,Grand,MLBB x Transformers
-Mistbender Aldous,Aldous,Epic,Mistbenders
-Fathom Terror,Aldous,Special/Event,
-Vile Death,Aldous,Painted,
-Master Thief,Claude,Special,
-Golden Bullet,Claude,Elite,
-Plunderous Pirate,Claude,Starlight,
-Mecha Dragon,Claude,Special/Event,
-Lifeguard,Claude,Special,
-Christmas Carnival,Claude,Special/Event,
-Earth's Mightiest,Claude,Special/Event,
-Blazing Trace,Claude,Epic,
-Bad Bro,Claude,Grand,MLBB x Sanrio characters
-Heart Aflame,Claude,Special/Event,
-Challenger's Spark,Claude,Special/Event,
-Cosmic Blaze,Claude,Special/Event,
-Chill Summer,Claude,Painted,
-MSC Mightiest,Claude,Painted,
-Challenger's Flare,Claude,Painted,
-Windtalker,Vale,Special,
-Cerulean Winds,Vale,Elite,
-Blizzard Storm,Vale,Special/Event,
-Kannagi,Vale,Special,
-Soaring Devata,Vale,Starlight,
-Supernal Tempest,Vale,Collector,Collector
-Keeper of the Winds,Vale,Epic,
-Concerto of Light,Vale,Starlight,
-Gaara,Vale,Grand,MLBB x Naruto Shippuden
-Windborne Waltz,Vale,Special/Event,
-Sworn Sword,Leomord,Special,
-Hell Knight,Leomord,Elite,
-Frostborn Paladin,Leomord,Starlight,
-Triumph - Eagle,Leomord,Special/Event,
-Inferno Soul,Leomord,Special/Event,
-Jack-o'-lantern,Leomord,Special,
-Shadow Knight,Leomord,Special/Event,
-Diavel V4 Rider,Leomord,Grand,MLBB x Ducati
-Nightmare Count,Leomord,Epic,
-Auspicious Blaze,Leomord,Special/Event,
-Twilight Goddess,Lunox,Special,
-Bloody Mary,Lunox,Elite,
-Cosmic Harmony,Lunox,Special,
-Ash Blossom,Lunox,Starlight,
-Libra,Lunox,Epic,Zodiac
-Butterfly Seraphim,Lunox,Special/Event,
-Eyes of Eternity,Lunox,Epic,
-Dawn Revelation,Lunox,Epic,
-Divine Goddess,Lunox,Legend,Legend
-Nature's Harmony,Lunox,Special/Event,
-Quantum Polarity,Lunox,Special,
-Nature Harmony,Lunox,Painted,
-Akuma Ninja,Hanzo,Special,
-The Pale Phantom,Hanzo,Elite,
-Undead King,Hanzo,Special,
-Insidious Tutor,Hanzo,Special,
-Soulfire Netherlord,Hanzo,Collector,Collector
-Fangs of Slaughter,Hanzo,Starlight,
-Evil Tutor,Hanzo,Painted,
-Fangs of Strife,Hanzo,Painted,
-Fangs of Frenzy,Hanzo,Painted,
-Guard of Nature,Belerick,Special,
-Tiger's Claw,Belerick,Elite,
-Torch Guardian,Belerick,Special/Event,
-The Deep One,Belerick,Special,
-Emerald Guardian,Belerick,Special/Event,
-Arbiter of Stars,Belerick,Epic,
-Smouldering Fortress,Belerick,Starlight,
-Deep Reef,Belerick,Painted,
-Thundering Fortress,Belerick,Painted,
-Sundering Fortress,Belerick,Painted,
-Hoverjet Outrider,Kimmy,Special,
-Steam Researcher,Kimmy,Elite,
-Bio Frontier,Kimmy,Starlight,
-Astrocat,Kimmy,Special/Event,
-Charge Leader,Kimmy,Special,
-Frost Wing,Kimmy,Epic,
-First Order Jet Trooper,Kimmy,Grand,MLBB x Star Wars
-Rising Nova,Kimmy,Special/Event,
-High Seas Cadet,Kimmy,Special/Event,
-Starbound Sentry,Kimmy,Collector,Collector
-Detonated Fuse,Kimmy,Painted,
-Lord Lava,Thamuz,Special,
-Lord of Wraith,Thamuz,Elite,
-Liquid Fire,Thamuz,Special,
-Abyssal Reaper,Thamuz,Special/Event,
-General Kai,Thamuz,Grand,MLBB x Kung Fu Panda
-Sanctified Flame,Thamuz,Starlight,
-The Annihilator,Thamuz,Special/Event,
-Fire Crystal,Thamuz,Painted,
-Sanctified Inferno,Thamuz,Painted,
-Time Traveler,Harith,Special,
-Savannah Cat,Harith,Elite,
-Stardust,Harith,Special,
-Fashion Expert,Harith,,
-Lightborn - Inspirer,Harith,Epic,Lightborn
-EVOS Legends,Harith,Special/Event,
-Psychic,Harith,Collector,Collector
-Christmas Carnival,Harith,Special,
-Killua,Harith,Grand,MLBB x HUNTER x HUNTER
-Wayfarer,Harith,Painted,
-Courageous Warrior,Minsitthar,Special,
-King of War,Minsitthar,Elite,
-Gilded King,Minsitthar,Special,
-War Lion,Minsitthar,Starlight,
-Sol Invictus,Minsitthar,Collector,Collector
-Symbol of Valor,Minsitthar,Seasonal,
-Radiant Lion,Minsitthar,Painted,
-Ocean Goddess,Kadita,Special,
-Atlantean Princess,Kadita,Elite,
-White Robin,Kadita,Special,
-Hydromancer,Kadita,Special,
-Heart of the Sea,Kadita,Epic,
-Maiden of the Tide,Kadita,Starlight,
-Violet Orchid,Kadita,Painted,
-Lady of the Tide,Kadita,Painted,
-Muse of the Tide,Kadita,Painted,
-Soul Binder,Faramis,Special,
-Dark Necro,Faramis,Elite,
-Royal Magus,Faramis,Special/Event,
-Summer Sparks,Faramis,Special,
-Infernal Magister,Faramis,Special/Event,
-Enigmatic Wayfarer,Faramis,Seasonal,
-Enigmatic Wanderer,Faramis,Painted,
-Tribal Warrior,Badang,Special,
-Ironfists,Badang,Elite,
-Susanoo,Badang,Special,
-Leo,Badang,Epic,Zodiac
-Steel Arms,Badang,Special/Event,
-Fist of Zen,Badang,Collector,Collector
-Pegasus Seiya,Badang,Grand,MLBB x Saint Seiya
-Sagittarius Seiya,Badang,,
-Quantum Commando,Badang,Special,
-Desert Tyrant,Khufra,Special,
-Desert Owl,Khufra,Elite,
-Apophis,Khufra,Special,
-Gentleman Thief,Khufra,Special/Event,
-Volcanic Overlord,Khufra,Collector,Collector
-Dreadful Clown,Khufra,Starlight,
-Iron Hook,Khufra,Special/Event,
-Cursed Scroll,Khufra,Special/Event,
-Classic Crook,Khufra,Painted,
-Death Chanter,Granger,Special,
-Bardic Whisper,Granger,Elite,
-Doomsday Terminator,Granger,Special,
-Biosoldier,Granger,Starlight,
-Lightborn - Overrider,Granger,Epic,Lightborn
-Agent Z,Granger,Collector,Collector
-Starfall Knight,Granger,Legend,Legend
-Megatron,Granger,Grand,MLBB x Transformers
-Hellbringer,Granger,Special,
-Exorcist Granger,Granger,Special/Event,
-Alluring Enigma,Granger,Special/Event,
-Doomsday Punisher,Granger,Painted,
-Ms. Violet,Guinevere,Special,
-Fleur de Bleau,Guinevere,Elite,
-Athena Asamiya,Guinevere,Grand,MLBB x The King of Fighters
-Lotus,Guinevere,Starlight,
-Amethyst Dance,Guinevere,Special,
-Lady Crane,Guinevere,Special/Event,
-Sakura Wishes,Guinevere,Special,
-Summer Breeze,Guinevere,Special/Event,
-Psion of Tomorrow,Guinevere,Legend,Legend
-Elegant Butterfly,Guinevere,Special/Event,
-Daybreak Halo,Guinevere,Special/Event,
-Chun-Li,Guinevere,Grand,MLBB x Street Fighter
-Scarlet Dance,Guinevere,Painted,
-Astrologer,Esmeralda,Special,
-Ruddy Dusk,Esmeralda,Elite,
-Poison Vine,Esmeralda,Special/Event,
-Lady Thief,Esmeralda,Special,
-Cleopatra,Esmeralda,Starlight,
-Blazing Shadow,Esmeralda,Epic,
-The Foreseer,Esmeralda,Special/Event,
-Light Envoy,Esmeralda,Collector,Collector
-Astral Muse,Esmeralda,Special/Event,
-Scene Stealer,Esmeralda,Painted,
-Stellar Muse,Esmeralda,Painted,
-Executioner,Terizla,Special,
-Abyss Guard,Terizla,Elite,
-Flare,Terizla,Special,
-Hammer Giant,Terizla,Special/Event,
-Rustwreck,Terizla,Seasonal,
-Flames of Judgement,Terizla,Epic,
-Soulblight Tyrant,Terizla,Collector,Collector
-Ember Flare,Terizla,Painted,
-Firaga Armor,X.Borg,Special,
-Blue Storm,X.Borg,Elite,
-Moto Drifter,X.Borg,Special,
-Graffiti Fashion,X.Borg,Starlight,
-Tesla Maniac,X.Borg,Special/Event,
-Bumblebee,X.Borg,Grand,MLBB x Transformers
-Pecados Rioter,X.Borg,Special,
-Invoker's Flame,X.Borg,Special/Event,
-Cyan Finch,Ling,Special,
-Fiery Dance,Ling,Elite,
-Street Punk,Ling,Starlight,
-Night Shade,Ling,Epic,
-Cosmo Guard,Ling,Special/Event,
-Serene Plume,Ling,Collector,Collector
-M-World Ling,Ling,Epic,M-World
-Lord Shen,Ling,Grand,MLBB x Kung Fu Panda
-Neobeast Ling,Ling,Epic,Neobeasts
-Prince of the Abyss,Dyrroth,Special,
-Scalebore,Dyrroth,Elite,
-Orochi Chris,Dyrroth,Grand,MLBB x The King of Fighters
-Ruins Scavenger,Dyrroth,Starlight,
-V.E.N.O.M. Cobra,Dyrroth,Epic,V.E.N.O.M.
-Naraka Flame,Dyrroth,Collector,Collector
-Gon,Dyrroth,Grand,MLBB x HUNTER x HUNTER
-Guile,Dyrroth,Grand,MLBB x Street Fighter
-Little Witch,Lylia,Special,
-School Idol,Lylia,Elite,
-Star Student,Lylia,Special,
-Future Star,Lylia,Special,
-Haunted Doll,Lylia,Special,
-Neobeast Lylia,Lylia,Epic,Neobeasts
-Magitech Arsenal,Lylia,Starlight,
-Phantasmal Revelry,Lylia,Special/Event,
-Witchcrafter,Lylia,Painted,
-Magitech Blaster,Lylia,Painted,
-Magitech Ordnance,Lylia,Painted,
-Phantasmal Mischief,Lylia,Painted,
-Mystic Tortoise,Baxia,Special,
-Wild Totem,Baxia,Elite,
-Badass Roller,Baxia,Special,
-Ba-tender,Baxia,Special,
-Black Tortoise,Baxia,Seasonal,
-Dauntless Shield,Baxia,Special/Event,
-Wild-oats Fist,Masha,Special,
-Winter Guard,Masha,Elite,
-Combat Maiden,Masha,Starlight,
-Dragon Armor,Masha,Epic,
-Spirited Gauntlet,Masha,Seasonal,
-Rogue Talon,Masha,Special/Event,
-Mai Shiranui,Masha,Grand,MLBB x The King of Fighters
-Agile Tiger,Wanwan,Special,
-Darting Star,Wanwan,Elite,
-Shoujo Commander,Wanwan,Special,
-Teen Pop,Wanwan,Starlight,
-Pixel Blast,Wanwan,Collector,Collector
-E-girl,Wanwan,Special,
-M-World Wanwan,Wanwan,Epic,M-World
-Flying Swallow,Wanwan,Special/Event,
-Summer Splash,Wanwan,Special,
-Azure Commander,Wanwan,Painted,
-Imperial Knightess,Silvanna,Special,
-Hallowed Lance,Silvanna,Elite,
-Midnight Justice,Silvanna,Special/Event,
-Pure Heroine,Silvanna,Starlight,
-Queen Frost,Silvanna,Collector,Collector
-Future Cop,Silvanna,,
-Verdant Lancer,Silvanna,Special/Event,
-Alluring Mystique,Silvanna,Special/Event,
-Classroom Charm,Silvanna,Special/Event,
-Meowkin Warden,Silvanna,Special/Event,
-Classroom Glam,Silvanna,Painted,
-Embrace of Night,Cecilion,Special,
-Wisteria Count,Cecilion,Elite,
-The Illusionist,Cecilion,Special,
-Phantom Count,Cecilion,Special,
-Stargazer,Cecilion,Starlight,
-Crimson Wings,Cecilion,Collector,Collector
-Hisoka,Cecilion,Grand,MLBB x HUNTER x HUNTER
-Shadow of Twilight,Carmilla,Special,
-Wisteria Countess,Carmilla,Elite,
-Magician Girl,Carmilla,Special,
-Phantom Countess,Carmilla,Special,
-Astral Arcana,Carmilla,Epic,
-Ocean Gladiator,Atlas,Special,
-Reactor Core,Atlas,Elite,
-Fuel Turbine,Atlas,Special,
-Space Mech,Atlas,Starlight,
-Rune of Sentinel,Atlas,Special/Event,
-Mecha Infernus,Atlas,Collector,Collector
-Sunken Curse,Atlas,Special/Event,
-Battle Turbine,Atlas,Painted,
-Icefield Companions,Popol and Kupa,Special,
-Hunting Pals,Popol and Kupa,Elite,
-Tribal Howl,Popol and Kupa,Special,
-Trouble Makers,Popol and Kupa,Starlight,
-Soundwave & Ravage,Popol and Kupa,Grand,MLBB x Transformers
-Spirit of the Brush,Popol and Kupa,Collector,Collector
-Proto Hunter,Popol and Kupa,Special/Event,
-Flamehide Thane,Popol and Kupa,Seasonal,
-Proto Stalker,Popol and Kupa,Painted,
-Icefang Thane,Popol and Kupa,Painted,
-Black Dragon,Yu Zhong,Special,
-Emerald Dragon,Yu Zhong,Elite,
-Biohazard,Yu Zhong,Starlight,
-Blood Serpent,Yu Zhong,Collector,Collector
-Exorcist Yu Zhong,Yu Zhong,Special/Event,
-Dragon's Shade,Yu Zhong,Special/Event,
-Cosmic Dragon,Yu Zhong,Special/Event,
-Yin-yang Geomancer,Luo Yi,Special,
-Yin-yang Mage,Luo Yi,Elite,
-Tenko,Luo Yi,Special,
-Dawning Fortune,Luo Yi,Special/Event,
-Siren Priestess,Luo Yi,Starlight,
-Elysium Guardian,Luo Yi,Collector,Collector
-Oracle of Sol,Luo Yi,Epic,
-Starborne Matron,Luo Yi,Epic,
-Moonlit Orchid,Luo Yi,Painted,
-Shadow Ranger,Benedetta,Special,
-Honor Blade,Benedetta,Elite,
-Street Thrasher,Benedetta,Starlight,
-Death Oath,Benedetta,Collector,Collector
-Moonblade,Benedetta,Special/Event,
-Panigale V4S Rider,Benedetta,Grand,MLBB x Ducati
-Quantum Edge,Benedetta,Special,
-Phantom Mirage,Benedetta,Special/Event,
-Desert Scimitar,Khaleed,Special,
-Prince of Sand,Khaleed,Elite,
-Crescent Scimitar,Khaleed,Special/Event,
-Wave Strider,Khaleed,Epic,
-Desert Salamander,Khaleed,Seasonal,
-Dino Rider,Barats,Special,
-Armored Lizard,Barats,Elite,
-Toy Rex,Barats,Special,
-Baratstein,Barats,Special,
-War Chief,Barats,Seasonal,
-Sunken Predator,Barats,Epic,
-Scalding Predator,Barats,Painted,
-The Lone Star,Brody,Special,
-Nameless Stray,Brody,Elite,
-S.T.U.N. Brody,Brody,Epic,S.T.U.N.
-Lethal Fang,Brody,Starlight,
-Ore-chemist,Brody,Collector,Collector
-Quantum Grip,Brody,Special,
-APBren,Brody,Special/Event,
-Neobeast Brody,Brody,Epic,Neobeasts
-Astrowarden,Yve,Special,
-Forest Hymn,Yve,Elite,
-Ruin Protectress,Yve,Special,
-Flame Lotus,Yve,Starlight,
-Ashen Lotus,Yve,Painted,
-Radiant Lotus,Yve,Painted,
-Swift Plume,Mathilda,Special,
-Unrestrained Delight,Mathilda,Elite,
-Floral Crown,Mathilda,Special/Event,
-Dream Groove,Mathilda,Special,
-Arcane Verdict,Mathilda,Special/Event,
-Dreambound Pixie,Mathilda,Special/Event,
-The Heavenly Fist,Paquito,Special,
-Death Blow,Paquito,Elite,
-Manny Pacquiao,Paquito,Grand,MLBB x Manny Pacquiao
-Underground Boxer,Paquito,Special,
-Fulgent Punch,Paquito,Starlight,
-Fist of Light,Paquito,Special/Event,
-Blazing Tiger,Paquito,Collector,Collector
-Terry Bogard,Paquito,Grand,MLBB x The King of Fighters
-Fist of Glory,Paquito,Special/Event,
-Ryu,Paquito,Grand,MLBB x Street Fighter
-Swamp Spirits,Gloo,Special,
-Verdant Enchanter,Gloo,Elite,
-Jellyman,Gloo,Special,
-Patrick,Gloo,Grand,MLBB x SpongeBob SquarePants
-Dawnbreak Soldier,Beatrix,Special,
-X Factor,Beatrix,Elite,
-Blitz Attack,Beatrix,Special,
-Space Agent,Beatrix,Starlight,
-Light Chaser,Beatrix,Special/Event,
-Stellar Briliance,Beatrix,Special/Event,
-Vibrant Fiesta,Beatrix,Special,
-Sky Force Maverick,Beatrix,Special/Event,
-Light Seeker,Beatrix,Painted,
-Chains of Sin,Phoveus,Special,
-Monolith Watcher,Phoveus,Elite,
-Matrix Maverick,Phoveus,Starlight,
-Matrix Raider,Phoveus,Painted,
-Matrix Marauder,Phoveus,Painted,
-Spacetime Walker,Natan,Special,
-Time Wielder,Natan,Elite,
-Chaos Hunter,Natan,Special,
-Captain Chrono,Natan,Starlight,
-Tidal Lord,Natan,Collector,Collector
-Temporal Vortex,Natan,Special,
-Archon of Knowledge,Natan,Special/Event,
-Sanguine Steward,Natan,Special/Event,
-Warrior of Ferocity,Aulus,Special,
-Berserker,Aulus,Elite,
-Barren Pioneer,Aulus,Special,
-War Lion,Aulus,Special/Event,
-Ironmane Reaver,Aulus,Seasonal,
-Duke of Shards,Aamon,Special,
-Night's Edge,Aamon,Elite,
-Noble Crest,Aamon,Special,
-Cyber Assassin,Aamon,Starlight,
-Vessel of Deceit,Aamon,Special/Event,
-Soul Reaver,Aamon,Collector,Collector
-Night Blade,Aamon,Painted,
-Prophetess of the Night,Valentina,Special,
-Twilight Charmer,Valentina,Elite,
-Archmagister,Valentina,Special,
-Cyber Agent,Valentina,Starlight,
-Celestial Judicator,Valentina,Collector,Collector
-Dark Nexus,Valentina,Special/Event,
-Grand Gala,Valentina,Seasonal,
-Digital Echantress,Valentina,Painted,
-Garden Gala,Valentina,Painted,
-Ancient Guard,Edith,Special,
-Celestial Safeguard,Edith,Elite,
-Ancient Warden,Edith,Starlight,
-Red Bastion,Edith,Collector,Collector
-Beyond the Clouds Edith,Edith,Special/Event,
-Prismatic Sentinel,Edith,Special,
-Golden Warden,Edith,Painted,
-The Budding Hope,Floryn,Special,
-Springtide,Floryn,Elite,
-Fluffy Dream,Floryn,Grand,MLBB x Sanrio characters
-Paw Power,Floryn,Special,
-Yatai Waitress,Floryn,Special,
-Melody of Light,Floryn,Collector,Collector
-Herald of Autumn,Floryn,Special/Event,
-Martial Genius,Yin,Special,
-Fists of Valor,Yin,Elite,
-M-World Yin,Yin,Epic,M-World
-Yuji Itadori,Yin,Grand,MLBB x Jujutsu Kaisen
-Eternal Guardian,Yin,Starlight,
-Eren,Yin,Grand,MLBB x Attack on Titan
-Immortal Guardian,Yin,Painted,
-Cursed Needle,Melissa,Special,
-Twinge Weaver,Melissa,Elite,
-Nobara Kugisaki,Melissa,Grand,MLBB x Jujutsu Kaisen
-Nightwalker,Melissa,Starlight,
-SPARKLE Melissa,Melissa,Epic,SPARKLE
-Umbra Bloom,Melissa,Collector,Collector
-Cursewalker,Melissa,Painted,
-SHIMMER Melissa,Melissa,Painted,
-Defier of Light,Xavier,Special,
-Verdict of Light,Xavier,Elite,
-Satoru Gojo,Xavier,Grand,MLBB x Jujutsu Kaisen
-Hardlight Artificer,Xavier,Starlight,
-Beyond the Clouds Xavier,Xavier,Special/Event,
-Sunborn Monarch,Xavier,Collector,Collector
-Lightwave Artificer,Xavier,Painted,
-Holotech Artificer,Xavier,Painted,
-Scarlet Raven,Julian,Special,
-Silent Edge,Julian,Elite,
-Megumi Fushiguro,Julian,Grand,MLBB x Jujutsu Kaisen
-Meowkin Tracker,Julian,Special/Event,
-Kurapika,Julian,Grand,MLBB x HUNTER x HUNTER
-Itachi Uchiha,Julian,Grand,MLBB x Naruto Shippuden
-Rogue Appraiser,Fredrinn,Special,
-Regal Renegade,Fredrinn,Elite,
-Jewel Connoisseur,Fredrinn,Special,
-Neobeast Fredrinn,Fredrinn,Epic,Neobeasts
-SPARKLE Fredrinn,Fredrinn,Epic,SPARKLE
-Royal Marshal,Fredrinn,Starlight,
-Verdant Marshal,Fredrinn,Painted,
-Winter Marshal,Fredrinn,Painted,
-Flash of Miracle,Joy,Special,
-Feline Ranger,Joy,Elite,
-Royal Protector,Joy,Special,
-Exostar Scout,Joy,Starlight,
-ONIC PH,Joy,Special/Event,
-Exostar Runner,Joy,Painted,
-Exostar Ranger,Joy,Painted,
-Star Rebel,Novaria,Special,
-Dark Star,Novaria,Elite,
-Sugar Glaze,Novaria,Starlight,
-Dragonsworn,Novaria,Collector,Collector
-Honey Glaze,Novaria,Painted,
-Aqua Glaze,Novaria,Painted,
-Lone Lancer,Arlott,Special,
-Wandering Spear,Arlott,Elite,
-Fury of the Deep,Arlott,Starlight,
-Aeon of Twilight,Arlott,Collector,Collector
-Scorn of the Deep,Arlott,Painted,
-Ire of the Deep,Arlott,Painted,
-Archlight Outlaw,Ixia,Special,
-Shifting Sand,Ixia,Elite,
-Dynamic Streak,Ixia,Starlight,
-Invoker's Command,Ixia,Special/Event,
-Dynamic Flair,Ixia,Painted,
-Dynamic Style,Ixia,Painted,
-Cosmic Wayfinder,Nolan,Special,
-Voidwalker,Nolan,Elite,
-Fashion Mogul,Nolan,Starlight,
-The Navigator,Nolan,Special/Event,
-Fashion Tycoon,Nolan,Painted,
-Fashion Magnate,Nolan,Painted,
-Buoyant Performer,Cici,Special,
-Whimsical Carnival,Cici,Elite,
-Circus Reverie,Cici,Starlight,
-P.ACE Cici,Cici,,
-Circus Fantasy,Cici,Painted,
-Circus Glamour,Cici,Painted,
-Phase Technician,Chip,Special,
-Nexus Engineer,Chip,Elite,
-Badlands Hiatus,Chip,Special/Event,
-Beacon of Spirits,Zhuxin,Special,
-Ethereal Serenity,Zhuxin,Elite,
-Emberwisp Mystic,Zhuxin,Starlight,
-P.ACE Zhuxin,Zhuxin,,
-Skywisp Mystic,Zhuxin,Painted,
-Soulwisp Mystic,Zhuxin,Painted,
-Mask of the Immortal,Suyou,Special,
-Venerated Vigilance,Suyou,Elite,
-Sasuke Uchiha,Suyou,Grand,MLBB x Naruto Shippuden
-Beast of Light,Lukas,Special,
-Ardent Roar,Lukas,Elite,
-Naruto Uzumaki,Lukas,Grand,MLBB x Naruto Shippuden
-Surging Wave,Kalea,Special,
-Shimmering Waves,Kalea,Elite,
-Sakura Haruno,Kalea,Grand,MLBB x Naruto Shippuden
-Celestial Empress,Zetian,Special,
-Heavenly Splendor,Zetian,Elite,
-Sovereign of Dark's End,Obsidia,Special,
-Undying Remnants,Obsidia,Elite,
-Imperatrix Arashi,Obsidia,Special/Event,
-Shifting Cloud,Sora,Special,
-Azure Cloud,Sora,Elite,
-Soul Photographer,Marcel,Special,
-Split Shadows,Marcel,Elite,
-Fallen Scarlet,Hirara,Special,
-Gilded Embers,Hirara,Elite,
-Dreaming Monarch,Alice,Collector,
-Edict of the Sands,Alpha,Epic,
-Wind-up Courier,Angela,Special,
-Maelstrom Lurker,Atlas,Elite,
-Starwake Corsair,Aulus,Starlight,
-Candle's Vigil,Aurora,Epic,
-Vulcan Lionheart,Balmond,Collector,
-Aegis of Honor,Baxia,MSC,
-Vessel of Ruin,Clint,Soul Vessel,
-Galactic Starhawk,Fanny,Legend,
-Starborn Resolve,Freya,Starlight,
-Solar Spark,Gatotkaca,Special,
-Abominable Snowgloo,Gloo,Elite,
-Thunder Ascendant,Granger,M7,
-Cosmic Finality,Granger,PRIME,
-Rebel Emberfang,Harith,Starlight,
-Guardian Battalion,Hilda,Starlight,
-Anthem of Tides,Kadita,Elite,
-Feast of Eternity,Kagura,Legend,
-Tideborn Sailor,Kalea,Starlight,
-Wild Renegade,Martis,Epic,
-Burning Bow,Miya,Elite,
-Christmas Carnival,Miya,Luckybox,
-Sweet Fantasy,Miya,Valentine,
-Suzuhime,Miya,Special,
-Jungle Ranger,Miya,,
-Moon Priestess,Miya,5th Anniversary,
-Doom Catalyst,Miya,Collector,
-Atomic Pop Miya,Miya,Atomic,
-Nightowl Huntress,Miya,Starlight,
-Arrow of Springs,Miya,SEASONS,
-Magitech Wraith,Obsidia,Starlight,
-Ryu (Outfit 2),Paquito,Street Fighter,
-Elysian Luminance,Zetian,Starlight,
+hero_name,skin_name,skin_tier,skin_collaboration_event_name
+Aamon,Duke of Shards,Default,None
+Aamon,Night's Edge,Common (Basic),None
+Aamon,Noble Crest,Exceptional (Elite),None
+Aamon,Cyber Assassin,Exceptional (Starlight),Starlight
+Aamon,Vessel of Deceit,Grand,Soul Vessels
+Aamon,Falcon of Light,Special,None
+Aamon,Soul Reaver,Exquisite (Collector),Collector
+Akai,Panda Warrior,Default,None
+Akai,Summer Party,Common (Basic),None
+Akai,Monk,Exceptional (Elite),None
+Akai,Stream Recluse,Elite,None
+Akai,Imperial Assassin,Lucky Box,Lucky Box
+Akai,Akazonae Samurai,Exceptional (Starlight),Starlight
+Akai,Street Enforcer,Exceptional (Season),None
+Akai,Pumpkin Brawler,Exceptional (Special),Halloween
+Akai,Kung Fu Panda,Grand,MLBB x Kung Fu Panda
+Akai,Marvelous Maestro,Deluxe (Epic),8th Anniversary
+Aldous,Soul Contractor,Default,None
+Aldous,Red Mantle,Common (Basic),None
+Aldous,Death,Exceptional (Elite),None
+Aldous,The Insentient,Exceptional (Starlight),Starlight
+Aldous,Blazing Force,Deluxe (Epic),Blazing
+Aldous,King of Supremacy,Deluxe (M1 Champion),M1 Champion
+Aldous,Realm Watcher,Exquisite (Collector),Collector
+Aldous,Starscream,Grand,MLBB x Transformers
+Aldous,Mistbender Aldous,Grand,Mistbenders
+Aldous,Fathom Terror,Special,Special
+Alice,Queen of Blood,Default,None
+Alice,Spirit Woman,Common (Basic),None
+Alice,Wizardry Teacher,Lucky Box,Lucky Box
+Alice,Divine Owl,Exceptional (Special),Special
+Alice,Steam Glider,Exceptional (Starlight),None
+Alice,Jade Empress,Common (Season),None
+Alice,Darknet Temptress,Deluxe (Epic),Rare Epic
+Alice,Dreaming Monarch,Exquisite (Collector),Collector
+Alpha,Blade of Enmity,Default,None
+Alpha,Fierce Dragon,Common (Basic),None
+Alpha,Sea Gladiator,Exceptional (Season),Season
+Alpha,Onimusha Commander,Lucky Box,Lucky Box
+Alpha,Crimson Warrior,Exceptional (Special),Special
+Alpha,General Void,Grand,ABYSS 
+Alpha,Star Enforcer,Exceptional (Starlight),Starlight
+Alpha,Mecha-King Perseus,Exquisite (Collector),Collector
+Alpha,Edict of the Sands,Deluxe (Epic),Epic
+Alpha,Revenant of Roses,Supreme (Legend),Legend
+Alucard,Demon Hunter,Default,None
+Alucard,Lone Hero,Common (Basic),None
+Alucard,Fiery Inferno,Exceptional (Season),Season
+Alucard,Child of the Fall,Lucky Box,Lucky Box
+Alucard,Viscount,Exceptional (Starlight),Starlight
+Alucard,Romantic Fantasy,Exceptional (Special),Valentine
+Alucard,Obsidian Blade,Supreme (Legend),Legend
+Alucard,Empire Agent,Common (Basic),None
+Alucard,Lightborn - Striker,Deluxe (Epic),Lightborn
+Alucard,Obi-Wan Kenobi,Grand,MLBB x Star Wars
+Alucard,Demon's Bane,Exceptional (Starlight),Starlight
+Angela,Bunnylove,Default,None
+Angela,Dove&Love,Common (Basic),None
+Angela,Shanghai Maiden,Exceptional (Starlight),Starlight
+Angela,V.E.N.O.M. Vespid,Deluxe (Epic),Venom
+Angela,Scream Doll,Exceptional (Special),Halloween
+Angela,Summer Vibes,Exceptional (Special),Summer
+Angela,Floral Elf,Exquisite (Collector),Collector
+Angela,Heartstring,Grand,MLBB x Sanrio Characters
+Angela,Cyber Cherubin,Grand,The Aspirants
+Angela,Avatar of Time,(Annual Starlight),Annual Starlight
+Angela,Strings of Fate,Grand,Kishin Densetsu
+Argus,Nightstalker,Default,None
+Argus,Light of Dawn,Common (Basic),None
+Argus,Dark Draconic,Exceptional (Starlight),None
+Argus,Catastrophe,Exceptional (Elite),None
+Argus,Darth Vader,Grand,MLBB x Star Wars
+Argus,Winged Nightmare,Common (Season),Season
+Argus,Warmonger,Exceptional (Special),Special
+Argus,Raiden Maru,Exquisite (Collector),Titan Collector
+Arlott,Lone Lancer,Default,None
+Arlott,Subterranean Guard,Common (Basic),None
+Arlott,Fury of the Deep,Starlight,Starlight
+Arlott,Aeon of Twilight,Exquisite (Collector),Collector
+Atlas,Ocean Gladiator,Default,None
+Atlas,Reactor Core,Common (Basic),None
+Atlas,Fuel Turbine,Exceptional (Elite),None
+Atlas,Space Mech,Exceptional (Starlight),Starlight
+Atlas,Turbine Operator,Common (Season),Season
+Atlas,Rune Sentinel,Deluxe (Epic),MSC
+Atlas,Mecha Infernus,Exquisite (Collector),Collector
+Aulus,Warrior of Ferocity,Default,None
+Aulus,Berserker,Common (Basic),None
+Aulus,Lionheart,Exceptional (Special),None
+Aulus,War Axeman,Common (Season),None
+Aulus,Ironmane Rifleman,Exceptional (Starlight),starlight
+Aurora,Maiden of the Glacier,Default,None
+Aurora,Nature's Throne,Common (Basic),None
+Aurora,Heartbreak Empress,Exceptional (Starlight),Starlight
+Aurora,Foxy Lady,Epic,Lunar Festival
+Aurora,Foresight,Exceptional (Elite),None
+Aurora,Koi Maiden,Common (Season),Season
+Aurora,Aquarius,Deluxe (Zodiac),Zodiac
+Aurora,Kula Diamond,Grand,MLBB x The King of Fighters (KOF)
+Aurora,Veil of the Celestials,Exquisite (Collector),Collector
+Aurora,Candle's Vigil,Deluxe (Epic),None
+Aurora,Emerald Luminary,Exceptional (Elite),None
+Badang,Tribal Warrior,Default,None
+Badang,Ironfists,Common (Basic),None
+Badang,Susanoo,Exceptional (Special),Special
+Badang,Zodiac - Leo,Deluxe (Zodiac),Zodiac
+Badang,Fist of Zen,Exquisite (Collector),Collector
+Badang,Pegasus Seiya,Epic,MLBB x Saint Seiya
+Badang,Sagittarius Seiya,Grand,MLBB x Saint Seiya(Gold skin)
+Badang,Steel Arms,Exceptional (Starlight),Starlight
+Badang,Quantum Commando,Exceptional (Special),None
+Balmond,Berserker,Default,None
+Balmond,Power Source,Common (Basic),None
+Balmond,Ghoul's Fury,Exceptional (Elite),None
+Balmond,Savage Hunter,Common (Season),None
+Balmond,Savage Pointguard,Exceptional (Special),Special
+Balmond,God of Mountains,Exquisite (Collector),Collector
+Balmond,Bioroid,Exceptional (Starlight),None
+Balmond,Infernal Warlord,Deluxe (Epic),None
+Balmond,Vulcan Lionheart,Exquisite (Collector),Titan Collector
+Bane,Frozen King,Default,None
+Bane,Deep Sea Monster,Common (Basic),None
+Bane,Count Dracula,Deluxe (Epic),None
+Bane,Warlord,Common (Season),None
+Bane,Underworld Outlaw,Exceptional (Elite),None
+Bane,Castle Master,Deluxe (Epic),None
+Bane,Soul Defiler,Deluxe (Epic),None
+Bane,Mr. Krabs,Grand,MLBB x SpongeBob SquarePants
+Barats,Dino Rider,Default,None
+Barats,Armored Lizard,Common (Basic),None
+Barats,Toy Rex,Exceptional (Elite),None
+Barats,War Chief,Common (Season),None
+Barats,Sunken Predator,Deluxe (Epic),None
+Baxia,Mystic Tortoise,Default,None
+Baxia,Wild Totem,Common (Basic),None
+Baxia,Badass Roller,Exceptional (Special),None
+Baxia,Ba-tender,Exceptional (Special),None
+Baxia,Dauntless Shield,Common (Season),None
+Baxia,Aegis of Honor,Deluxe (Epic),None
+Beatrix,Dawnbreak Soldier,Default,None
+Beatrix,X Factor,Common (Basic),None
+Beatrix,Blitz Attack,Exceptional (Elite),None
+Beatrix,Space Agent,Exceptional (Starlight),None
+Beatrix,Light Chaser,Deluxe (M4),M4
+Beatrix,Stellar Brilliance,Grand,PRIME (M4)
+Beatrix,Vibrant Fiesta,Exceptional (Special),None
+Beatrix,Sky Force Maverick,Deluxe (Epic),None
+Belerick,Guard of Nature,Default,None
+Belerick,Tiger's Claw,Common (Basic),None
+Belerick,Torch Guardian,Exceptional (Elite),None
+Belerick,The Deep One,Deluxe (Epic),None
+Belerick,Emerald Guardian,Exceptional (Special),None
+Belerick,Arbiter of Light,Deluxe (Epic),None
+Belerick,Smouldering Fortress,Exceptional (Special),None
+Benedetta,Shadow Ranger,Default,None
+Benedetta,Honor Blade,Common (Basic),None
+Benedetta,Street Blow,Exceptional (Starlight),Starlight
+Benedetta,Death Oath,Exquisite (Collector),Collector
+Benedetta,Moonblade,Exceptional (Special),None
+Benedetta,Panigale V4S Rider,Grand,MLBB x Ducati
+Benedetta,Quantum Edge,Deluxe (Epic),MBL
+Benedetta,Phantom Mirage,Deluxe (Epic),Convenant
+Benedetta,Vessel of Pride,Grand,Soul Vessel
+Brody,The Lone Star,Default,None
+Brody,Nameless Stray,Common (Basic),None
+Brody,S.T.U.N. Brody,Deluxe (Epic),None
+Brody,Lethal Fang,Exceptional (Starlight),None
+Brody,Ore-chemist,Exquisite (Collector),Collector
+Brody,AP.Bren,Deluxe (M5 Champion),Champion
+Brody,Quantum Grip,Exceptional (Special),None
+Brody,Neobeast Brody,Grand,Neobeasts
+Bruno,Protector,Default,None
+Bruno,Vanguard Elite,Exceptional (Elite),None
+Bruno,Best DJ,Exceptional (Special),None
+Bruno,Street Football,Exceptional (Elite),None
+Bruno,The Falcon,Exceptional (Special),None
+Bruno,Firebolt,Grand,Dawning Stars (HERO)
+Bruno,Neymar Jr,Exceptional (Special),MLBB x Neymar Jr
+Bruno,Halo Striker,Grand,MLBB x Neymar Jr
+Bruno,Tactical Striker,Exceptional (Starlight),None
+Bruno,The Purifier,Exquisite (Collector),Collector
+Carmilla,Shadow of Twilight,Default,None
+Carmilla,Wisteria Countess,Common (Basic),None
+Carmilla,Phantom Count,Exceptional (Elite),None
+Carmilla,Magician Girl,Exceptional (Special),None
+Carmilla,Astral Arcana,Deluxe (Epic),None
+Cecilion,Embrace of Night,Default,None
+Cecilion,Wisteria Count,Common (Basic),None
+Cecilion,The Illusionist,Exceptional (Elite),None
+Cecilion,Stargazer,Exceptional (Starlight),None
+Cecilion,Phantom Count,Exceptional (Special),Valentine
+Cecilion,Crimson Wings,Exquisite (Collector),Collector
+Cecilion,Hisoka,Grand,MLBB x HUNTERxHUNTER
+Cecilion,Vessel of Gluttony,Grand, Soul Vessel
+Chang'e,Moon Palace Immortal,Default,None
+Chang'e,Moonstruck,Common (Basic),None
+Chang'e,Crimson Moon,Exceptional (Special),Special
+Chang'e,Floral Elfo,Exceptional (Special),None
+Chang'e,Strawberry Parfait,Exceptional (Starlight),None
+Chang'e,Vine Cradle,Deluxe (Epic),None
+Chang'e,Lunar Magic,Deluxe (Epic),None
+Chang'e,Moon Artist,Grand,MLBB x Sanrio Characters
+Chang'e,New Moon,Exceptional (Special),Special
+Chang'e,Tech Tensai,Grand,The Aspirants
+Chip,Phase Technician,Default,None
+Chip,Badlands Bandit,Common (Basic),None
+Chip,Cyberhound,Exceptional (Elite),None
+Chou,Kung Fu Boy,Default,None
+Chou,Hip-hop Boy,Common (Basic),None
+Chou,King of Muay Thai,Exceptional (Elite),None
+Chou,Furious Tiger,Exceptional (Special),None
+Chou,Dragon Boy,Deluxe (Epic),None
+Chou,Iori Yagami,Grand,MLBB x The King of Fighters (KOF)
+Chou,Go Ballistic,Exceptional (Starlight),None
+Chou,Thunderfist,Grand,Dawning Stars (HERO)
+Chou,S.T.U.N. Chou,Deluxe (Epic),Stun
+Chou,Dragon Shiryu,Grand,MLBB x Saint Seiya
+Chou,Libra Shiryu,Grand,MLBB x Saint Seiya (Gold Skin)
+Chou,ECHO,Deluxe (M4 Champion),Champion
+Chou,Ken Masters,Grand,MLBB x Street Fighter
+Cici,Buoyant Performer,Default,None
+Cici,Whimsical Carnival,Common (Basic),None
+Cici,Circus Revelry,Exceptional (Starlight),None
+Claude,Master Thief,Default,None
+Claude,Golden Bullet,Common (Basic),None
+Claude,Plunderous Pirate,Exceptional (Starlight),None
+Claude,Mecha Dragon,Deluxe (Epic),None
+Claude,Lifeguard,Exceptional (Special),None
+Claude,Blazing Trace,Deluxe (Epic),None
+Claude,Earth's Mightiest,Exceptional (Special),None
+Claude,Bad Bro,Grand,MLBB x Sanrio Characters
+Claude,Heart Aflame,Exceptional (Special),None
+Claude,Challenger's Spark,Deluxe (M6),M6
+Claude,Cosmic Blaze,Grand,PRIME (M6)
+Clint,West Justice,Default,None
+Clint,Sun 'n Sand,Common (Basic),None
+Clint,Guns and Roses,Exceptional (Special),None
+Clint,Rock and Roll,Exceptional (Starlight),None
+Clint,Badminton Champion,Exceptional (Special),None
+Clint,Witch Hunter,Common (Season),None
+Clint,Shadow Omen,Deluxe (Epic),None
+Clint,Operator CL,Exceptional (Starlight),None
+Clint,Crimson Blast,Exquisite (Collector),Collector
+Clint,Dragon's Maw,Deluxe (Epic),Mythic
+Clint,Captain of the Reefs,Deluxe (Epic),None
+Clint,Vessel of Ruin,Grand,Soul Vessel
+Cyclops,Starsoul Magician,Default,None
+Cyclops,Exorcist,Common (Basic),None
+Cyclops,Super Adventurer,Exceptional (Elite),None
+Cyclops,S.A.B.E.R. Enforcer,Deluxe (Epic),None
+Cyclops,Deep Sea Rescuer,Exceptional (Starlight),None
+Cyclops,Zombie Bambino,Common (Season),None
+Cyclops,Master Yoda,Grand,MLBB x Star Wars
+Cyclops,Straw Doll,Exceptional (Special),None
+Cyclops,Yokai Warlock,Exquisite (Collector),Collector
+Cyclops,SpongeBob SquarePants,Grand,MLBB x SpongeBob SquarePants
+Diggie,Timekeeper,Default,None
+Diggie,Pigeoneer,Common (Basic),None
+Diggie,Constellation,Exceptional (Elite),None
+Diggie,Circus Clown,Common (Season),None
+Diggie,Fairytaler,Exceptional (Special),None
+Diggie,Underwood Steward,Deluxe (Epic),None
+Dyrroth,Prince of the Abyss,Default,None
+Dyrroth,Scalebore,Common (Basic),None
+Dyrroth,Orochi Chris,Grand,MLBB x The King of Fighters (KOF)
+Dyrroth,Ruins Scavenger,Exceptional (Starlight),None
+Dyrroth,V.E.N.O.M. Cobra,Deluxe (Epic),None
+Dyrroth,Naraka Flame,Exquisite (Collector),Collector
+Dyrroth,Sandstrom Scourge,Exceptional (Special),None
+Dyrroth,Gon,Grand,MLBB x HUNTERxHUNTER
+Dyrroth,Guile,Grand,MLBB x Street Fighter
+Edith,Forsaken Warden,Default,None
+Edith,Red Bastion,Exquisite (Collector),Collector
+Edith,Ancient Warden,Common (Basic),None
+Edith,Beyond the Clouds Edith,Exquisite (Beyond the Clouds),Clouds
+Edith,Primal Lightning,Exceptional (Starlight),None
+Esmeralda,Astrologer,Default,None
+Esmeralda,Ruddy Dusk,Common (Basic),None
+Esmeralda,Poison Vine,Exceptional (Elite),None
+Esmeralda,Lady Thief,Exceptional (Special),None
+Esmeralda,Cleopatra,Exceptional (Starlight),None
+Esmeralda,Blazing Shadow,Deluxe (Epic),None
+Esmeralda,The Foreseer,Grand,Dawning Stars (HERO)
+Esmeralda,Light Envoy,Exquisite (Collector),Collector
+Esmeralda,Astral Muse,Deluxe (Epic),Lucky Box
+Estes,Holy Priest,Default,None
+Estes,Holy Paladin,Common (Season),None
+Estes,White Crane,Exceptional (Special),None
+Estes,Crow Bishop,Exceptional (Special),None
+Estes,Rattan Dragon,Lucky Box,Lucky Box
+Estes,Blacklist International,Deluxe (M3 Champion),M3
+Estes,SPARKLE Estes,Deluxe (Epic),None
+Estes,Arcane Magistrate,Exceptional (Starlight),None
+Eudora,Lightning Sorceress,Default,None
+Eudora,Flame Red Lips,Common (Basic),None
+Eudora,Christmas Carnival,Exceptional (Special),None
+Eudora,Emerald Enchantress,Lucky Box,Lucky Box
+Eudora,Vivo Selfie Goddess,Exceptional (Special),Vivo
+Eudora,Countess Scarlet,Common (Season),None
+Eudora,Cosmic Voyage,Exceptional (Starlight),None
+Eudora,Atomic Pop Eudora,Deluxe (Epic),Atomic
+Eudora,MidNight's Allure,Epic,Convenent
+Fanny,Blade Dancer,Default,None
+Fanny,Campus Youth,Common (Basic),None
+Fanny,Punk Princess,Common (Season),None
+Fanny,Royal Cavalry,Exceptional (Starlight),None
+Fanny,Skylark,Deluxe (Epic),None
+Fanny,Lifeguard,Exceptional (Special),None
+Fanny,Lightborn - Ranger,Deluxe (Epic),Lightborn
+Fanny,Christmas Carnival,Exceptional (Special),None
+Fanny,Imperial Warrior,Common (Basic),None
+Fanny,Blade of Kibou,Grand,The Aspirants
+Fanny,Heart Aflame,Exceptional (Special),None
+Fanny,Mikasa,Grand,MLBB x Attack on Titan
+Fanny,Galactic Hawk,Supreme (Legend),Legend
+Faramis,Soul Binder,Default,None
+Faramis,Dark Necro,Common (Basic),None
+Faramis,Ivy Feathers,Common (Season),None
+Faramis,Summer Sparks,Exceptional (Elite),None
+Faramis,Royal Magus,Exceptional (Starlight),None
+Faramis,Infernal Magister,Deluxe (Epic),None
+Floryn,The Budding Hope,Default,None
+Floryn,Springtide,Common (Basic),None
+Floryn,Paw Power,Exceptional (Elite),None
+Floryn,Fluffy Dream,Grand,MLBB x Sanrio Characters
+Floryn,Yatai Waitress,Exceptional (Special),None
+Floryn,Melody of Light,Exquisite (Collector),Collector
+Franco,Frozen Warrior,Default,None
+Franco,Wasteland Butcher,Common (Basic),None
+Franco,Masterchef,Exceptional (Special),None
+Franco,Apocalypse,Exceptional (Starlight),None
+Franco,Locomotive,Common (Season),None
+Franco,Wheatfield Nightmare,Exceptional (Special),None
+Franco,Valhalla Ruler,Deluxe (Epic),None
+Franco,Blazing Axe,Deluxe (Epic),None
+Franco,Bone Crusher,Common (Basic),None
+Franco,King of Hell,Supreme (Legend),None
+Franco,Quantum Vanguard,Deluxe (Epic),None
+Fredrinn,Rogue Appraiser,Default,None
+Fredrinn,Regal Renegade,Common (Basic),None
+Fredrinn,Jewel Craftsman,Exceptional (Elite),None
+Fredrinn,Neobeast Fredrinn,Grand,Neobeasts
+Fredrinn,SPARKLE Fredrinn,Deluxe (Epic),None
+Fredrinn,Royal Marshal,Exceptional (Starlight),None
+Freya,Valkyrie,Default,None
+Freya,Dark Rose,Common (Basic),None
+Freya,Dragon Hunter,Exceptional (Starlight),None
+Freya,Monster Hunter,Exceptional (Elite),None
+Freya,Beach Sweetheart,Exceptional (Special),None
+Freya,War Angel,Deluxe (Epic),None
+Freya,Gladiator,Exceptional (Elite),None
+Freya,Raven Shogun,Deluxe (Epic),None
+Freya,S.A.B.E.R. Manhunter,Deluxe (Epic),None
+Freya,Galactic Vanquisher,Supreme (Legend),None
+Gatotkaca,Mighty Legend,Default,None
+Gatotkaca,Mighty Guardian,Common (Basic),None
+Gatotkaca,Arhat King,Exceptional (Elite),None
+Gatotkaca,Sentinel,Deluxe (Epic),None
+Gatotkaca,Spark,Exceptional (Special),None
+Gatotkaca,Tide Preserver,Deluxe (Epic),None
+Gatotkaca,Nutcracker Monarch,Exceptional (Special),None
+Gloo,Swamp Spirits,Default,None
+Gloo,Verdant Enchanter,Common (Basic),None
+Gloo,Jellyman,Exceptional (Special),None
+Gloo,Patrick Star,Grand,MLBB x SpongeBob SquarePants
+Gord,Professor of the Mystics,Default,None
+Gord,Professor of Hell,Common (Basic),None
+Gord,Christmas Carnival,Exceptional (Special),None
+Gord,Conqueror,Supreme (Legend),None
+Gord,No. 1 Controller,Exquisite (Annual Starlight),None
+Gord,New Baron,Common (Season),None
+Gord,Cyber Hacker,Deluxe (Epic),None
+Gord,Imperator Vitalis,Exceptional (Starlight),None
+Granger,Death Chanter,Default,None
+Granger,Bardic Whisper,Common (Basic),None
+Granger,Doomsday Terminator,Exceptional (Elite),None
+Granger,Biosoldier,Exceptional (Starlight),None
+Granger,Lightborn - Overrider,Deluxe (Epic),None
+Granger,Agent Z,Deluxe (Epic),None
+Granger,Starfall Knight,Supreme (Legend),None
+Granger,Megatron,Grand,MLBB x Transformers
+Granger,Hellbringer,Exceptional (Special),None
+Granger,Exorcist Granger,Grand,The Exorcists
+Granger,Alluring Enigma,Exceptional (Special),None
+Grock,Fortress Titan,Default,None
+Grock,Grave Guardian,Common (Basic),None
+Grock,Castle Guard,Exceptional (Elite),None
+Grock,V.E.N.O.M. Monitor Lizard,Deluxe (Epic),None
+Grock,Iceland Golem,Exceptional (Starlight),None
+Grock,Codename: Rhino,Deluxe (Epic),None
+Grock,Ancient Totem,Common (Season),None
+Grock,Wasteland Psycho,Deluxe (Epic),None
+Grock,Tremor of the Deep,Exquisite (Collector),Collector
+Guinevere,Ms. Violet,Default,None
+Guinevere,Fleur de Bleau,Common (Basic),None
+Guinevere,Athena Asamiya,Grand,MLBB x The King of Fighters (KOF)
+Guinevere,Amethyst Dance,Exceptional (Special),None
+Guinevere,Lotus,Exceptional (Starlight),None
+Guinevere,Lady Crane,Deluxe (Epic),None
+Guinevere,Sakura Wishes,Exceptional (Special),None
+Guinevere,Psion of Tomorrow,Supreme (Legend),None
+Guinevere,Summer Breeze,Exceptional (Special),None
+Guinevere,Twilight Star,Grand,The Aspirants
+Guinevere,Daybreak Halo,Grand,The Aspirants
+Guinevere,Chun-Li,Grand,MLBB x Street Fighter
+Gusion,Holy Blade,Default,None
+Gusion,Moonlight Sonata,Common (Basic),None
+Gusion,Hairstylist,Exceptional (Elite),None
+Gusion,Cyber Ops,Exceptional (Starlight),None
+Gusion,Dangerous Liaison,Exceptional (Special),None
+Gusion,V.E.N.O.M. Emperor Scorpion,Deluxe (Epic),None
+Gusion,K',Grand,MLBB x The King of Fighters (KOF)
+Gusion,Cosmic Gleam,Supreme (Legend),None
+Gusion,Night Owl,Exquisite (Collector),Collector
+Gusion,Soul Revelation,Deluxe (Epic),None
+Gusion,Dimension Walker,Deluxe (11.11),None
+Gusion,Desert Spider,Common (Basic),None
+Gusion,Minato Namikaze,Grand,MLBB x Naruto Shippuden
+Hanabi,Scarlet Flower,Default,None
+Hanabi,Resplendent Iris,Common (Basic),None
+Hanabi,Viper,Exceptional (Elite),None
+Hanabi,V.E.N.O.M. Nephila,Deluxe (Epic),None
+Hanabi,Fiery Moth,Exceptional (Starlight),None
+Hanabi,Rakshesha,Deluxe (Epic),None
+Hanabi,Field Op,Exceptional (Special),None
+Hanabi,Riverland Phoenix,Exquisite (Collector),Collector
+Hanabi,Moonlit Ninja,Deluxe (11.11),None
+Hanabi,Vessel of Rage,Grand,Soul Vessels
+Hanazo,Akakage,Default,None
+Hanzo,The Pale Phantom,Common (Basic),None
+Hanzo,Undead King,Exceptional (Elite),None
+Hanzo,Insidious Tutor,Exceptional (Special),None
+Hanzo,Jigoku Shura,Exceptional (Starlight),None
+Hanzo,Soulfire Netherlord,Exquisite (Collector),Collector
+Harith,Time Traveler,Default,None
+Harith,Savannah Cat,Common (Basic),None
+Harith,Stardust,Exceptional (Elite),None
+Harith,EVOS Legends,Deluxe (M1 Champion),None
+Harith,Fashion Expert,Exceptional (Special),None
+Harith,Lightborn - Inspirer,Deluxe (Epic),None
+Harith,Psychic,Exquisite (Collector),Collector
+Harith,Christmas Carnival,Exceptional (Special),None
+Harith,Killua,Grand,MLBB x HUNTERxHUNTER
+Harley,Mage Genius,Default,None
+Harley,Naughty Joker,Common (Basic),None
+Harley,Royal Magister,Exceptional (Starlight),None
+Harley,Referee,Exceptional (Special),None
+Harley,Great Inventor,Deluxe (Epic),None
+Harley,V.E.N.O.M. Octopus,Deluxe (Epic),None
+Harley,Dream Caster,Exquisite (Collector),Collector
+Harley,Pulsar Prodigy,Exceptional (Special),None
+Hayabusa,Crimson Shadow,Default,None
+Hayabusa,Spacetime Shadow,Common (Basic),None
+Hayabusa,Future Enforcer,Exceptional (Elite),None
+Hayabusa,Sushi Master,Exceptional (Special),None
+Hayabusa,Shadow of Obscurity,Deluxe (Epic),None
+Hayabusa,Experiment 21,Exquisite (Annual Starlight),None
+Hayabusa,Biological Weapon,Exceptional (Starlight),None
+Hayabusa,Shura,Deluxe (11.11),None
+Hayabusa,Exorcist Hayabusa,Grand,The Exorcists
+Hayabusa,Kakashi Hatake,Grand,MLBB x Naruto Shippuden
+Helcurt,Shadowbringer,Default,None
+Helcurt,Exotic Veil,Common (Basic),None
+Helcurt,Ice Scythe,Exceptional (Elite),None
+Helcurt,Evolved Predator,Exceptional (Special),None
+Helcurt,Scorpio,Deluxe (Zodiac),None
+Helcurt,Dream Prowler,Exceptional (Starlight),None
+Helcurt,Kaiju of the Deep,Exquisite (Collector),Collector
+Hilda,Power of Megalith,Default,None
+Hilda,Flower of the Wastes,Common (Basic),None
+Hilda,Sacred Guard,Exceptional (Elite),None
+Hilda,Aries,Deluxe (Zodiac),None
+Hilda,Bass Craze,Exceptional (Special),None
+Hilda,Guardian Legion,Common (Season),None
+Hylos,Grand Warden,Default,None
+Hylos,Abyssal Shaman,Common (Basic),None
+Hylos,Jungle Watcher,Exceptional (Elite),None
+Hylos,Phantom Seer,Exceptional (Special),None
+Hylos,Iron Steed,Deluxe (Epic),None
+Irithel,Jungle Heart,Default,None
+Irithel,Silver Cyclone,Common (Basic),None
+Irithel,Hellfire,Deluxe (Epic),None
+Irithel,Nightarrow,Exceptional (Starlight),None
+Irithel,Sagittarius,Deluxe (Zodiac),None
+Irithel,Astral Wanderer,Deluxe (Epic),None
+Irithel,Ice Spike,Common (Season),None
+Irithel,Checkered Flag,Exceptional (Starlight),None
+Irithel,Monster SP Rider,Grand,MLBB x Ducati
+Ixia,Arclight Outlaw,Default,None
+Ixia,Shifting Sand,Common (Basic),None
+Ixia,Dynamic Streak,Exceptional (Starlight),None
+Jawhead,Steel Sweetheart,Default,None
+Jawhead,Girl Scout,Common (Basic),None
+Jawhead,Space Explorer,Exceptional (Elite),None
+Jawhead,Foo Quarterback,Exceptional (Special),None
+Jawhead,The Nutcracker,Exceptional (Special),None
+Jawhead,Samurai Mech,Deluxe (Epic),None
+Jawhead,Candy Bear,Exceptional (Starlight),None
+Jawhead,Cyber Ranger,Deluxe (Epic),None
+Jawhead,Proto Guardian,Common (Season),None
+Johnson,Mustang,Default,None
+Johnson,Fire Chief,Common (Basic),None
+Johnson,S.A.B.E.R. Automata,Deluxe (Epic),None
+Johnson,Jeepney Racer,Exceptional (Elite),None
+Johnson,Death Ride,Common (Season),None
+Johnson,Wreck King,Deluxe (Epic),None
+Johnson,Optimus Prime,Grand,MLBB x Transformers
+Johnson,Sovereign of Realms,Supreme (Legend),None
+Johnson,Starblazer,Exceptional (Starlight),None
+Joy,Flash of Miracle,Default,None
+Joy,Feline Ranger,Common (Basic),None
+Joy,Royal Protector,Exceptional (Elite),None
+Joy,Exostar Scout,Exceptional (Starlight),None
+Julian,Scarlet Raven,Default,None
+Julian,Silent Edge,Common (Basic),None
+Julian,Megumi Fushiguro,Grand,MLBB x Jujutsu Kaisen
+Julian,Fatcat,Exceptional (Special),None
+Julian,Kurapika,Grand,MLBB x HUNTERxHUNTER
+Julian,Itachi Uchiha,Grand,MLBB x Naruto Shippuden
+Kadita,Ocean Goddess,Default,None
+Kadita,Atlantean Princess,Common (Basic),None
+Kadita,White Robin,Exceptional (Special),None
+Kadita,Hydromancer,Exceptional (Starlight),None
+Kadita,Heart of the Sea,Deluxe (Epic),None
+Kadita,Katara,Grand,MLBB x Avatar: The Last Airbender
+Kagura,Onmyouji Master,Default,None
+Kagura,Flower Season,Common (Basic),None
+Kagura,Cherry Witch,Exceptional (Special),None
+Kagura,Summer Festival,Exceptional (Special),None
+Kagura,Soryu Maiden,Deluxe (Epic),None
+Kagura,Rainy Walk,Exceptional (Starlight),None
+Kagura,Water Lily,Exquisite (Annual Starlight),None
+Kagura,Exorcist Kagura,Grand,The Exorcists
+Kagura,Beyond the Clouds Kagura,Exquisite (Beyond the Clouds),None
+Kagura,Jade Blossom,Deluxe (Epic),None
+Kagura,Feast of Eternity,Supreme (Legend),None
+Kaja,Nazar King,Default,None
+Kaja,Commandment,Common (Basic),None
+Kaja,Kaminari,Exceptional (Starlight),None
+Kaja,Horror Whiplash,Common (Season),None
+Kaja,Skyblocker,Deluxe (Epic),None
+Kaja,Crow Magician,Exceptional (Special),None
+Kaja,Inferno Taskmaster,Deluxe (Epic),None
+Kalea,Surging Wave,Default,None
+Kalea,Tide Dancer,Common (Basic),None
+Kalea,Sakura Haruno,Grand,MLBB x Naruto Shippuden
+Karina,Shadow Blade,Default,None
+Karina,Phantom Blade,Common (Basic),None
+Karina,Christmas Carnival,Exceptional (Special),None
+Karina,Black Pearl,Exceptional (Starlight),None
+Karina,Spider Lily,Exceptional (Elite),None
+Karina,Doom Duelist,Deluxe (Epic),None
+Karina,Leona,Grand,MLBB x The King of Fighters (KOF)
+Karina,Gemini - Halo,Deluxe (Zodiac),None
+Karrie,Lost Star,Default,None
+Karrie,Rising Star,Common (Basic),None
+Karrie,Bladed Mantis,Exceptional (Elite),None
+Karrie,Dragon Queen,Exceptional (Starlight),None
+Karrie,Jester,Exceptional (Special),None
+Karrie,Gill-girl,Deluxe (Epic),None
+Karrie,Hawkwatch,Deluxe (Epic),None
+Karrie,Neon Lightwheel,Exquisite (Annual Starlight),None
+Karrie,Ice Talon,Deluxe (Epic),None
+Karrie,Breath of Naraka,Grand,Kishin Densetsu
+Khaleed,Desert Scimitar,Default,None
+Khaleed,Prince of Sand,Common (Basic),None
+Khaleed,Crescent Scimitar,Exceptional (Elite),None
+Khaleed,Wave Strider,Deluxe (Epic),None
+Khufra,Desert Tyrant,Default,None
+Khufra,Desert Owl,Common (Basic),None
+Khufra,Apophis,Exceptional (Elite),None
+Khufra,Gentleman Thief,Exceptional (Special),None
+Khufra,Volcanic Overlord,Deluxe (Epic),None
+Khufra,Dreadful Clown,Exceptional (Starlight),None
+Khufra,Cursed Scroll,Deluxe (Epic),None
+Kimmy,Jetpack Rebel,Default,None
+Kimmy,Steam Researcher,Common (Basic),None
+Kimmy,Bio Frontier,Exceptional (Starlight),None
+Kimmy,Astrocat,Deluxe (Epic),None
+Kimmy,Charge Leader,Exceptional (Special),None
+Kimmy,Frost Wing,Deluxe (Epic),None
+Kimmy,First Order Jet Trooper,Grand,MLBB x Star Wars
+Kimmy,High Seas Cadet,Common (Season),None
+Kimmy,Starbound Sentry,Exquisite (Collector),Collector
+Kimmy,Sandy Cheeks,Grand,MLBB x SpongeBob SquarePants
+Lancelot,Blade of Roses,Default,None
+Lancelot,Masked Knight,Common (Basic),None
+Lancelot,Christmas Carnival,Exceptional (Special),None
+Lancelot,Royal Matador,Deluxe (Epic),None
+Lancelot,Dark Earl,Exceptional (Starlight),None
+Lancelot,Pisces,Deluxe (Zodiac),None
+Lancelot,Floral Knight,Deluxe (Epic),None
+Lancelot,Swordmaster,Grand,Dawning Stars (HERO)
+Lancelot,Bren Esports,Deluxe (M2 Champion),None
+Lancelot,Empyrean Flame,Deluxe (Epic),None
+Lancelot,Marquess of Blades,Common (Season),None
+Lancelot,Blade of Devotion,Exquisite (Collector),Collector
+Lancelot,Guardian of the Shrine,Grand,Kishin Densetsu
+Lapu-Lapu,Great Chief,Default,None
+Lapu-Lapu,Ancestral Blade,Common (Basic),None
+Lapu-Lapu,Imperial Champion,Exceptional (Elite),None
+Lapu-Lapu,Vulcan,Exceptional (Special),None
+Lapu-Lapu,Special Force,Exceptional (Starlight),None
+Lapu-Lapu,Son of the Wild,Common (Season),None
+Lapu-Lapu,Adlaw's Chosen,Exquisite (Collector),Collector
+Layla,Energy Gunner,Default,None
+Layla,Green Flash,Common (Basic),None
+Layla,Malefic Gunner,Exceptional (Elite),None
+Layla,Bunny Babe,Exceptional (Starlight),None
+Layla,Cannon and Roses,Exceptional (Special),None
+Layla,Blue Specter,Exceptional (Special),None
+Layla,Classic Malefic Gunner,Common (Basic),None
+Layla,S.A.B.E.R. Breacher,Deluxe (Epic),None
+Layla,Blazing Gun,Deluxe (Epic),None
+Layla,Miss Hikari,Grand,The Aspirants
+Layla,Twilight Waltz,Exceptional (Starlight),None
+Layla,Paranormal Operative,Exquisite (Collector),Collector
+Layla,Prismatic Rhythm,Exquisite (Collector),Collector
+Leomord,Hell Knight,Default,None
+Leomord,Phantom Knight,Common (Basic),None
+Leomord,Frostborn Paladin,Exceptional (Starlight),None
+Leomord,Triumph - Eagle,Exceptional (Special),None
+Leomord,Inferno Soul,Deluxe (Epic),None
+Leomord,Jack-o'-lantern,Exceptional (Special),None
+Leomord,Abyssal Reaper,Grand,ABYSS (Supervillain)
+Leomord,Diavel V4 Rider,Grand,MLBB x Ducati
+Leomord,Nightmare Conductor,Deluxe (Epic),None
+Lesley,Deadly Sniper,Default,None
+Lesley,Royal Musketeer,Common (Basic),None
+Lesley,General Rosa,Exceptional (Special),None
+Lesley,Cheergunner,Exceptional (Special),None
+Lesley,Black Pearl,Exceptional (Starlight),None
+Lesley,Stellaris Ghost,Deluxe (Epic),None
+Lesley,Dangerous Love,Exceptional (Special),None
+Lesley,Angelic Agent,Supreme (Legend),None
+Lesley,Lethal Lady,Exceptional (Starlight),None
+Lesley,Falcon Mistress,Exquisite (Collector),Collector
+Lesley,Hawk-eyed Sniper,Exquisite (Annual Starlight),None
+Lesley,Deadeye Spectre,Grand,The Aspirants
+Ling,Cyan Finch,Default,None
+Ling,Fiery Dance,Common (Basic),None
+Ling,Street Punk,Exceptional (Starlight),None
+Ling,Night Shade,Deluxe (Epic),None
+Ling,Cosmo Guard,Exceptional (Special),None
+Ling,Serene Plume,Exquisite (Collector),Collector
+Ling,M-World Ling,Deluxe (Epic),None
+Ling,Lord Shen,Grand,MLBB x Kung Fu Panda
+Ling,Neobeast Ling,Grand,Neobeasts
+Lolita,Steel Elf,Default,None
+Lolita,Soldier in Training,Common (Basic),None
+Lolita,Impish Trickster,Exceptional (Special),None
+Lolita,Lion Dance,Exceptional (Special),None
+Lolita,Genki Slam,Exceptional (Special),None
+Lolita,Astrology,Exceptional (Starlight),None
+Lukas,Beast of Light,Default,None
+Lukas,Feral Fang,Common (Basic),None
+Lukas,Naruto Uzumaki,Grand,MLBB x Naruto Shippuden
+Lunox,Twilight Goddess,Default,None
+Lunox,Bloody Mary,Common (Basic),None
+Lunox,Cosmic Harmony,Exceptional (Elite),None
+Lunox,Ash Blossom,Exceptional (Starlight),None
+Lunox,Libra,Deluxe (Zodiac),None
+Lunox,Butterfly Seraphim,Deluxe (Epic),None
+Lunox,Eyes of Eternity,Deluxe (Epic),None
+Lunox,Dawn Revelation,Deluxe (Epic),None
+Lunox,Divine Goddess,Supreme (Legend),None
+Lunox,Nature's Harmony,Deluxe (Epic),None
+Luo Yi,Yin-yang Geomancer,Default,None
+Luo Yi,Yin-yang Mage,Common (Basic),None
+Luo Yi,Tenko,Exceptional (Elite),None
+Luo Yi,Dawning Fortune,Exceptional (Special),None
+Luo Yi,Siren Priestess,Exceptional (Starlight),None
+Luo Yi,Elysium Guardian,Exquisite (Collector),Collector
+Luo Yi,Oracle of Sol,Deluxe (Epic),None
+Lylia,Little Witch,Default,None
+Lylia,School Idol,Common (Basic),None
+Lylia,Starsoul Magician,Exceptional (Special),None
+Lylia,Future Star,Exceptional (Special),None
+Lylia,Haunted Doll,Exceptional (Special),None
+Lylia,Neobeast Lylia,Grand,Neobeasts
+Lylia,Magika,Exceptional (Starlight),None
+Lylia,Dragon Charmer,Exquisite (Collector),Collector
+Martis,Ashura King,Default,None
+Martis,Tyrant,Common (Basic),None
+Martis,Searing Maw,Exceptional (Starlight),None
+Martis,God of War,Deluxe (Epic),None
+Martis,Capricorn,Deluxe (Zodiac),None
+Martis,Deathrock,Exceptional (Special),None
+Martis,Levi,Grand,MLBB x Attack on Titan
+Martis,Darkwater Terror,Deluxe (Epic),None
+Masha,Wild-oats Fist,Default,None
+Masha,Winter Guard,Common (Basic),None
+Masha,Dragon Armor,Deluxe (Epic),None
+Masha,Combat Maiden,Exceptional (Starlight),None
+Masha,Spirited Gauntlet,Common (Season),None
+Masha,Rogue Talon,Exceptional (Special),None
+Masha,Mai Shiranui,Grand,MLBB x The King of Fighters (KOF)
+Mathilda,Swift Plume,Default,None
+Mathilda,Unrestrained Delight,Common (Basic),None
+Mathilda,Floral Crown,Exceptional (Elite),None
+Mathilda,Dream Groove,Deluxe (MPL),None
+Melissa,Cursed Needle,Default,None
+Melissa,Twinge Weaver,Common (Basic),None
+Melissa,Nightwalker,Exceptional (Starlight),None
+Melissa,Nobara Kugisaki,Grand,MLBB x Jujutsu Kaisen
+Melissa,SPARKLE Melissa,Deluxe (Epic),None
+Melissa,Umbra Bloom,Exquisite (Collector),Collector
+Minotaur,Son of Minos,Default,None
+Minotaur,Bursting Yama,Common (Basic),None
+Minotaur,Sacred Hammer,Exceptional (Elite),None
+Minotaur,Orbiter,Common (Season),None
+Minotaur,Taurus,Deluxe (Zodiac),None
+Minotaur,Dreadnought,Deluxe (Epic),None
+Minsitthar,Courageous Warrior,Default,None
+Minsitthar,King of War,Common (Basic),None
+Minsitthar,Gilded King,Exceptional (Elite),None
+Minsitthar,Crimson Lion,Exceptional (Starlight),None
+Minsitthar,Sol Invictus,Exquisite (Collector),Collector
+Minsitthar,Radiant Knight,Deluxe (Epic),None
+Miya,Moonlight Archer,Default,None
+Miya,Burning Bow,Common (Basic),None
+Miya,Christmas Carnival,Exceptional (Special),None
+Miya,Captain Thorns,Exceptional (Starlight),None
+Miya,Honor,Deluxe (Epic),None
+Miya,Modena Butterfly,Supreme (Legend),None
+Miya,Suzuhime,Exceptional (Special),None
+Miya,Jungle Ranger,Common (Season),None
+Miya,Doom Catalyst,Exquisite (Collector),Collector
+Miya,Atomic Pop Miya,Deluxe (Epic),None
+Miya,Nightowl Huntress,Deluxe (Epic),None
+Moskov,Spear of Quiescence,Default,None
+Moskov,Spear of Bone Dragon,Common (Basic),None
+Moskov,Snake Eye Commander,Exceptional (Starlight),None
+Moskov,Yasha,Exceptional (Elite),None
+Moskov,Twilight Dragon,Deluxe (Epic),None
+Moskov,Javelin Champion,Exceptional (Special),None
+Moskov,Decapitator,Common (Season),None
+Moskov,Blood Spear,Deluxe (Epic),None
+Moskov,Doom Incarnate,Grand,ABYSS (Supervillain)
+Moskov,Violet Spear,Exceptional (Starlight),None
+Moskov,Wyrmlord,Deluxe (ALLSTAR),None
+Nana,Sweet Leonin,Default,None
+Nana,Clockwork Maid,Common (Basic),None
+Nana,Graveyard Party,Common (Season),None
+Nana,Wonderland,Exceptional (Elite),None
+Nana,Slumber Party,Exceptional (Elite),None
+Nana,Mecha Baby,Deluxe (Epic),None
+Nana,Wind Fairy,Exceptional (MPL),None
+Nana,Sundress,Exceptional (Special),None
+Nana,Aqua Pura,Exquisite (Collector),Collector
+Nana,Cyclone Clash,Exceptional (Starlight),None
+Nana,Mistbender Nana,Grand,Mistbenders
+Natan,Spacetime Walker,Default,None
+Natan,Time Wilder,Common (Basic),None
+Natan,Chaos Hunter,Exceptional (Elite),None
+Natan,Captain Chrono,Exceptional (Starlight),None
+Natan,Tidal Lord,Exquisite (Collector),Collector
+Natan,Temporal Vortex,Exceptional (Special),None
+Natalia,Bright Claw,Default,None
+Natalia,Glass Blade,Common (Basic),None
+Natalia,Phantom Dancer,Exceptional (Starlight),None
+Natalia,Deadly Mamba,Exceptional (Elite),None
+Natalia,Midnight Raven,Exceptional (Special),None
+Natalia,Cyber Spectre,Deluxe (Epic),None
+Natalia,Grim Strangler,Exceptional (Special),None
+Natalia,Warrioress Paragon,Exquisite (Collector),Collector
+Natalia,Soul Reaper,Deluxe (Epic),None
+Nolan,Cosmic Wayfinder,Default,None
+Nolan,Voidwalker,Common (Basic),None
+Nolan,Fashion Mogul,Exceptional (Starlight),None
+Nolan,The Navigator,Deluxe (11.11),None
+Novaria,Star Rebel,Default,None
+Novaria,Dark Star,Common (Basic),None
+Novaria,Sugar Glaze,Exceptional (Starlight),None
+Novaria,Dragonsworn,Exquisite (Collector),Collector
+Obsidia,Imperatrix Arashi,Grand,The Aspirants
+Odette,Swan Princess,Default,None
+Odette,Black Swan,Common (Basic),None
+Odette,Christmas Carnival,Exceptional (Special),None
+Odette,Mermaid Princess,Deluxe (Epic),None
+Odette,Butterfly Goddess,Exceptional (Special),None
+Odette,Virgo,Deluxe (Zodiac),None
+Odette,Auspicious Charm,Exceptional (Special),None
+Odette,Sage of the Currents,Deluxe (Create),None
+Odette,Song of Devotion,Exquisite (Collector),Collector
+Odette,Wisdom of the Stars,Exceptional (Starlight),None
+Paquito,Heavenly Fist,Default,None
+Paquito,Death Blow,Common (Basic),None
+Paquito,Manny Pacquiao,Exceptional (Special),MLBB x Manny Pacquiao
+Paquito,Underground Boxer,Exceptional (Starlight),None
+Paquito,Terry Bogard,Grand,MLBB x The King of Fighters (KOF)
+Paquito,Fulgent Punch,Exceptional (Special),None
+Paquito,Blazing Tiger,Exquisite (Collector),Collector
+Paquito,Fists of Glory,Deluxe (FMVP),None
+Paquito,Ryu,Grand,MLBB x Street Fighter
+Pharsa,Wings of Vengeance,Default,None
+Pharsa,Wings of Heaven,Common (Basic),None
+Pharsa,Peafowl's Dance,Exceptional (Starlight),None
+Pharsa,Indigo Aviatrix,Exceptional (Elite),None
+Pharsa,Empress Phoenix,Deluxe (Epic),None
+Pharsa,Samba Muse,Exceptional (Special),None
+Pharsa,Enchanting Witch,Common (Season),None
+Pharsa,Peony Bloom,Exquisite (Collector),Collector
+Pharsa,Hierophant,Deluxe (MSC),None
+Pharsa,Neobeast Pharsa,Grand,Neobeasts
+Phoveus,Chains of Sin,Default,None
+Phoveus,Horror Bringer,Common (Basic),None
+Phoveus,Matrix Maverick,Exceptional (Starlight),None
+Popol and Kupa,Icefield Companions,Default,None
+Popol and Kupa,Hunting Pals,Common (Basic),None
+Popol and Kupa,Tribal Howl,Exceptional (Elite),None
+Popol and Kupa,Trouble Makers,Exceptional (Starlight),None
+Popol and Kupa,Soundwave & Ravage,Grand,MLBB x Transformers
+Popol and Kupa,Spirit of the Brush,Exquisite (Collector),Collector
+Popol and Kupa,Proto Hunter,Deluxe (ALLSTAR),None
+Rafaela,Wings of Holiness,Default,None
+Rafaela,Fertility Goddess,Common (Basic),None
+Rafaela,Flower Fairy,Deluxe (Epic),None
+Rafaela,Biomedic,Exceptional (Special),None
+Rafaela,S.A.B.E.R. Savior,Deluxe (Epic),None
+Rafaela,Star Chaser,Common (Season),None
+Rafaela,Angelic Sonata,Exceptional (Special),None
+Rafaela,Seraphic Selfie,Exceptional (Special),None
+Rafaela,Lunarfest,Exceptional (Special),None
+Roger,Dire Wolf Hunter,Default,None
+Roger,Dark Gent,Common (Basic),None
+Roger,Dr. Beast,Deluxe (Epic),None
+Roger,White Fang,Exceptional (Elite),None
+Roger,Anubis,Exceptional (Starlight),None
+Roger,Phantom Pirate,Deluxe (Epic),None
+Roger,Cyborg Werewolf,Deluxe (Epic),None
+Roger,Fiend Haunter,Deluxe (M3),None
+Roger,Phantom Ranger,Deluxe (PRIME M3),None
+Roger,Grimlock,Grand,MLBB x Transformers
+Ruby,Little Red Hood,Default,None
+Ruby,Cat Girl,Common (Basic),None
+Ruby,Hidden Orchid Butterfly,Exceptional (Elite),None
+Ruby,Edelweiss,Exceptional (Elite),None
+Ruby,Lady Zombie,Deluxe (Epic),None
+Ruby,Pirate Parrot,Exceptional (Starlight),None
+Ruby,Prismatic Plume,Exquisite (Collector),Collector
+Ruby,Mecha Maiden,Grand,The Aspirants
+Ruby,Soul Reaper,Exceptional (Special),None
+Saber,Wandering Sword,Default,None
+Saber,Golden Warrior,Common (Basic),None
+Saber,Force Warrior,Exceptional (Starlight),None
+Saber,Codename - Storm,Supreme (Legend),None
+Saber,Fullmetal Ronin,Exceptional (Elite),None
+Saber,S.A.B.E.R. Regulator,Deluxe (Epic),None
+Saber,Onimaru,Deluxe (Epic),None
+Saber,Silver Edge,Common (Basic),None
+Saber,Iron Hound,Exceptional (Starlight),None
+Selena,Abyssal Witch,Default,None
+Selena,Wasp Queen,Common (Basic),None
+Selena,Virus,Deluxe (Epic),None
+Selena,Gemini - Shadow,Deluxe (Zodiac),None
+Selena,Double Identity,Exceptional (Starlight),None
+Selena,Thunder Flash,Deluxe (Epic),None
+Selena,S.T.U.N. Selena,Deluxe (Epic),None
+Selena,Shadow of Obscurity,Grand,ABYSS (Supervillain)
+Selena,Gothic Curse,Exceptional (Special),None
+Selena,Curse of Cinder,Grand,Zenith
+Selena,Silverbolt Raiko,Grand,The Aspirants
+Silvanna,Imperial Knightess,Default,None
+Silvanna,Hallowed Lance,Common (Basic),None
+Silvanna,Midnight Justice,Exceptional (Elite),None
+Silvanna,Pure Heroine,Exceptional (Starlight),None
+Silvanna,Future Cop,Exceptional (Special),None
+Silvanna,Queen Frost,Exquisite (Collector),Collector
+Silvanna,Verdant Lancer,Common (Basic),None
+Silvanna,Classroom Charm,Exceptional (Special),None
+Silvanna,Mecha Valkyrie,Deluxe (Epic),None
+Sun,Monkey King,Default,None
+Sun,Battle Buddha,Common (Basic),None
+Sun,Rock Star,Exceptional (Elite),None
+Sun,Street Legend,Exceptional (Special),None
+Sun,Simian Curse,Exceptional (Starlight),None
+Sun,Spring Blessing,Exceptional (Special),None
+Sun,Wicked Flames,Exquisite (Collector),Collector
+Sun,Queller of Chaos,Exquisite (Annual Starlight),None
+Sun,Celestial Rebel,Exquisite (Collector),Collector
+Suyou,Mask of the Immortal,Default,None
+Suyou,Soul of the Mask,Common (Basic),None
+Suyou,Sasuke Uchiha,Grand,MLBB x Naruto Shippuden
+Terizla,Executioner,Default,None
+Terizla,Abyss Guard,Common (Basic),None
+Terizla,Flare,Exceptional (Elite),None
+Terizla,Hammer Giant,Exceptional (Special),None
+Terizla,Rustwreck,Common (Season),None
+Terizla,Flames of Judgement,Deluxe (Epic),None
+Terizla,Soulblight Tyrant,Exquisite (Collector),Collector
+Thamuz,Lord Lava,Default,None
+Thamuz,Lord of Wraith,Common (Basic),None
+Thamuz,Liquid Fire,Exceptional (Elite),None
+Thamuz,Abyssal Reaper,Exceptional (Special),None
+Thamuz,General Kai,Grand,MLBB x Kung Fu Panda
+Thamuz,Sanctified Flame,Exceptional (Starlight),None
+Tigreal,Warrior of Dawn,Default,None
+Tigreal,Dark Guardian,Common (Basic),None
+Tigreal,Fallen Guard,Exceptional (Elite),None
+Tigreal,Wyrmslayer,Common (Season),None
+Tigreal,Lightborn - Defender,Deluxe (Epic),None
+Tigreal,Gold Baron,Exceptional (Special),None
+Tigreal,Pasha of Justice,Exceptional (Special),None
+Tigreal,Starlight General,Exceptional (Starlight),None
+Tigreal,Celestial General,Exquisite (Collector),Collector
+Uranus,Aethereal Defender,Default,None
+Uranus,Ancient Soul,Common (Basic),None
+Uranus,Mech Protector,Exceptional (Special),None
+Uranus,Video-Game Dominator,Deluxe (Epic),None
+Uranus,Pinball Machine,Exceptional (Special),None
+Uranus,Celestial Bastion,Deluxe (Epic),None
+Uranus,Earthen Core,Common (Season),None
+Vale,Windtalker,Default,None
+Vale,Cerulean Winds,Common (Basic),None
+Vale,Kannagi,Exceptional (Elite),None
+Vale,Blizzard Storm,Grand,Dawning Stars (HERO)
+Vale,Supernal Tempest,Exquisite (Collector),Collector
+Vale,Soaring Devata,Exceptional (Starlight),None
+Vale,Keeper of the Winds,Deluxe (Epic),None
+Vale,Concerto of Light,Exquisite (Annual Starlight),None
+Vale,Gaara,Grand,MLBB x Naruto Shippuden
+Valentina,Prophetess of the Night,Default,None
+Valentina,Twilight Charmer,Common (Basic),None
+Valentina,Archmagister,Exceptional (Elite),None
+Valentina,Cyber Agent,Exceptional (Starlight),None
+Valentina,Celestial Judicator,Exquisite (Collector),Collector
+Valentina,Dark Nexus,Deluxe (MSC),None
+Valir,Son of Flames,Default,None
+Valir,Pale Flame,Common (Basic),None
+Valir,Shikigami Summoner,Exceptional (Special),None
+Valir,Dictator,Exceptional (Starlight),None
+Valir,Draconic Flame,Deluxe (Epic),None
+Valir,Demonlord,Exquisite (Collector),Collector
+Valir,Infernal Blaze,Supreme (Legend),None
+Valir,Phoenix Ikki,Grand,MLBB x Saint Seiya
+Valir,Leo Ikki,Grand,MLBB x Saint Seiya
+Valir,Kyo Kusanagi,Grand,MLBB x The King of Fighters (KOF)
+Vexana,Shimmer of Hope,Default,None
+Vexana,Toxic Kiss,Common (Basic),None
+Vexana,Sanguine Rose,Deluxe (Epic),None
+Vexana,Imprisoner,Common (Season),None
+Vexana,Cursed Shackle,Exceptional (Starlight),None
+Vexana,Circus Magician,Exceptional (Special),None
+Vexana,The Sun Empress,Exquisite (Collector),Collector
+Vexana,Twisted Fairytale,Grand,Zenith
+Vexana,Twilight Star,Grand,The Aspirants
+Wanwan,Agile Tiger,Default,None
+Wanwan,Darting Star,Common (Basic),None
+Wanwan,Shoujo Commander,Exceptional (Starlight),None
+Wanwan,Teen Pop,Exceptional (Elite),None
+Wanwan,Pixel Blast,Exquisite (Collector),Collector
+Wanwan,E-Girl,Exceptional (MPL),None
+Wanwan,M-World Wanwan,Deluxe (Epic),None
+Wanwan,Flying Swallow,Deluxe (Epic),None
+X.Borg,Firaga Armor,Default,None
+X.Borg,Moto Drifter,Common (Basic),None
+X.Borg,Graffiti Fashion,Exceptional (Starlight),None
+X.Borg,Tesla Maniac,Deluxe (Epic),None
+X.Borg,Bumblebee,Grand,MLBB x Transformers
+X.Borg,Peculiar Entertainer,Exceptional (Special),None
+Xavier,Defier of Light,Default,None
+Xavier,Verdict of Light,Common (Basic),None
+Xavier,Satoru Gojo,Grand,MLBB x Jujutsu Kaisen
+Xavier,Beyond the Clouds Xavier,Exquisite (Beyond the Clouds),None
+Xavier,Clouds of Dawn,Exceptional (Starlight),None
+Xavier,Sunborn Monarch,Exquisite (Collector),Collector
+Yi Sun-shin,Paenlong Legend,Default,None
+Yi Sun-shin,Major General,Common (Basic),None
+Yi Sun-shin,Apocalypse Agent,Exceptional (Elite),None
+Yi Sun-shin,Roguish Ranger,Exceptional (Elite),None
+Yi Sun-shin,Fleet Warden,Deluxe (Epic),None
+Yi Sun-shin,Azure Sentry,Exceptional (Starlight),None
+Yi Sun-shin,Lone Destructor,Exquisite (Collector),Collector
+Yi Sun-shin,Surging Torrent,Common (Season),None
+Yin,Martial Genius,Default,None
+Yin,Fist of Light,Common (Basic),None
+Yin,Yuji Itadori,Grand,MLBB x Jujutsu Kaisen
+Yin,M-World Yin,Deluxe (Epic),None
+Yin,Eternal Guardian,Exceptional (Starlight),None
+Yin,Eren,Grand,MLBB x Attack on Titan
+Yu Zhong,Black Dragon,Default,None
+Yu Zhong,Emerald Dragon,Common (Basic),None
+Yu Zhong,Biohazard,Exceptional (Starlight),None
+Yu Zhong,Blood Serpent,Exquisite (Collector),Collector
+Yu Zhong,Exorcist Yu Zhong,Grand,The Exorcists
+Yu Zhong,Dragon's Shade,Deluxe (M5),None
+Yu Zhong,Cosmic Dragon,Grand,PRIME (M5)
+Yve,Astrowarden,Default,None
+Yve,Forest Hymn,Common (Basic),None
+Yve,Ruin Protectress,Exceptional (Elite),None
+Yve,Flame Lotus,Exceptional (Starlight),None
+Zhask,The King of Swarms,Default,None
+Zhask,Crystallized Predator,Common (Basic),None
+Zhask,Bone Flamen,Deluxe (Epic),None
+Zhask,Extraterrestrial,Exceptional (Elite),None
+Zhask,Cancer,Deluxe (Zodiac),None
+Zhask,Death's Shadow,Exceptional (Special),None
+Zhask,Starlight Harvester,Exceptional (Starlight),None
+Zhuxin,Beacon of Spirits,Default,None
+Zhuxin,Harmonic Lantern,Common (Basic),None
+Zhuxin,Emberwisp Mystic,Exceptional (Starlight),None
+Zilong,Spear of Dragon,Default,None
+Zilong,Elite Warrior,Common (Basic),None
+Zilong,Blazing Knight,Exceptional (Elite),None
+Zilong,Dragon Knight,Deluxe (Epic),None
+Zilong,Glorious General,Deluxe (Epic),None
+Zilong,Eastern Warrior,Exceptional (Starlight),None
+Zilong,Changbanpo Commander,Deluxe (Epic),None
+Zilong,Christmas Carnival,Exceptional (Special),None
+Zilong,Loyal Spear,Common (Season),None
+Zilong,Summer Waves,Exceptional (Special),None
+Zilong,Empyrean Paladin,Exquisite (Collector),Collector
+Zilong,Storm Rider,Exceptional (Special),None
+Zilong,Aang,Grand,MLBB x Avatar: The Last Airbender

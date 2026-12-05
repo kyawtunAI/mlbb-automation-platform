@@ -1,18 +1,22 @@
-# Words that appear as BADGES on skin cards (rarity tiers and event/collab tags).
-# Used to (a) guess a skin's rarity and (b) avoid mistaking a badge for a skin name.
-# One per line. Lines starting with # are ignored.
+# Badge words printed on the TOP banner of each skin card in the Collection grid.
+# This badge IS the skin's tier or collab/event — we read it straight off the
+# card and trust it (it is the ground truth). Matching ignores case and spaces,
+# so "LUCKYBOX", "Lucky Box" and "luckybox" all match the one label below.
+# One per line. Lines starting with # are ignored. The text here is how the
+# badge is shown in the app, so keep it nicely capitalised.
 # --- Rarity tiers ---
 Normal
 Elite
 Special
 Epic
 Legend
+Grand
 Collector
+Lucky Box
 Starlight
 Lightborn
-# --- Event / source tags ---
-Luckybox
-Titans
+Painted
+# --- Ordinary event / seasonal tags (not premium collabs) ---
 Anniversary
 Star
 Summer
@@ -20,11 +24,17 @@ Zodiac
 Seasons
 Christmas
 Valentine
+# --- Premium collaborations / named events ---
 KOF
 Street Fighter
 Naruto
 Jujutsu Kaisen
+Saint Seiya
 Transformers
 Deadly Sins
 M World
 Mistbenders
+Titans
+Neobeasts
+Zenith
+Aspirants

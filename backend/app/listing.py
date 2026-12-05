@@ -17,11 +17,14 @@ No extra Python packages are needed: the Gemini call uses the standard library
 """
 
 import os
+import re
 import json
 import time
 import urllib.request
 import urllib.error
 from typing import List, Optional, Tuple, Dict
+
+from . import catalog
 
 # Gemini settings (all optional — read from .env / environment).
 #   GEMINI_API_KEY : your free key from https://aistudio.google.com/apikey
@@ -29,9 +32,29 @@ from typing import List, Optional, Tuple, Dict
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
-# How many skins / recall effects to name in the post (keep it readable).
-MAX_SKINS_IN_POST = 8
-MAX_RECALL_IN_POST = 6
+# ---------------------------------------------------------------------------
+# What counts as a "valuable" skin worth listing. Myanmar sellers don't list
+# every skin — only the notable tiers below, named as HERO + collab/event or
+# HERO + tier (e.g. "Paquito KOF", "Alucard Legend skin"). Ordinary tiers
+# (plain Special, Painted, Starlight, Elite, Seasonal, Basic) are skipped.
+# ---------------------------------------------------------------------------
+
+# A skin is listed when its BADGE (the text read off the top-right of the card)
+# CONTAINS one of these words — so 'Collector Titans' and 'Collector 10th' both
+# qualify via 'collector'. Everything else (plain Normal, Elite, Special, Basic,
+# Starlight, Painted, Christmas, Seasons, ...) is skipped. Lowercased.
+NOTABLE_TIERS = {"legend", "grand", "collector", "epic", "lucky box"}
+# Premium collaborations / named events that make a skin worth listing even when
+# its badge carries no tier word (matched as a substring of the badge).
+COLLAB_WORDS = {
+    "kof", "king of fighters", "naruto", "jujutsu kaisen", "street fighter",
+    "saint seiya", "transformers", "deadly sins", "m world", "mistbenders",
+    "titans", "neobeasts", "zenith", "aspirants", "soul vessel", "attack on titan",
+}
+# Any badge word that counts as "worth listing" (substring match).
+KEEP_WORDS = NOTABLE_TIERS | COLLAB_WORDS
+# For ordering the post: a badge's main tier, lowest shown first.
+_TIER_ORDER = ["legend", "grand", "collector", "epic", "lucky box"]
 
 
 def _api_key() -> Optional[str]:
@@ -41,9 +64,131 @@ def _api_key() -> Optional[str]:
     return key.strip() if key else None
 
 
+def _is_valuable(badge: str) -> bool:
+    """True when the badge is worth listing — it contains a notable tier or a
+    collaboration/event word. 'Collector Titans', 'Lucky Box', 'Street Fighter'
+    -> True; 'Elite', 'Christmas', '' -> False."""
+    b = (badge or "").lower()
+    return any(w in b for w in KEEP_WORDS)
+
+
+def _badge_rank(badge: str) -> int:
+    """Sort key: order the post by the badge's main tier (Legend first), with
+    pure-collab badges (no tier word) coming after the tiers."""
+    b = (badge or "").lower()
+    for i, w in enumerate(_TIER_ORDER):
+        if w in b:
+            return i
+    return len(_TIER_ORDER)
+
+
+# How a CSV collaboration/event value is written in the post. The CSV stores
+# long labels like 'MLBB x The King of Fighters (KOF)'; sellers write the short
+# form. Lowercased key -> short display.
+COLLAB_SHORT = {
+    "the king of fighters": "KOF",
+    "king of fighters": "KOF",
+    "naruto shippuden": "Naruto",
+    "jujutsu kaisen": "Jujutsu Kaisen",
+    "street fighter": "Street Fighter",
+    "saint seiya": "Saint Seiya",
+    "attack on titan": "Attack on Titan",
+    "transformers": "Transformers",
+    "soul vessels": "Soul Vessel",
+    "soul vessel": "Soul Vessel",
+    "the aspirants": "Aspirants",
+}
+# CSV series values that are not really a premium collab (a tier mirror / blank).
+SERIES_NOT_COLLAB = {
+    "", "none", "collector", "legend", "epic", "grand", "basic", "special",
+    "starlight", "season", "seasonal", "zodiac", "lucky box", "mythic",
+}
+
+
+def _short_collab(series: Optional[str]) -> Optional[str]:
+    """Shorten a collaboration/event label to how sellers write it, e.g.
+    'MLBB x The King of Fighters (KOF)' -> 'KOF', 'Soul Vessels' -> 'Soul
+    Vessel'. Returns None for values that are not a real collab/event."""
+    if not series:
+        return None
+    s = series.strip()
+    if s.lower() in SERIES_NOT_COLLAB:
+        return None
+    base = re.sub(r"^\s*MLBB\s*x\s*", "", s, flags=re.IGNORECASE).strip()
+    m = re.search(r"\(([^)]+)\)", base)                   # a '(KOF)' style alias
+    if m and m.group(1).strip().isupper() and len(m.group(1).strip()) <= 5:
+        return m.group(1).strip()
+    base = re.sub(r"\s*\([^)]*\)", "", base).strip()
+    if base.lower() in SERIES_NOT_COLLAB:
+        return None
+    return COLLAB_SHORT.get(base.lower(), base)
+
+
+def _resolve(skin) -> Dict:
+    """Work out a skin's tier/collab in the seller's required order:
+      1) the BADGE our OCR read off the card (ground truth);
+      2) if the badge was unclear, the main CSV (by skin name) — a
+         collaboration/event is preferred over a plain tier;
+      3) if still unknown, the PDF reference tag.
+    Returns {hero, name, label, known}. `known` is False only when NONE of the
+    sources knew it — those go to the AI for a knowledge check.
+    """
+    hero = (getattr(skin, "hero_name", None) or "").strip() or "Unknown"
+    name = (getattr(skin, "skin_name", None) or "").strip()
+    badge = (getattr(skin, "rarity", None) or "").strip()
+    if badge:                                            # 1) OCR badge
+        return {"hero": hero, "name": name, "label": badge, "known": True}
+    row = catalog.match_skin(name, hero)                 # 2) main CSV
+    if row:
+        collab = _short_collab(row.get("series"))        # collab beats tier
+        if collab:
+            return {"hero": hero, "name": name, "label": collab, "known": True}
+        if row.get("rarity"):
+            return {"hero": hero, "name": name, "label": row["rarity"], "known": True}
+    ref = catalog.match_reference(name, hero)             # 3) PDF reference
+    tag = (ref or {}).get("tag")
+    if tag:
+        return {"hero": hero, "name": name, "label": _short_collab(tag) or tag, "known": True}
+    return {"hero": hero, "name": name, "label": None, "known": False}    # 4) AI
+
+
+def _notable_skins(skins: List) -> List[str]:
+    """Valuable skins (OCR/CSV/PDF resolved), each as 'Hero (Tier/Collab)', e.g.
+    'Balmond (Collector Titans)', 'Karina (KOF)'. Ordinary or unknown skins are
+    not included here. Ordered, de-duplicated."""
+    seen = set()
+    rows = []
+    for s in skins:
+        r = _resolve(s)
+        if not r["known"] or not _is_valuable(r["label"]):
+            continue
+        label = f"{r['hero']} ({r['label']})"
+        if label.lower() in seen:
+            continue
+        seen.add(label.lower())
+        rows.append((_badge_rank(r["label"]), label))
+    rows.sort(key=lambda r: (r[0], r[1]))
+    return [label for _, label in rows]
+
+
+def _unknown_skins(skins: List) -> List[Dict]:
+    """Owned skins NO source could identify — the AI gets ONLY these to try to
+    resolve from its own MLBB knowledge (else they go to 'Please verify')."""
+    out, seen = [], set()
+    for s in skins:
+        r = _resolve(s)
+        if r["known"] or not r["name"]:
+            continue
+        key = (r["hero"].lower(), r["name"].lower())
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append({"hero": r["hero"], "name": r["name"]})
+    return out
+
+
 def _facts(account, skins: List, recall: List) -> Dict:
     """Pull the useful facts out of the account + its skins + recall effects."""
-    skin_names = [s.skin_name for s in skins if getattr(s, "skin_name", None)]
     recall_names = [r.effect_name for r in recall if getattr(r, "effect_name", None)]
     price = None
     if getattr(account, "price", None) is not None:
@@ -60,8 +205,9 @@ def _facts(account, skins: List, recall: List) -> Dict:
         "total_skins": account.total_skins,
         "price": price,
         "currency": account.currency or "MMK",
-        "skins": skin_names,
-        "recall": recall_names,
+        "skin_lines": _notable_skins(skins),     # OCR/CSV/PDF-resolved 'Hero (X)'
+        "unknown_skins": _unknown_skins(skins),  # no source knew — AI/verify only
+        "recall": recall_names,                  # recall effects (all Epic tier)
     }
 
 
@@ -70,7 +216,8 @@ def _facts(account, skins: List, recall: List) -> Dict:
 # ----------------------------------------------------------------------------
 def _template_my(f: Dict) -> str:
     """Assemble a tidy Burmese sales post from the facts. Only includes a line
-    when we actually have that piece of data."""
+    when we actually have that piece of data. Each valuable skin is written as
+    'Hero (Badge)' — the exact tier/collab read off the card."""
     lines: List[str] = ["🔥 MLBB Account ရောင်းရန် 🔥", ""]
 
     if f["collector_level"]:
@@ -85,19 +232,20 @@ def _template_my(f: Dict) -> str:
     if f["collection_points"] is not None:
         lines.append(f"💎 Collection Points — {f['collection_points']:,}")
 
-    if f["skins"]:
-        shown = f["skins"][:MAX_SKINS_IN_POST]
+    if f["skin_lines"]:
         lines.append("")
-        lines.append("✨ ပါဝင်တဲ့ Skins အချို့ —")
-        lines += [f"• {name}" for name in shown]
-        if len(f["skins"]) > MAX_SKINS_IN_POST:
-            lines.append(f"• …နှင့် အခြား {len(f['skins']) - MAX_SKINS_IN_POST} ခု")
+        lines.append("🎨 Skins (Hero + Tier/Collab) —")
+        lines += [f"• {it}" for it in f["skin_lines"]]
+
+    if f["unknown_skins"]:
+        lines.append("")
+        lines.append("⚠️ Please verify —")
+        lines += [f"• {u['hero']} — {u['name']}" for u in f["unknown_skins"]]
 
     if f["recall"]:
-        shown = f["recall"][:MAX_RECALL_IN_POST]
         lines.append("")
-        lines.append("🌀 Recall Effects —")
-        lines += [f"• {name}" for name in shown]
+        lines.append("🌀 Epic Recall Effects —")
+        lines += [f"• {name}" for name in f["recall"]]
 
     if f["price"]:
         lines.append("")
@@ -112,8 +260,16 @@ def _template_my(f: Dict) -> str:
 # Gemini (real LLM) path
 # ----------------------------------------------------------------------------
 def _build_prompt(f: Dict) -> str:
-    """Write the instructions we send to Gemini. We give it ONLY the facts and
-    ask for a natural Burmese sales post."""
+    """Write the instructions we send to Gemini.
+
+    The workflow the seller asked for:
+      OCR reads the hero + skin name AND the BADGE printed on each card (the
+      tier or collaboration name, e.g. 'LUCKYBOX', 'COLLECTOR', 'KOF'). That
+      badge is the GROUND TRUTH for the tier/collab. We pass hero + skin name +
+      badge to Gemini, which classifies each skin from its badge and writes the
+      Burmese post naming skins as HERO + collab/tier. Gemini must NOT invent or
+      change a tier — the badge decides it.
+    """
     facts: List[str] = []
     if f["collector_level"]:
         facts.append(f"Collector level: {f['collector_level']}")
@@ -126,27 +282,65 @@ def _build_prompt(f: Dict) -> str:
         facts.append(f"Skins owned: {f['skin_count']}{total}")
     if f["collection_points"] is not None:
         facts.append(f"Collection points: {f['collection_points']}")
-    if f["skins"]:
-        facts.append("Notable skins: " + ", ".join(f["skins"][:MAX_SKINS_IN_POST]))
-    if f["recall"]:
-        facts.append("Recall effects: " + ", ".join(f["recall"][:MAX_RECALL_IN_POST]))
     if f["price"]:
         facts.append(f"Price: {f['price']} {f['currency']}")
-
     facts_block = "\n".join(f"- {x}" for x in facts) or "- (no details provided)"
 
+    # Skins are already resolved in priority order (OCR badge -> CSV -> PDF).
+    # `skin_lines` are the KNOWN valuable ones, pre-written as 'Hero (Tier/Collab)'.
+    # `unknown_skins` are the ones NO source could identify — the AI may use its
+    # own knowledge ONLY for these.
+    known_block = "\n".join(f"- {line}" for line in f["skin_lines"]) or "- (none)"
+    unknown_block = "\n".join(
+        f"- {u['hero']} — {u['name']}" for u in f["unknown_skins"]
+    ) or "- (none)"
+
+    sections = [f"Account facts:\n{facts_block}"]
+    sections.append(
+        "KNOWN skins — already identified from the card badge / catalog. Use each "
+        "EXACTLY as written, keeping the text in the parentheses verbatim:\n"
+        + known_block
+    )
+    sections.append(
+        "UNIDENTIFIED skins — no source knew these. Use your own MLBB knowledge "
+        "(see STEP 2):\n" + unknown_block
+    )
+    if f["recall"]:
+        sections.append("Epic recall effects:\n" + ", ".join(f["recall"]))
+
     return (
-        "You are writing a short, friendly sales post in Burmese (Myanmar "
-        "language) for a Mobile Legends: Bang Bang (MLBB) game account.\n\n"
-        "Rules:\n"
-        "- Use ONLY the facts below. Do NOT invent anything.\n"
-        "- Keep MLBB skin names, hero names, and rank names in English.\n"
-        "- Write all the sales/marketing wording in natural Burmese.\n"
-        "- Add a few relevant emojis.\n"
-        "- Keep it concise, like a social-media post (not an essay).\n"
-        "- End with a short Burmese call-to-action to message/inbox.\n"
-        "- Output ONLY the post text, with no preamble or explanation.\n\n"
-        "Facts:\n" + facts_block
+        "You are helping a Myanmar seller write a short Mobile Legends: Bang Bang "
+        "(MLBB) account sales post in Burmese, in the style sellers use on "
+        "Facebook/Telegram.\n\n"
+        "Skins are named in the format 'Hero (Tier/Collab)', e.g. 'Balmond "
+        "(Collector Titans)', 'Karina (KOF)', 'Paquito (Street Fighter)'. The "
+        "tier/collab in parentheses comes, in order, from the card badge, then the "
+        "catalog — it is the SOURCE OF TRUTH.\n\n"
+        "STEP 1 — KNOWN skins: list every one EXACTLY as given, keeping the text in "
+        "the parentheses VERBATIM. Do NOT rephrase, shorten, translate, reorder, "
+        "add the word 'skin', or write the skin's proper name. These are already "
+        "correct — do NOT change a tier/collab from memory.\n\n"
+        "STEP 2 — UNIDENTIFIED skins: for each, use your own MLBB knowledge of that "
+        "hero + skin name.\n"
+        "- If you are CONFIDENT it is a collaboration/event or a premium tier "
+        "(Legend, Grand, Collector, Epic, Lucky Box), add it in the SAME 'Hero "
+        "(Tier/Collab)' format, e.g. 'Dyrroth (Street Fighter)'.\n"
+        "- If it is an ordinary skin (Normal, Basic, Elite, Special, Starlight, "
+        "Season, Zodiac...), DROP it.\n"
+        "- If you are NOT sure, put it under a group titled '⚠️ Please verify' with "
+        "just the hero and skin name — do NOT guess a tier.\n\n"
+        "STEP 3 — write the post:\n"
+        "- You may group the kept skins loosely (e.g. Collab, Collector, Lucky Box) "
+        "but EVERY skin line must stay in the 'Hero (Tier/Collab)' format.\n"
+        "- Write marketing wording in natural Burmese, but keep hero names, "
+        "tier/collab names and rank names in English.\n"
+        "- Include the account facts (rank, skins owned, collection points, price).\n"
+        "- If Epic recall effects are listed, include them (call them Epic Recall).\n"
+        "- Add a few relevant emojis and end with a short Burmese call-to-action to "
+        "inbox/message.\n"
+        "- Do NOT invent skins or facts that are not listed. Output ONLY the post "
+        "text, no preamble, no explanation of your steps.\n\n"
+        + "\n\n".join(sections) + "\n"
     )
 
 
