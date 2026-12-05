@@ -835,6 +835,38 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Phase 9 refinement 2 — live human handoff (same chat)
+- **Date:** 2026-12-06
+- **What changed (seller's request):** when a buyer says they want to buy, the
+  seller must be able to continue in the **same** Telegram chat as the buyer —
+  not message them from a separate account. So the bot now does a **live
+  handoff**: it relays messages both ways so a human finishes the deal in one
+  place, and the buyer never leaves @mlbbselling_bot.
+- **How it works:**
+  1. Buyer says "ဝယ်မယ်/buy" → the bot marks that chat as **handed off** and
+     sends the seller an alert tagged with the buyer's id, e.g. `[id:12345]`.
+  2. The seller **swipe-replies** to that alert; the bot sends the seller's words
+     straight to the buyer (so it looks like one continuous chat).
+  3. While handed off, every further buyer message is **relayed to the seller**
+     and the bot stays silent (the human is in control).
+  4. The seller sends **/end** (reply to the buyer's message, or `/end 12345`) →
+     the bot resumes for that buyer.
+  - The "unsure" alert is tagged the same way, so the seller can jump into any
+    chat by replying. Price questions ("ဈေးဘယ်လောက်") are NOT treated as "buy",
+    so the bot still answers those itself.
+- **Files/Tools used:** `backend/app/chatbot.py` — `_handoff` set (live chats),
+  `_handle_seller()` (routes the seller's replies / `/end`, maps a reply to its
+  buyer via the `[id:…]` tag), and seller/handoff routing at the top of
+  `_handle_update`. Reuses `TELEGRAM_SELLER_CHAT_ID` (set to the seller's id).
+- **Result:** ✅ Tested offline end-to-end with a stubbed Telegram API: buy →
+  handoff + tagged alert; seller reply → delivered to the buyer; buyer follow-up
+  → relayed to the seller; `/end` → handoff cleared and both sides notified.
+- **Note:** handoff state is in memory, so a bot restart ends any live chats
+  (the bot simply resumes answering) — fine for this single-seller stage; it
+  would move to the database in the Phase 11 multi-user build.
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |

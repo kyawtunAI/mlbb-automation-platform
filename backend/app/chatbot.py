@@ -53,6 +53,13 @@ MEDIA_GROUP_MAX = 10
 # search knows which account they mean. {chat_id: account_id}. In-memory only.
 _last_account: Dict[int, int] = {}
 
+# Buyer chats a human (the seller) is currently handling LIVE. While a buyer's
+# chat id is in here, the bot stops auto-answering and just relays messages
+# between the buyer and the seller, so the whole deal continues in the SAME
+# chat — the buyer never leaves @mlbbselling_bot and never talks to a second
+# account. In-memory only (cleared if the bot restarts).
+_handoff: set = set()
+
 WELCOME = (
     "မင်္ဂလာပါ 👋 ဘယ် skin ပါတဲ့ account လိုချင်လဲ ပြောပြပေးပါ။\n\n"
     "ဥပမာ —\n"
@@ -61,10 +68,21 @@ WELCOME = (
     "ရှိရင် အဲ့ account ကို ပြပေးပြီး၊ \"ပုံ\" လို့ပြောရင် ပုံတွေ ပို့ပေးပါမယ် 📸"
 )
 
+# Shown to the SELLER (not customers) when they message the bot directly.
+SELLER_HELP = (
+    "👋 ဒါက Seller control ပါ။\n"
+    "• Buyer တစ်ယောက် ဝယ်ချင်ရင် ဒီမှာ အကြောင်းကြားပါမယ်။\n"
+    "• အဲ့ message ကို reply လုပ်ပြီး buyer နဲ့ တိုက်ရိုက် (တူညီတဲ့ chat ထဲမှာ) "
+    "စကားပြောနိုင်ပါတယ် — သင်ရေးတာ bot က buyer ဆီ ပို့ပေးပါမယ်။\n"
+    "• ပြီးရင် buyer ရဲ့ message ကို reply လုပ်ပြီး /end ရိုက်ပါ — bot ပြန်စတင်ပါမယ်။"
+)
+
+# Burmese: price. Kept OUT of BUY_WORDS so "ဈေးဘယ်လောက်လဲ" is answered, not a handoff.
+
 # Words that mean "send pictures" (Burmese + English).
 PICTURE_WORDS = ("ပုံ", "ဓာတ်ပုံ", "ရုပ်ပုံ", "picture", "photo", "pic", "image", "screenshot")
-# Words that mean "I want to buy".
-BUY_WORDS = ("ဝယ်", "ယူမယ်", "order", "buy", "purchase", "ဈေး")
+# Words that mean "I want to buy" (price words are deliberately excluded).
+BUY_WORDS = ("ဝယ်", "ယူမယ်", "order", "buy", "purchase")
 # Generic query words to ignore when matching skins (the real skin/hero/collab
 # terms are all in English, so this keeps matching precise).
 _STOP = {
@@ -285,8 +303,15 @@ def _send_photos(token: str, chat_id, paths: List[Path], caption: str) -> None:
             print(f"[chatbot] sendMediaGroup failed: {exc}")
 
 
-def _notify_seller(token: str, text: str) -> bool:
+def _seller_id() -> Optional[str]:
+    """The seller's own Telegram id (where alerts go, and who can take over a
+    chat). Returns None when not configured."""
     sid = (os.getenv("TELEGRAM_SELLER_CHAT_ID") or "").strip()
+    return sid or None
+
+
+def _notify_seller(token: str, text: str) -> bool:
+    sid = _seller_id()
     if not sid:
         print("[chatbot] TELEGRAM_SELLER_CHAT_ID not set — cannot notify seller.")
         return False
@@ -296,6 +321,50 @@ def _notify_seller(token: str, text: str) -> bool:
     except telegram.TelegramError as exc:
         print(f"[chatbot] notify seller failed: {exc}")
         return False
+
+
+def _handle_seller(token: str, msg: dict) -> None:
+    """Messages FROM the seller's own chat. The seller takes over a buyer's chat
+    by REPLYING to the forwarded buyer message (which carries a '[id:12345]'
+    tag); the bot then sends the seller's words to that buyer, in the same chat.
+    '/end' (as a reply, or '/end 12345') hands the chat back to the bot."""
+    seller_chat = (msg.get("chat") or {}).get("id")
+    text = (msg.get("text") or "").strip()
+    reply = msg.get("reply_to_message") or {}
+    target: Optional[int] = None
+    m = re.search(r"\[id:(\d+)\]", reply.get("text") or "")
+    if m:
+        target = int(m.group(1))
+
+    if text.startswith("/start") or text.startswith("/help"):
+        _send_text(token, seller_chat, SELLER_HELP)
+        return
+
+    # End a live chat -> bot resumes for that buyer.
+    if text.lower().startswith("/end"):
+        mid = re.search(r"(\d+)", text)
+        tid = int(mid.group(1)) if mid else target
+        if tid and tid in _handoff:
+            _handoff.discard(tid)
+            _send_text(token, tid, "ကျေးဇူးတင်ပါတယ် 🙏 နောက်ထပ် မေးစရာရှိရင် ဆက်မေးနိုင်ပါတယ်။")
+            _send_text(token, seller_chat, f"✅ Buyer [id:{tid}] နဲ့ chat ပြီးပါပြီ — bot ပြန်စတင်ပါပြီ။")
+        else:
+            _send_text(token, seller_chat, "ℹ️ ဘယ် buyer လဲ မသိပါ — buyer message ကို reply လုပ်ပြီး /end ပြောပါ။")
+        return
+
+    # If no explicit target but exactly one chat is live, use that one.
+    if target is None and len(_handoff) == 1:
+        target = next(iter(_handoff))
+    if target is None:
+        _send_text(
+            token, seller_chat,
+            "ℹ️ ဘယ် buyer ဆီ ပို့ရမလဲ မသိပါ — buyer ရဲ့ message ကို reply လုပ်ပြီး ပြန်ဖြေပေးပါ 🙏",
+        )
+        return
+
+    # Send the seller's words straight to the buyer, keep the chat live.
+    _handoff.add(target)
+    _send_text(token, target, text)
 
 
 def _who(msg: dict) -> str:
@@ -322,6 +391,18 @@ def _handle_update(token: str, update: dict) -> None:
     if chat_id is None or not text:
         return
 
+    # Seller's own messages -> relay controls, never treated as a customer query.
+    sid = _seller_id()
+    if sid and str(chat_id) == sid:
+        _handle_seller(token, msg)
+        return
+
+    # A buyer whose chat the seller has taken over -> relay to the seller and
+    # stay silent (the human is handling this chat now).
+    if chat_id in _handoff:
+        _notify_seller(token, f"💬 {_who(msg)} [id:{chat_id}]\n{text}")
+        return
+
     low = text.lower()
 
     # 1) Greetings / help.
@@ -331,11 +412,17 @@ def _handle_update(token: str, update: dict) -> None:
 
     db = SessionLocal()
     try:
-        # 2) Wants to buy -> tell them a human will help, notify the seller.
+        # 2) Wants to buy -> hand the chat to the seller (live), notify them.
         if any(w in low or w in text for w in BUY_WORDS):
+            _handoff.add(chat_id)
             acc_id = _last_account.get(chat_id)
             acc_line = f"\nAccount: #{acc_id}" if acc_id else ""
-            _notify_seller(token, f"🛎️ ဝယ်လိုသူ — {_who(msg)}\nMessage: {text}{acc_line}")
+            _notify_seller(
+                token,
+                f"🛎️ ဝယ်လိုသူ — {_who(msg)}\n[id:{chat_id}]\nMessage: {text}{acc_line}\n\n"
+                "↩️ ဒီ message ကို reply လုပ်ပြီး buyer နဲ့ တိုက်ရိုက် စကားပြောနိုင်ပါတယ်။ "
+                "ပြီးရင် /end ။",
+            )
             _send_text(token, chat_id, BUY_REPLY)
             return
 
@@ -369,7 +456,11 @@ def _handle_update(token: str, update: dict) -> None:
         toks = _tokens(text)
         if not toks:
             # Nothing we can match and not a clear request -> let a human handle it.
-            _notify_seller(token, f"❓ ဖြေရခက်တဲ့ မေးခွန်း — {_who(msg)}\nMessage: {text}")
+            _notify_seller(
+                token,
+                f"❓ ဖြေရခက်တဲ့ မေးခွန်း — {_who(msg)}\n[id:{chat_id}]\nMessage: {text}\n\n"
+                "↩️ reply လုပ်ပြီး ကိုယ်တိုင် ဖြေပေးနိုင်ပါတယ်။",
+            )
             _send_text(token, chat_id, UNSURE_REPLY)
             return
         matches = _find_by_keywords(db, text)
