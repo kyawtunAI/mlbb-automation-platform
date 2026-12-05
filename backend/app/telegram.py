@@ -109,20 +109,55 @@ def _send_message(token: str, chat: str, text: str) -> None:
                                       "disable_web_page_preview": True})
 
 
-def publish(text: str, image_paths: List[str]) -> dict:
+def verify_bot(token: str, chat: Optional[str] = None) -> dict:
+    """Check that a bot token works and (if given) that the bot can see the
+    channel. Returns {"bot": "@name", "channel": "title" | None}. Used by the
+    'Test connection' button so a seller knows their setup is correct before
+    they rely on it. Raises TelegramError with a friendly message on failure."""
+    token = (token or "").strip()
+    if not token:
+        raise TelegramError("No bot token given.")
+    me = _call("getMe", token)
+    bot_name = "@" + (me.get("result", {}).get("username") or "bot")
+
+    channel_title = None
+    chat = (chat or "").strip()
+    if chat:
+        try:
+            info = _call("getChat", token, data={"chat_id": chat})
+            channel_title = info.get("result", {}).get("title") or chat
+        except TelegramError as exc:
+            raise TelegramError(
+                f"The bot {bot_name} can't see channel '{chat}'. Add it to the "
+                f"channel as an admin, and check the channel id. ({exc})"
+            )
+    return {"bot": bot_name, "channel": channel_title}
+
+
+def publish(
+    text: str,
+    image_paths: List[str],
+    token: Optional[str] = None,
+    chat: Optional[str] = None,
+) -> dict:
     """
-    Post the listing to the configured Telegram channel.
+    Post the listing to a Telegram channel.
       - With screenshots: send them as a photo album (media group). The listing
         text rides as the caption on the first photo when it fits, otherwise it
         is sent as a follow-up message so nothing is truncated.
       - Without screenshots: just send the text.
+    `token`/`chat` let the caller publish with a SPECIFIC seller's bot + channel
+    (Phase 11.2); when omitted we fall back to the shared .env config.
     Returns {"ok": True, "photos": N}. Raises TelegramError on any problem.
     """
-    token, chat = _config()
+    if not (token and chat):
+        env_token, env_chat = _config()
+        token = token or env_token
+        chat = chat or env_chat
     if not token or not chat:
         raise TelegramError(
-            "Telegram is not set up yet. Add TELEGRAM_BOT_TOKEN and "
-            "TELEGRAM_CHAT_ID to backend/.env (see app/telegram.py)."
+            "Telegram is not set up yet. Connect your bot + channel in Settings "
+            "(or add TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID to backend/.env)."
         )
     text = (text or "").strip()
     if not text:

@@ -118,9 +118,14 @@ export default function DashboardPage() {
             Hi{user ? `, ${user.username}` : ""} — upload screenshots, generate, edit, and sell.
           </p>
         </div>
-        <button onClick={logout} className="kbtn-ghost">
-          Log out
-        </button>
+        <div className="flex items-center gap-2">
+          <Link href="/dashboard/settings" className="kbtn-ghost">
+            Settings
+          </Link>
+          <button onClick={logout} className="kbtn-ghost">
+            Log out
+          </button>
+        </div>
       </header>
 
       {/* Main action */}

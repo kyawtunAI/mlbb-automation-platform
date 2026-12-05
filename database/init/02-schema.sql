@@ -14,6 +14,10 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash TEXT NOT NULL,              -- we store a scrambled password, never the real one
     role          TEXT NOT NULL DEFAULT 'seller'  -- 'seller' or 'admin'
                   CHECK (role IN ('seller', 'admin')),
+    -- Phase 11.2: each seller connects their OWN Telegram bot + channel.
+    telegram_bot_token      TEXT,            -- from @BotFather (secret)
+    telegram_channel_id     TEXT,            -- where listings post: @channel or -100…
+    telegram_seller_chat_id TEXT,            -- seller's own chat id for buyer alerts
     created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 

@@ -211,9 +211,13 @@ pictures on request), or says we don't have it — without pushing other account
       per-account endpoints go through an `_owned_account()` guard (reads now require
       login too), and `GET /accounts` is filtered by `seller_id`. Foreign access
       returns 404. Verified with a two-user test.
-- [ ] 11.2 **Bring-your-own bot** — a settings box where each seller pastes their
-      own `TELEGRAM_BOT_TOKEN` + channel id (stored per user, used for that
-      seller's publishing and chatbot). Run the chatbot per seller.
+- [x] 11.2 **Bring-your-own bot** ✅ — a **Settings** page where each seller saves
+      their own bot token + channel + alert chat id (stored per user; the token is
+      write-only — the API never sends it back, only its last 4 chars). Publishing
+      posts with the seller's OWN bot + channel, and a **Test connection** button
+      checks the setup (getMe/getChat). The chatbot is seller-aware: with
+      `CHATBOT_SELLER_ID` set it uses that seller's token and only their accounts,
+      so each seller runs their own instance.
 - [ ] 11.3 **Onboarding guide in the app** — simple step-by-step: create a bot with
       @BotFather, add it to your channel as admin, paste the token. So a
       non-technical seller can follow it alone.

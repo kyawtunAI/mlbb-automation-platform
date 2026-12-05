@@ -18,6 +18,11 @@ class User(Base):
     email         = Column(Text, unique=True)
     password_hash = Column(Text, nullable=False)   # scrambled password, never the real one
     role          = Column(Text, nullable=False, default="seller")  # 'seller' or 'admin'
+    # Phase 11.2 — each seller connects their OWN Telegram bot + channel, so
+    # publishing and the chatbot run under their own bot (not a shared one).
+    telegram_bot_token      = Column(Text)   # from @BotFather (secret)
+    telegram_channel_id     = Column(Text)   # where listings post: @channel or -100…
+    telegram_seller_chat_id = Column(Text)   # seller's own chat id for buyer alerts
     created_at    = Column(TIMESTAMP(timezone=True), server_default=func.now())
 
 

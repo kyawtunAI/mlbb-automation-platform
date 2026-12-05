@@ -49,6 +49,27 @@ POLL_TIMEOUT = 30
 # Telegram allows at most 10 photos per media group.
 MEDIA_GROUP_MAX = 10
 
+
+# Phase 11.2 — run this chatbot for ONE seller. When CHATBOT_SELLER_ID is set,
+# the bot uses THAT seller's own bot token + alert chat id and only ever talks
+# about THAT seller's accounts, so every seller can run their own instance.
+# Unset -> the original shared/global behaviour (one bot, all accounts).
+def _seller_row():
+    sid = (os.getenv("CHATBOT_SELLER_ID") or "").strip()
+    if not sid:
+        return None
+    db = SessionLocal()
+    try:
+        return db.get(models.User, int(sid))
+    except Exception:
+        return None
+    finally:
+        db.close()
+
+
+_SELLER = _seller_row()
+SELLER_ID: Optional[int] = _SELLER.id if _SELLER else None
+
 # Remember the last account each chat was shown, so "send pictures" after a
 # search knows which account they mean. {chat_id: account_id}. In-memory only.
 _last_account: Dict[int, int] = {}
@@ -129,14 +150,16 @@ _STOP = {
 # ---------------------------------------------------------------------------
 def available_accounts(db: Session) -> List[models.Account]:
     """The ONLY accounts the bot may talk about: status 'Available' and NOT a
-    draft. Reserved / Sold / unfinished accounts are never returned."""
-    return (
+    draft. Reserved / Sold / unfinished accounts are never returned. When this
+    instance is tied to one seller (CHATBOT_SELLER_ID), only THEIR accounts."""
+    q = (
         db.query(models.Account)
         .filter(models.Account.status == "Available")
         .filter(models.Account.is_draft.is_(False))
-        .order_by(models.Account.id)
-        .all()
     )
+    if SELLER_ID is not None:
+        q = q.filter(models.Account.seller_id == SELLER_ID)
+    return q.order_by(models.Account.id).all()
 
 
 def _is_sellable(acc: Optional[models.Account]) -> bool:
@@ -336,7 +359,10 @@ def _send_photos(token: str, chat_id, paths: List[Path], caption: str) -> None:
 
 def _seller_id() -> Optional[str]:
     """The seller's own Telegram id (where alerts go, and who can take over a
-    chat). Returns None when not configured."""
+    chat). For a seller-scoped instance, THAT seller's saved id; otherwise the
+    shared env value. Returns None when not configured."""
+    if _SELLER and (_SELLER.telegram_seller_chat_id or "").strip():
+        return _SELLER.telegram_seller_chat_id.strip()
     sid = (os.getenv("TELEGRAM_SELLER_CHAT_ID") or "").strip()
     return sid or None
 
@@ -544,7 +570,11 @@ def _handle_update(token: str, update: dict) -> None:
 # Long-polling loop
 # ---------------------------------------------------------------------------
 def _token() -> Optional[str]:
-    """Prefer a dedicated customer bot token; otherwise reuse the publisher bot."""
+    """Which bot to run. For a seller-scoped instance, use THAT seller's own
+    saved bot token; otherwise a dedicated customer bot token, else the shared
+    publisher bot."""
+    if _SELLER and (_SELLER.telegram_bot_token or "").strip():
+        return _SELLER.telegram_bot_token.strip()
     tok = (os.getenv("TELEGRAM_CUSTOMER_BOT_TOKEN") or "").strip()
     if tok:
         return tok

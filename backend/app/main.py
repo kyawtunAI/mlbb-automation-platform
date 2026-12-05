@@ -25,7 +25,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 from sqlalchemy import text, func
 
-from .database import get_db
+from .database import get_db, engine
 from . import models, schemas, ocr, skins_reader, recall_reader, catalog, listing, telegram
 from .auth import (
     hash_password,
@@ -35,6 +35,26 @@ from .auth import (
 )
 
 app = FastAPI(title="MLBB Account API", version="0.1.0")
+
+
+def _ensure_schema() -> None:
+    """Self-applying migration so existing databases gain new columns without a
+    manual step. Safe to run every start (ADD COLUMN IF NOT EXISTS is a no-op if
+    the column already exists). Fresh installs get these from 02-schema.sql."""
+    stmts = [
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS telegram_bot_token TEXT",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS telegram_channel_id TEXT",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS telegram_seller_chat_id TEXT",
+    ]
+    try:
+        with engine.begin() as conn:
+            for s in stmts:
+                conn.execute(text(s))
+    except Exception as exc:  # never block startup on a migration hiccup
+        print(f"[schema] migration skipped: {exc}")
+
+
+_ensure_schema()
 
 # Allow the website (Next.js) to call this API from the browser.
 app.add_middleware(
@@ -139,6 +159,70 @@ def login(payload: schemas.LoginRequest, db: Session = Depends(get_db)):
 def me(current_user: models.User = Depends(get_current_user)):
     """Return the currently logged-in user."""
     return current_user
+
+
+# ====================  TELEGRAM SETTINGS (Phase 11.2)  ====================
+# Each seller connects their OWN bot + channel, so their publishing and chatbot
+# run under their own Telegram bot. The bot token is a secret: we store it, use
+# it server-side, but never send it back to the browser.
+
+def _telegram_settings_out(user: models.User) -> schemas.TelegramSettingsOut:
+    tok = (user.telegram_bot_token or "").strip()
+    return schemas.TelegramSettingsOut(
+        channel_id=user.telegram_channel_id or None,
+        seller_chat_id=user.telegram_seller_chat_id or None,
+        bot_token_set=bool(tok),
+        bot_token_hint=("…" + tok[-4:]) if len(tok) >= 4 else None,
+    )
+
+
+@app.get("/settings/telegram", response_model=schemas.TelegramSettingsOut)
+def get_telegram_settings(
+    current_user: models.User = Depends(get_current_user),  # must be logged in
+):
+    """The seller's own Telegram setup (never returns the raw bot token)."""
+    return _telegram_settings_out(current_user)
+
+
+@app.put("/settings/telegram", response_model=schemas.TelegramSettingsOut)
+def save_telegram_settings(
+    payload: schemas.TelegramSettingsUpdate,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),  # must be logged in
+):
+    """
+    Save the seller's Telegram setup. Only the fields actually sent are changed;
+    sending an empty string clears that field (e.g. to disconnect the bot).
+    """
+    changes = payload.model_dump(exclude_unset=True)
+    if "bot_token" in changes:
+        current_user.telegram_bot_token = (changes["bot_token"] or "").strip() or None
+    if "channel_id" in changes:
+        current_user.telegram_channel_id = (changes["channel_id"] or "").strip() or None
+    if "seller_chat_id" in changes:
+        current_user.telegram_seller_chat_id = (changes["seller_chat_id"] or "").strip() or None
+    db.commit()
+    db.refresh(current_user)
+    return _telegram_settings_out(current_user)
+
+
+@app.post("/settings/telegram/test", response_model=schemas.TelegramTestResult)
+def test_telegram_settings(
+    current_user: models.User = Depends(get_current_user),  # must be logged in
+):
+    """
+    Check the seller's saved bot token (and channel, if set) by calling Telegram's
+    getMe / getChat. Tells them the bot's name and the channel title so they know
+    the connection works before they rely on it.
+    """
+    token = (current_user.telegram_bot_token or "").strip()
+    if not token:
+        return schemas.TelegramTestResult(ok=False, detail="No bot token saved yet.")
+    try:
+        info = telegram.verify_bot(token, current_user.telegram_channel_id)
+    except telegram.TelegramError as exc:
+        return schemas.TelegramTestResult(ok=False, detail=str(exc))
+    return schemas.TelegramTestResult(ok=True, bot=info["bot"], channel=info["channel"])
 
 
 @app.post("/accounts", response_model=schemas.AccountOut, status_code=201)
@@ -772,9 +856,10 @@ def publish_listing(
     current_user: models.User = Depends(get_current_user),  # must be logged in
 ):
     """
-    Phase 8 — post the account's saved listing to the Telegram channel, along
-    with its screenshots. On success the listing is marked 'posted'. Needs
-    TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in backend/.env (see app/telegram.py).
+    Phase 8 — post the account's saved listing to Telegram, along with its
+    screenshots. On success the listing is marked 'posted'. Phase 11.2: it posts
+    with the SELLER'S OWN bot + channel (from Settings), falling back to the
+    shared backend/.env config when the seller hasn't connected one yet.
     """
     _owned_account(account_id, db, current_user)
 
@@ -783,16 +868,20 @@ def publish_listing(
         raise HTTPException(
             status_code=400, detail="Generate and approve a listing before publishing."
         )
-    if not telegram.is_configured():
+
+    # Prefer the seller's own bot + channel; fall back to the shared .env config.
+    token = (current_user.telegram_bot_token or "").strip() or None
+    chat = (current_user.telegram_channel_id or "").strip() or None
+    if not (token and chat) and not telegram.is_configured():
         raise HTTPException(
             status_code=400,
-            detail="Telegram is not set up. Add TELEGRAM_BOT_TOKEN and "
-                   "TELEGRAM_CHAT_ID to backend/.env, then restart the backend.",
+            detail="Telegram is not connected. Open Settings and connect your bot "
+                   "token + channel, then try again.",
         )
 
     image_paths = _account_image_paths(db, account_id, None)
     try:
-        result = telegram.publish(row.content, image_paths)
+        result = telegram.publish(row.content, image_paths, token=token, chat=chat)
     except telegram.TelegramError as exc:
         # 502: we reached our code fine, but Telegram (an upstream service) failed.
         raise HTTPException(status_code=502, detail=str(exc))

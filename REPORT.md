@@ -921,6 +921,43 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Phase 11.2 — Bring-your-own bot (per-seller Telegram)
+- **Date:** 2026-12-06
+- **What changed:** the app used one shared bot/channel from `backend/.env`. Now
+  each seller connects their OWN Telegram bot + channel in a **Settings** page, so
+  their listings publish — and their buyer chatbot runs — under their own bot.
+- **How it works:**
+  1. New per-user columns on `users`: `telegram_bot_token`, `telegram_channel_id`,
+     `telegram_seller_chat_id`. Applied by a self-running startup migration
+     (`ADD COLUMN IF NOT EXISTS`) so existing databases upgrade with no manual step;
+     fresh installs get them from `02-schema.sql`.
+  2. Endpoints: `GET /settings/telegram` (returns the channel/alert id + whether a
+     token is set and its **last 4 chars** — never the raw token), `PUT` to save
+     (only the fields sent change; `""` clears one), `POST …/test` to verify the
+     token + channel via Telegram's getMe / getChat.
+  3. **Publishing** now posts with the seller's own bot + channel (falls back to the
+     shared `.env` config if they haven't connected one). `telegram.publish()` takes
+     an explicit `token`/`chat`; added `telegram.verify_bot()` for the test button.
+  4. **Chatbot** is seller-aware: with `CHATBOT_SELLER_ID` set it uses that seller's
+     saved token + alert id and filters `available_accounts()` to their accounts, so
+     each seller runs their own instance (backward-compatible when unset).
+  5. Frontend: a themed **/dashboard/settings** page (token is a password field, a
+     Test button, a short 3-step BotFather guide), a Settings link in the dashboard
+     header, and `api.ts` helpers.
+- **Files/Tools used:** `backend/app/models.py`, `backend/app/main.py`
+  (`_ensure_schema` + the three settings endpoints + publish wiring),
+  `backend/app/telegram.py` (`verify_bot`, token/chat params), `backend/app/chatbot.py`
+  (seller scoping), `database/init/02-schema.sql`, `frontend/src/lib/api.ts`,
+  `frontend/src/app/dashboard/settings/page.tsx`, `frontend/src/app/dashboard/page.tsx`.
+- **Result:** ✅ Tested the endpoints (save masks the token, partial update keeps it,
+  `""` clears it, test reports a friendly failure for a bad token) and the UI
+  end-to-end (sign up → Settings → save → "Connected", Test button enables).
+- **Security note:** the bot token is stored in plaintext in the DB and is
+  write-only over the API (never returned). Encrypting it at rest is a later
+  hardening step. Next: 11.3 (fuller in-app onboarding guide).
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |

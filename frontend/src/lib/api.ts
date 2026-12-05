@@ -399,6 +399,65 @@ export async function publishListing(
   return res.json();
 }
 
+// ---------- Phase 11.2: per-seller Telegram settings ----------
+
+// The seller's Telegram setup. The raw bot token is never sent back — we only
+// learn whether one is set and its last 4 characters.
+export type TelegramSettings = {
+  channel_id: string | null;
+  seller_chat_id: string | null;
+  bot_token_set: boolean;
+  bot_token_hint: string | null; // e.g. "…sLhk"
+};
+
+// What we SEND to save settings. Omit a field to leave it unchanged; "" clears it.
+export type TelegramSettingsUpdate = {
+  bot_token?: string;
+  channel_id?: string;
+  seller_chat_id?: string;
+};
+
+// Result of the "Test connection" button.
+export type TelegramTestResult = {
+  ok: boolean;
+  bot: string | null;
+  channel: string | null;
+  detail: string | null;
+};
+
+// Read the seller's Telegram setup. (Needs login.)
+export async function getTelegramSettings(): Promise<TelegramSettings> {
+  const res = await fetch(`${API_URL}/settings/telegram`, {
+    cache: "no-store",
+    headers: { ...authHeaders() },
+  });
+  if (!res.ok) throw new Error("Failed to load Telegram settings");
+  return res.json();
+}
+
+// Save the seller's Telegram setup. (Needs login.)
+export async function saveTelegramSettings(
+  update: TelegramSettingsUpdate,
+): Promise<TelegramSettings> {
+  const res = await fetch(`${API_URL}/settings/telegram`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify(update),
+  });
+  if (!res.ok) throw new Error("Failed to save Telegram settings");
+  return res.json();
+}
+
+// Check the saved bot token + channel against Telegram. (Needs login.)
+export async function testTelegramConnection(): Promise<TelegramTestResult> {
+  const res = await fetch(`${API_URL}/settings/telegram/test`, {
+    method: "POST",
+    headers: { ...authHeaders() },
+  });
+  if (!res.ok) throw new Error("Could not test the connection");
+  return res.json();
+}
+
 // ---------- Login / Sign up ----------
 
 // Log in. Returns the token and user.

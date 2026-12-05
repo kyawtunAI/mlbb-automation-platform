@@ -39,6 +39,33 @@ class LoginRequest(BaseModel):
     password: str
 
 
+# ---------- Phase 11.2: per-seller Telegram settings ----------
+
+# What we SEND BACK about the seller's Telegram setup. The real bot token is a
+# secret, so we never return it — only whether one is set and its last 4 chars.
+class TelegramSettingsOut(BaseModel):
+    channel_id: Optional[str] = None
+    seller_chat_id: Optional[str] = None
+    bot_token_set: bool = False
+    bot_token_hint: Optional[str] = None   # e.g. "…sLhk"
+
+
+# Data the seller SENDS to save their Telegram setup. Every field is optional:
+# a field that is omitted is left unchanged; sending "" clears it.
+class TelegramSettingsUpdate(BaseModel):
+    bot_token: Optional[str] = None
+    channel_id: Optional[str] = None
+    seller_chat_id: Optional[str] = None
+
+
+# Result of the "Test connection" button.
+class TelegramTestResult(BaseModel):
+    ok: bool
+    bot: Optional[str] = None
+    channel: Optional[str] = None
+    detail: Optional[str] = None
+
+
 # What the API returns after a successful login.
 class Token(BaseModel):
     access_token: str
