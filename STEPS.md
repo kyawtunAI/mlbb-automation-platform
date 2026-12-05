@@ -206,9 +206,11 @@ pictures on request), or says we don't have it — without pushing other account
 > Turn the single-seller tool into a SaaS many sellers can sign up for and use
 > with their OWN Telegram bot and channel. Requested after Phase 9.
 
-- [ ] 11.1 **Per-user data isolation** — every account/skin/listing belongs to the
-      logged-in seller; a seller can only see and manage their OWN data (scope all
-      reads/writes by `seller_id`, not just writes).
+- [x] 11.1 **Per-user data isolation** ✅ — every account/skin/listing/image belongs
+      to the logged-in seller; a seller can only see and manage their OWN data. All
+      per-account endpoints go through an `_owned_account()` guard (reads now require
+      login too), and `GET /accounts` is filtered by `seller_id`. Foreign access
+      returns 404. Verified with a two-user test.
 - [ ] 11.2 **Bring-your-own bot** — a settings box where each seller pastes their
       own `TELEGRAM_BOT_TOKEN` + channel id (stored per user, used for that
       seller's publishing and chatbot). Run the chatbot per seller.

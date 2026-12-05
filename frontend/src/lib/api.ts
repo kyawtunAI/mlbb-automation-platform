@@ -75,24 +75,31 @@ export function fileUrl(path: string): string {
   return `${API_URL}${path}`;
 }
 
-// Get all accounts.
+// Get all accounts. (Needs login — the API returns only YOUR accounts.)
 export async function getAccounts(): Promise<Account[]> {
-  const res = await fetch(`${API_URL}/accounts`, { cache: "no-store" });
+  const res = await fetch(`${API_URL}/accounts`, {
+    cache: "no-store",
+    headers: { ...authHeaders() },
+  });
   if (!res.ok) throw new Error("Failed to load accounts");
   return res.json();
 }
 
-// Get one account by id.
+// Get one account by id. (Needs login — only if it's YOUR account.)
 export async function getAccount(id: number): Promise<Account> {
-  const res = await fetch(`${API_URL}/accounts/${id}`, { cache: "no-store" });
+  const res = await fetch(`${API_URL}/accounts/${id}`, {
+    cache: "no-store",
+    headers: { ...authHeaders() },
+  });
   if (!res.ok) throw new Error("Failed to load account");
   return res.json();
 }
 
-// Get all screenshots for one account.
+// Get all screenshots for one account. (Needs login.)
 export async function getImages(accountId: number): Promise<AccountImage[]> {
   const res = await fetch(`${API_URL}/accounts/${accountId}/images`, {
     cache: "no-store",
+    headers: { ...authHeaders() },
   });
   if (!res.ok) throw new Error("Failed to load images");
   return res.json();
@@ -204,10 +211,11 @@ export type AccountSkin = {
   created_at: string;
 };
 
-// List the skins recorded for an account.
+// List the skins recorded for an account. (Needs login.)
 export async function getAccountSkins(accountId: number): Promise<AccountSkin[]> {
   const res = await fetch(`${API_URL}/accounts/${accountId}/skins`, {
     cache: "no-store",
+    headers: { ...authHeaders() },
   });
   if (!res.ok) throw new Error("Failed to load skins");
   return res.json();
@@ -291,10 +299,11 @@ export async function readRecall(
   return res.json();
 }
 
-// List the recall effects recorded for an account.
+// List the recall effects recorded for an account. (Needs login.)
 export async function getAccountRecall(accountId: number): Promise<AccountRecall[]> {
   const res = await fetch(`${API_URL}/accounts/${accountId}/recall`, {
     cache: "no-store",
+    headers: { ...authHeaders() },
   });
   if (!res.ok) throw new Error("Failed to load recall effects");
   return res.json();
@@ -343,10 +352,11 @@ export async function generateListing(accountId: number): Promise<GeneratedListi
   return res.json();
 }
 
-// Get the saved listing for an account (or null if none yet).
+// Get the saved listing for an account (or null if none yet). (Needs login.)
 export async function getListing(accountId: number): Promise<Listing | null> {
   const res = await fetch(`${API_URL}/accounts/${accountId}/listing`, {
     cache: "no-store",
+    headers: { ...authHeaders() },
   });
   if (!res.ok) throw new Error("Failed to load the listing");
   return res.json();

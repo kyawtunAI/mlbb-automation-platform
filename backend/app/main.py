@@ -157,12 +157,36 @@ def create_account(
     return account
 
 
+def _owned_account(
+    account_id: int,
+    db: Session,
+    current_user: models.User,
+) -> models.Account:
+    """Fetch an account that BELONGS to the logged-in seller, or 404.
+
+    This is the heart of per-user data isolation (Phase 11.1): every per-account
+    endpoint goes through here, so a seller can only ever read or change their
+    OWN accounts. We answer 404 (not 403) for someone else's account so we don't
+    even reveal that it exists.
+    """
+    account = db.get(models.Account, account_id)
+    if account is None or account.seller_id != current_user.id:
+        raise HTTPException(status_code=404, detail="Account not found")
+    return account
+
+
 @app.get("/accounts", response_model=List[schemas.AccountOut])
-def list_accounts(db: Session = Depends(get_db)):
-    """List finished accounts (drafts being created are hidden)."""
+def list_accounts(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),  # must be logged in
+):
+    """List the logged-in seller's OWN finished accounts (drafts hidden)."""
     return (
         db.query(models.Account)
-        .filter(models.Account.is_draft.is_(False))
+        .filter(
+            models.Account.seller_id == current_user.id,
+            models.Account.is_draft.is_(False),
+        )
         .order_by(models.Account.id)
         .all()
     )
@@ -182,12 +206,13 @@ def list_available(db: Session = Depends(get_db)):
 
 
 @app.get("/accounts/{account_id}", response_model=schemas.AccountOut)
-def get_account(account_id: int, db: Session = Depends(get_db)):
-    """Get the details of one account by its id."""
-    account = db.get(models.Account, account_id)
-    if not account:
-        raise HTTPException(status_code=404, detail="Account not found")
-    return account
+def get_account(
+    account_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),  # must be logged in
+):
+    """Get the details of one of the seller's OWN accounts by its id."""
+    return _owned_account(account_id, db, current_user)
 
 
 @app.put("/accounts/{account_id}", response_model=schemas.AccountOut)
@@ -204,9 +229,7 @@ def update_account(
     the status, OR send level/rank/collection_points to apply what the OCR
     read from a screenshot. Only the fields we send get changed.
     """
-    account = db.get(models.Account, account_id)
-    if not account:
-        raise HTTPException(status_code=404, detail="Account not found")
+    account = _owned_account(account_id, db, current_user)
 
     # exclude_unset=True => only update the fields the website actually sent.
     changes = payload.model_dump(exclude_unset=True)
@@ -228,9 +251,7 @@ def delete_account(
     Delete an account and everything attached to it (skins, recall effects,
     screenshots). We also remove the screenshot files from disk.
     """
-    account = db.get(models.Account, account_id)
-    if account is None:
-        raise HTTPException(status_code=404, detail="Account not found")
+    account = _owned_account(account_id, db, current_user)
 
     # Delete the screenshot files from disk first.
     for im in (
@@ -256,8 +277,13 @@ ALLOWED_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
 
 
 @app.get("/accounts/{account_id}/images", response_model=List[schemas.ImageOut])
-def list_images(account_id: int, db: Session = Depends(get_db)):
-    """List all screenshots uploaded for one account."""
+def list_images(
+    account_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),  # must be logged in
+):
+    """List all screenshots uploaded for one of the seller's OWN accounts."""
+    _owned_account(account_id, db, current_user)
     return (
         db.query(models.Image)
         .filter(models.Image.account_id == account_id)
@@ -279,9 +305,7 @@ async def upload_image(
     current_user: models.User = Depends(get_current_user),  # must be logged in
 ):
     """Upload one screenshot for an account, save it, and record it."""
-    account = db.get(models.Account, account_id)
-    if account is None:
-        raise HTTPException(status_code=404, detail="Account not found")
+    _owned_account(account_id, db, current_user)
 
     # Only allow image files.
     if not (file.content_type or "").startswith("image/"):
@@ -318,6 +342,7 @@ def delete_image(
     current_user: models.User = Depends(get_current_user),  # must be logged in
 ):
     """Delete one screenshot: remove its file and its database row."""
+    _owned_account(account_id, db, current_user)
     image = (
         db.query(models.Image)
         .filter(models.Image.id == image_id, models.Image.account_id == account_id)
@@ -373,9 +398,7 @@ def scan_account_screenshot(
     collection page, etc.) and merges: collector level, collection points, skins
     owned/total, and the current rank. The seller checks and fixes before saving.
     """
-    account = db.get(models.Account, account_id)
-    if account is None:
-        raise HTTPException(status_code=404, detail="Account not found")
+    _owned_account(account_id, db, current_user)
 
     paths = _account_image_paths(db, account_id, image_id)
     if not paths:
@@ -398,8 +421,13 @@ def scan_account_screenshot(
 #  skin names as text, so OCR is the right tool.)
 
 @app.get("/accounts/{account_id}/skins", response_model=List[schemas.SkinOut])
-def list_account_skins(account_id: int, db: Session = Depends(get_db)):
-    """List the skins the seller has CONFIRMED for this account."""
+def list_account_skins(
+    account_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),  # must be logged in
+):
+    """List the skins the seller has CONFIRMED for their OWN account."""
+    _owned_account(account_id, db, current_user)
     return (
         db.query(models.Skin)
         .filter(models.Skin.account_id == account_id)
@@ -423,9 +451,7 @@ def confirm_skin(
     Save a skin the seller CONFIRMED onto the account (step 6.6).
     verified = true means a human approved it, so the data is trustworthy.
     """
-    account = db.get(models.Account, account_id)
-    if account is None:
-        raise HTTPException(status_code=404, detail="Account not found")
+    _owned_account(account_id, db, current_user)
 
     skin = models.Skin(
         account_id=account_id,
@@ -457,9 +483,7 @@ def read_skins_from_screenshot(
     and return the list for the seller to review. Nothing is saved yet.
     Tip: turn ON the in-game "Owned" filter first, so only owned skins show.
     """
-    account = db.get(models.Account, account_id)
-    if account is None:
-        raise HTTPException(status_code=404, detail="Account not found")
+    _owned_account(account_id, db, current_user)
 
     paths = _account_image_paths(db, account_id, image_id)
     if not paths:
@@ -499,9 +523,7 @@ def bulk_add_skins(
     Save many confirmed skins at once (step 6.6), skipping ones the account
     already has. Afterwards we update the account's skin_count to the total.
     """
-    account = db.get(models.Account, account_id)
-    if account is None:
-        raise HTTPException(status_code=404, detail="Account not found")
+    _owned_account(account_id, db, current_user)
 
     # Skins this account already has (avoid duplicates).
     existing = {
@@ -556,9 +578,7 @@ def read_recall_from_screenshot(
     WITH its sample image, so the seller can see and pick the owned ones.
     Tip: turn on the in-game "Owned" filter first.
     """
-    account = db.get(models.Account, account_id)
-    if account is None:
-        raise HTTPException(status_code=404, detail="Account not found")
+    _owned_account(account_id, db, current_user)
 
     paths = _account_image_paths(db, account_id, image_id)
     if not paths:
@@ -591,8 +611,13 @@ def read_recall_from_screenshot(
 
 
 @app.get("/accounts/{account_id}/recall", response_model=List[schemas.RecallOut])
-def list_account_recall(account_id: int, db: Session = Depends(get_db)):
-    """List the recall effects recorded for this account."""
+def list_account_recall(
+    account_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),  # must be logged in
+):
+    """List the recall effects recorded for the seller's OWN account."""
+    _owned_account(account_id, db, current_user)
     return (
         db.query(models.AccountRecall)
         .filter(models.AccountRecall.account_id == account_id)
@@ -613,9 +638,7 @@ def bulk_add_recall(
     current_user: models.User = Depends(get_current_user),  # must be logged in
 ):
     """Save the recall effects the seller confirmed, skipping ones already saved."""
-    account = db.get(models.Account, account_id)
-    if account is None:
-        raise HTTPException(status_code=404, detail="Account not found")
+    _owned_account(account_id, db, current_user)
 
     existing = {
         (e.effect_name or "").strip().lower()
@@ -672,9 +695,7 @@ def generate_listing(
     price). Uses Gemini when GEMINI_API_KEY is set, otherwise a built-in Burmese
     template. This does NOT save — the seller reviews/edits, then calls save.
     """
-    account = db.get(models.Account, account_id)
-    if account is None:
-        raise HTTPException(status_code=404, detail="Account not found")
+    account = _owned_account(account_id, db, current_user)
 
     skins = (
         db.query(models.Skin)
@@ -694,8 +715,13 @@ def generate_listing(
 
 
 @app.get("/accounts/{account_id}/listing", response_model=Optional[schemas.ListingOut])
-def get_listing(account_id: int, db: Session = Depends(get_db)):
-    """Return the listing saved for this account, or null if there is none yet."""
+def get_listing(
+    account_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),  # must be logged in
+):
+    """Return the listing saved for the seller's OWN account, or null if none yet."""
+    _owned_account(account_id, db, current_user)
     return _latest_listing(db, account_id)
 
 
@@ -710,9 +736,7 @@ def save_listing(
     Save (or update) the seller-approved listing text for this account. If one
     already exists we update it; otherwise we create it.
     """
-    account = db.get(models.Account, account_id)
-    if account is None:
-        raise HTTPException(status_code=404, detail="Account not found")
+    _owned_account(account_id, db, current_user)
 
     content = (payload.content or "").strip()
     if not content:
@@ -752,9 +776,7 @@ def publish_listing(
     with its screenshots. On success the listing is marked 'posted'. Needs
     TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in backend/.env (see app/telegram.py).
     """
-    account = db.get(models.Account, account_id)
-    if account is None:
-        raise HTTPException(status_code=404, detail="Account not found")
+    _owned_account(account_id, db, current_user)
 
     row = _latest_listing(db, account_id)
     if row is None or not (row.content or "").strip():

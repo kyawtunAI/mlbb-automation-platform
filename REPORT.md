@@ -892,6 +892,35 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Phase 11.1 — Per-user data isolation
+- **Date:** 2026-12-06
+- **What changed:** before, any logged-in seller could read, edit, or delete ANY
+  account — the read endpoints had no login at all, and the write endpoints only
+  checked "is logged in", never "is this YOURS". Now each seller sees and manages
+  only their own data.
+- **How it works:**
+  1. One guard, `_owned_account(account_id, db, current_user)`, fetches the account
+     and returns **404** unless it belongs to the caller (404, not 403, so we don't
+     reveal that someone else's account exists). Every per-account endpoint — reads
+     included — now goes through it.
+  2. `GET /accounts` requires login and is filtered by `seller_id`, so the dashboard
+     only ever lists your own accounts. The six read endpoints that were public
+     (`/accounts`, `/accounts/{id}`, `…/images`, `…/skins`, `…/recall`, `…/listing`)
+     now require a token.
+  3. The frontend's GET helpers (`api.ts`) now send the `Authorization` header too.
+- **Files/Tools used:** `backend/app/main.py` (the `_owned_account` guard + scoping
+  on every account/image/skin/recall/listing endpoint), `frontend/src/lib/api.ts`
+  (auth headers on the GETs).
+- **Result:** ✅ Two-user test: a fresh user sees an empty dashboard, gets 404 on
+  every path under someone else's account (`GET/PUT /accounts/22`, its skins,
+  recall, listing, images), and can create + see only their own. No-token requests
+  are rejected (403).
+- **Note:** `/accounts/available` stays public on purpose — it's the buyer-facing
+  "for sale" list, not seller data. Next: 11.2 (bring-your-own bot) and 11.3
+  (in-app onboarding guide).
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |
