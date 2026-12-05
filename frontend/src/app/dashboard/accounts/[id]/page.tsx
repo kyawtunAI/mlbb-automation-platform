@@ -461,17 +461,17 @@ function AccountDetailInner() {
   }
 
   if (checkingAuth) {
-    return <p className="py-20 text-center text-gray-500">Loading…</p>;
+    return <p className="py-20 text-center kmuted">Loading…</p>;
   }
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
-      <Link href="/dashboard" className="text-sm text-blue-600 hover:underline">
+      <Link href="/dashboard" className="text-sm font-medium text-yellow-300 hover:underline">
         ← Back to dashboard
       </Link>
 
       {error && (
-        <p className="mt-4 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        <p className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-300">
           {error}
         </p>
       )}
@@ -479,10 +479,10 @@ function AccountDetailInner() {
       {account && (
         <>
           <header className="mt-4 mb-6">
-            <h1 className="text-2xl font-bold text-gray-900">
+            <h1 className="kbrand text-2xl font-extrabold">
               {account.title ?? `Account #${account.id}`}
             </h1>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm kmuted">
               {account.collector_level ? `${account.collector_level} · ` : ""}
               Rank {account.rank ?? "—"}
               {account.highest_rank ? ` (peak ${account.highest_rank})` : ""} ·{" "}
@@ -499,23 +499,13 @@ function AccountDetailInner() {
           {/* Editable account details */}
           <div className="kcard mb-6 p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-semibold text-gray-800">Account details</h2>
-              <div className="flex items-center gap-2">
-                <button
-                  disabled
-                  title="Coming soon"
-                  className="inline-flex cursor-not-allowed items-center gap-1 rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs text-gray-400"
-                >
-                  Publish to Telegram
-                  <span className="rounded bg-gray-200 px-1 text-[10px] text-gray-500">soon</span>
-                </button>
-                <button
-                  onClick={() => setConfirmDeleteAccount(true)}
-                  className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
-                >
-                  Delete account
-                </button>
-              </div>
+              <h2 className="text-lg font-semibold text-white">Account details</h2>
+              <button
+                onClick={() => setConfirmDeleteAccount(true)}
+                className="kbtn-danger !px-3 !py-1.5 text-xs"
+              >
+                Delete account
+              </button>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <label className="text-sm sm:col-span-2">
@@ -615,7 +605,7 @@ function AccountDetailInner() {
             <button
               onClick={handleSaveDetails}
               disabled={savingDetails}
-              className="mt-4 rounded-lg bg-green-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50"
+              className="kbtn-primary mt-4"
             >
               {savingDetails ? "Saving…" : "Save details"}
             </button>
@@ -623,11 +613,11 @@ function AccountDetailInner() {
 
           {/* Upload */}
           <div className="kcard mb-6 p-5">
-            <h2 className="mb-1 text-lg font-semibold text-gray-800">
+            <h2 className="mb-1 text-lg font-semibold text-white">
               Upload screenshots
             </h2>
-            <p className="mb-3 text-sm text-gray-600">
-              You can select <strong>several at once</strong> (hold Ctrl or Shift to
+            <p className="mb-3 text-sm kmuted">
+              You can select <strong className="text-zinc-200">several at once</strong> (hold Ctrl or Shift to
               pick many).
             </p>
             <input
@@ -637,10 +627,10 @@ function AccountDetailInner() {
               multiple
               onChange={handleFileChange}
               disabled={uploading}
-              className="block text-sm text-gray-700 file:mr-3 file:rounded file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-blue-700"
+              className="block text-sm text-zinc-300 file:mr-3 file:rounded-lg file:border-0 file:bg-yellow-400 file:px-4 file:py-2 file:text-sm file:font-bold file:text-black hover:file:bg-yellow-300"
             />
             {uploading && (
-              <p className="mt-2 text-sm text-gray-500">
+              <p className="mt-2 text-sm kmuted">
                 {uploadProgress
                   ? `Uploading ${uploadProgress.done} of ${uploadProgress.total}…`
                   : "Uploading…"}
@@ -649,40 +639,40 @@ function AccountDetailInner() {
           </div>
 
           {/* Read details with AI (OCR) */}
-          <div className="mb-6 rounded-lg border border-purple-200 bg-purple-50 p-5">
-            <h2 className="mb-1 text-lg font-semibold text-gray-800">
+          <div className="kcard mb-6 p-5">
+            <h2 className="mb-1 text-lg font-semibold text-white">
               🤖 Read details from screenshot (AI)
             </h2>
-            <p className="mb-3 text-sm text-gray-600">
-              Upload your <strong>profile</strong> and <strong>collection</strong>{" "}
-              screenshots above, then click. The AI reads across <strong>all</strong>{" "}
+            <p className="mb-3 text-sm kmuted">
+              Upload your <strong className="text-zinc-200">profile</strong> and <strong className="text-zinc-200">collection</strong>{" "}
+              screenshots above, then click. The AI reads across <strong className="text-zinc-200">all</strong>{" "}
               of them and fills in the collector level, collection points, skins
               owned, and current rank. Fix anything before saving.
             </p>
             <button
               onClick={handleScan}
               disabled={scanning || images.length === 0}
-              className="rounded bg-purple-600 px-4 py-2 text-sm font-semibold text-white hover:bg-purple-700 disabled:opacity-50"
+              className="kbtn-primary"
             >
               {scanning ? "Reading…" : "Read all screenshots"}
             </button>
             {images.length === 0 && (
-              <p className="mt-2 text-sm text-gray-500">
+              <p className="mt-2 text-sm kfaint">
                 Upload a screenshot first.
               </p>
             )}
             {applied && (
-              <p className="mt-2 text-sm font-medium text-green-700">
+              <p className="mt-2 text-sm font-medium text-yellow-300">
                 ✓ Saved to the account.
               </p>
             )}
 
             {/* Editable suggestion box */}
             {suggestion && (
-              <div className="mt-4 rounded-lg border border-gray-200 bg-white p-4">
-                <p className="mb-3 text-sm text-gray-600">
+              <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                <p className="mb-3 text-sm kmuted">
                   Here is what the AI read. Correct anything, then click{" "}
-                  <strong>Save to account</strong>.
+                  <strong className="text-zinc-200">Save to account</strong>.
                 </p>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   <label className="text-sm">
@@ -760,13 +750,13 @@ function AccountDetailInner() {
                   <button
                     onClick={handleApply}
                     disabled={applying}
-                    className="rounded bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50"
+                    className="kbtn-primary"
                   >
                     {applying ? "Saving…" : "Save to account"}
                   </button>
                   <button
                     onClick={() => setSuggestion(null)}
-                    className="rounded border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                    className="kbtn-ghost"
                   >
                     Cancel
                   </button>
@@ -775,12 +765,12 @@ function AccountDetailInner() {
                 {/* Raw text the AI read (for checking) */}
                 <button
                   onClick={() => setShowRaw((v) => !v)}
-                  className="mt-3 text-xs text-gray-500 underline"
+                  className="mt-3 text-xs kfaint underline hover:text-yellow-300"
                 >
                   {showRaw ? "Hide" : "Show"} all text the AI read
                 </button>
                 {showRaw && (
-                  <pre className="mt-2 max-h-40 overflow-auto rounded bg-gray-50 p-3 text-xs whitespace-pre-wrap text-gray-600">
+                  <pre className="mt-2 max-h-40 overflow-auto rounded-lg border border-white/10 bg-black/30 p-3 text-xs whitespace-pre-wrap text-zinc-300">
                     {suggestion.raw_text || "(no text found)"}
                   </pre>
                 )}
@@ -789,43 +779,43 @@ function AccountDetailInner() {
           </div>
 
           {/* Read skins from a collection screenshot (AI OCR) */}
-          <div className="mb-6 rounded-lg border border-blue-200 bg-blue-50 p-5">
-            <h2 className="mb-1 text-lg font-semibold text-gray-800">
+          <div className="kcard mb-6 p-5">
+            <h2 className="mb-1 text-lg font-semibold text-white">
               🎮 Read skins from screenshot (AI)
             </h2>
-            <p className="mb-3 text-sm text-gray-600">
-              Turn on the in-game <strong>&quot;Owned&quot;</strong> filter, screenshot a
+            <p className="mb-3 text-sm kmuted">
+              Turn on the in-game <strong className="text-zinc-200">&quot;Owned&quot;</strong> filter, screenshot a
               Collection page and upload it above, then click below. The AI reads
               the skin names; tick the ones to keep and save.
             </p>
             <button
               onClick={handleReadSkins}
               disabled={readingSkins || images.length === 0}
-              className="rounded bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+              className="kbtn-primary"
             >
               {readingSkins ? "Reading…" : "Read skins from all screenshots"}
             </button>
             {images.length === 0 && (
-              <p className="mt-2 text-sm text-gray-500">Upload a screenshot first.</p>
+              <p className="mt-2 text-sm kfaint">Upload a screenshot first.</p>
             )}
 
             {candidates && candidates.length === 0 && (
-              <p className="mt-3 text-sm text-gray-600">
+              <p className="mt-3 text-sm kmuted">
                 No skins found. Make sure the screenshot is a Collection page
                 showing skin names and heroes.
               </p>
             )}
 
             {candidates && candidates.length > 0 && (
-              <div className="mt-4 rounded-lg border border-gray-200 bg-white p-4">
-                <p className="mb-3 text-sm text-gray-600">
-                  Found <strong>{candidates.length}</strong> skins. Untick any
+              <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                <p className="mb-3 text-sm kmuted">
+                  Found <strong className="text-zinc-200">{candidates.length}</strong> skins. Untick any
                   that are wrong, then save.
                 </p>
                 <ul className="max-h-72 space-y-1 overflow-auto">
                   {candidates.map((c, i) => (
                     <li key={`${c.skin_name}-${i}`}>
-                      <label className="flex items-center gap-2 rounded px-2 py-1 text-sm hover:bg-gray-50">
+                      <label className="flex items-center gap-2 rounded-lg px-2 py-1 text-sm hover:bg-white/5">
                         <input
                           type="checkbox"
                           checked={checked[i] ?? false}
@@ -834,11 +824,12 @@ function AccountDetailInner() {
                             next[i] = e.target.checked;
                             setChecked(next);
                           }}
+                          className="accent-yellow-400"
                         />
-                        <span className="font-medium text-gray-900">
+                        <span className="font-medium text-zinc-100">
                           {c.skin_name}
                         </span>
-                        <span className="text-gray-500">
+                        <span className="kfaint">
                           {c.hero_name ?? ""} {c.rarity ? `· ${c.rarity}` : ""}
                         </span>
                       </label>
@@ -849,7 +840,7 @@ function AccountDetailInner() {
                   <button
                     onClick={handleSaveSkins}
                     disabled={savingSkins || checked.every((c) => !c)}
-                    className="rounded bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50"
+                    className="kbtn-primary"
                   >
                     {savingSkins
                       ? "Saving…"
@@ -857,7 +848,7 @@ function AccountDetailInner() {
                   </button>
                   <button
                     onClick={() => setCandidates(null)}
-                    className="rounded border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                    className="kbtn-ghost"
                   >
                     Cancel
                   </button>
@@ -868,11 +859,11 @@ function AccountDetailInner() {
 
           {/* Skins this account owns */}
           <div className="mb-6">
-            <h2 className="mb-3 text-lg font-semibold text-gray-800">
+            <h2 className="mb-3 text-lg font-semibold text-white">
               Skins ({skins.length})
             </h2>
             {skins.length === 0 ? (
-              <p className="text-gray-500">
+              <p className="kmuted">
                 No skins recorded yet. Use &quot;Read skins&quot; above.
               </p>
             ) : (
@@ -880,11 +871,11 @@ function AccountDetailInner() {
                 {skins.map((s) => (
                   <span
                     key={s.id}
-                    className="inline-flex items-center gap-1 rounded-full border border-green-300 bg-green-100 px-3 py-1 text-sm text-green-800"
+                    className="inline-flex items-center gap-1 rounded-full border border-white/12 bg-white/5 px-3 py-1 text-sm text-zinc-100"
                   >
                     {s.skin_name}
                     {s.rarity ? (
-                      <span className="text-xs text-green-600">· {s.rarity}</span>
+                      <span className="text-xs text-yellow-300/80">· {s.rarity}</span>
                     ) : null}
                   </span>
                 ))}
@@ -893,47 +884,47 @@ function AccountDetailInner() {
           </div>
 
           {/* Read recall effects from a screenshot (AI OCR) */}
-          <div className="mb-6 rounded-lg border border-purple-200 bg-purple-50 p-5">
-            <h2 className="mb-1 text-lg font-semibold text-gray-800">
+          <div className="kcard mb-6 p-5">
+            <h2 className="mb-1 text-lg font-semibold text-white">
               ✨ Read recall effects from screenshot (AI)
             </h2>
-            <p className="mb-3 text-sm text-gray-600">
-              Turn on the in-game <strong>&quot;Owned&quot;</strong> filter, screenshot the
+            <p className="mb-3 text-sm kmuted">
+              Turn on the in-game <strong className="text-zinc-200">&quot;Owned&quot;</strong> filter, screenshot the
               Recall Effect page and upload it above, then click below. Each effect
-              is shown <strong>with its picture</strong> so you (and buyers) recognise it.
+              is shown <strong className="text-zinc-200">with its picture</strong> so you (and buyers) recognise it.
             </p>
             <button
               onClick={handleReadRecall}
               disabled={readingRecall || images.length === 0}
-              className="rounded bg-purple-600 px-4 py-2 text-sm font-semibold text-white hover:bg-purple-700 disabled:opacity-50"
+              className="kbtn-primary"
             >
               {readingRecall ? "Reading…" : "Read recall effects"}
             </button>
             {images.length === 0 && (
-              <p className="mt-2 text-sm text-gray-500">Upload a screenshot first.</p>
+              <p className="mt-2 text-sm kfaint">Upload a screenshot first.</p>
             )}
 
             {recallCandidates && recallCandidates.length === 0 && (
-              <p className="mt-3 text-sm text-gray-600">
+              <p className="mt-3 text-sm kmuted">
                 No recall effects found. Make sure the screenshot is the Recall
                 Effect page.
               </p>
             )}
 
             {recallCandidates && recallCandidates.length > 0 && (
-              <div className="mt-4 rounded-lg border border-gray-200 bg-white p-4">
-                <p className="mb-3 text-sm text-gray-600">
-                  Found <strong>{recallCandidates.length}</strong>. Untick any that
+              <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                <p className="mb-3 text-sm kmuted">
+                  Found <strong className="text-zinc-200">{recallCandidates.length}</strong>. Untick any that
                   aren&apos;t owned, then save.
                 </p>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
                   {recallCandidates.map((c, i) => (
                     <label
                       key={`${c.effect_name}-${i}`}
-                      className={`flex cursor-pointer flex-col items-center rounded-lg border p-2 text-center ${
+                      className={`flex cursor-pointer flex-col items-center rounded-xl border p-2 text-center transition ${
                         recallChecked[i]
-                          ? "border-purple-400 bg-purple-50"
-                          : "border-gray-200 bg-white"
+                          ? "border-yellow-400/60 bg-yellow-400/10"
+                          : "border-white/10 bg-white/[0.03]"
                       }`}
                     >
                       {c.image_url ? (
@@ -941,17 +932,17 @@ function AccountDetailInner() {
                         <img
                           src={fileUrl(c.image_url)}
                           alt={c.effect_name}
-                          className="mb-1 h-20 w-20 rounded object-cover"
+                          className="mb-1 h-20 w-20 rounded-lg object-cover"
                         />
                       ) : (
-                        <div className="mb-1 flex h-20 w-20 items-center justify-center rounded bg-gray-100 text-xs text-gray-400">
+                        <div className="mb-1 flex h-20 w-20 items-center justify-center rounded-lg bg-white/5 text-xs text-zinc-500">
                           no image
                         </div>
                       )}
-                      <span className="text-xs font-medium text-gray-800">
+                      <span className="text-xs font-medium text-zinc-100">
                         {c.effect_name}
                       </span>
-                      <span className="mt-1 flex items-center gap-1 text-xs text-gray-500">
+                      <span className="mt-1 flex items-center gap-1 text-xs kfaint">
                         <input
                           type="checkbox"
                           checked={recallChecked[i] ?? false}
@@ -960,6 +951,7 @@ function AccountDetailInner() {
                             next[i] = e.target.checked;
                             setRecallChecked(next);
                           }}
+                          className="accent-yellow-400"
                         />
                         owned
                       </span>
@@ -970,7 +962,7 @@ function AccountDetailInner() {
                   <button
                     onClick={handleSaveRecall}
                     disabled={savingRecall || recallChecked.every((c) => !c)}
-                    className="rounded bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50"
+                    className="kbtn-primary"
                   >
                     {savingRecall
                       ? "Saving…"
@@ -978,7 +970,7 @@ function AccountDetailInner() {
                   </button>
                   <button
                     onClick={() => setRecallCandidates(null)}
-                    className="rounded border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                    className="kbtn-ghost"
                   >
                     Cancel
                   </button>
@@ -989,11 +981,11 @@ function AccountDetailInner() {
 
           {/* Recall effects this account owns */}
           <div className="mb-6">
-            <h2 className="mb-3 text-lg font-semibold text-gray-800">
+            <h2 className="mb-3 text-lg font-semibold text-white">
               Recall effects ({recall.length})
             </h2>
             {recall.length === 0 ? (
-              <p className="text-gray-500">
+              <p className="kmuted">
                 No recall effects recorded yet. Use &quot;Read recall effects&quot; above.
               </p>
             ) : (
@@ -1001,21 +993,21 @@ function AccountDetailInner() {
                 {recall.map((r) => (
                   <div
                     key={r.id}
-                    className="flex flex-col items-center rounded-lg border border-gray-200 bg-white p-2 text-center"
+                    className="flex flex-col items-center rounded-xl border border-white/10 bg-white/[0.03] p-2 text-center"
                   >
                     {r.image_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={fileUrl(r.image_url)}
                         alt={r.effect_name}
-                        className="mb-1 h-20 w-20 rounded object-cover"
+                        className="mb-1 h-20 w-20 rounded-lg object-cover"
                       />
                     ) : null}
-                    <span className="text-xs font-medium text-gray-800">
+                    <span className="text-xs font-medium text-zinc-100">
                       {r.effect_name}
                     </span>
                     {r.tier ? (
-                      <span className="text-xs text-purple-600">{r.tier}</span>
+                      <span className="text-xs text-yellow-300">{r.tier}</span>
                     ) : null}
                   </div>
                 ))}
@@ -1026,15 +1018,15 @@ function AccountDetailInner() {
           {/* Phase 7 — AI sales listing */}
           <div className="kcard mb-6 p-5">
             <div className="mb-1 flex flex-wrap items-center gap-2">
-              <h2 className="text-lg font-semibold text-slate-800">
+              <h2 className="text-lg font-semibold text-white">
                 📣 Sales listing (Burmese) — AI
               </h2>
               {listingSource && (
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                  className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
                     listingSource === "gemini"
-                      ? "bg-indigo-100 text-indigo-700"
-                      : "bg-slate-100 text-slate-600"
+                      ? "border-yellow-400/40 bg-yellow-400/15 text-yellow-200"
+                      : "border-white/15 bg-white/10 text-zinc-300"
                   }`}
                 >
                   {listingSource === "gemini" ? "Gemini AI" : "Template"}
@@ -1042,19 +1034,19 @@ function AccountDetailInner() {
               )}
               {listing && (
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                  className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
                     listing.status === "approved"
-                      ? "bg-emerald-100 text-emerald-700"
+                      ? "border-yellow-400/40 bg-yellow-400/15 text-yellow-200"
                       : listing.status === "posted"
-                        ? "bg-sky-100 text-sky-700"
-                        : "bg-amber-100 text-amber-700"
+                        ? "border-emerald-400/40 bg-emerald-400/15 text-emerald-200"
+                        : "border-orange-400/40 bg-orange-400/15 text-orange-200"
                   }`}
                 >
                   {listing.status}
                 </span>
               )}
             </div>
-            <p className="mb-3 text-sm text-slate-600">
+            <p className="mb-3 text-sm kmuted">
               Turn this account&apos;s details, skins, and recall effects into a
               ready-to-post Burmese sales message. Generate it, edit anything, then
               save or approve.
@@ -1087,7 +1079,7 @@ function AccountDetailInner() {
               <button
                 onClick={() => handleSaveListing(true)}
                 disabled={savingListing || !listingText.trim()}
-                className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-400/50 bg-emerald-400/15 px-4 py-2 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-400/25 disabled:opacity-50"
               >
                 ✓ Approve
               </button>
@@ -1109,7 +1101,7 @@ function AccountDetailInner() {
                     ? "Post this listing + screenshots to your Telegram channel"
                     : "Approve the listing first, then you can publish it."
                 }
-                className="rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-500 disabled:opacity-50"
+                className="kbtn-primary"
               >
                 {publishingListing
                   ? "Publishing…"
@@ -1118,12 +1110,12 @@ function AccountDetailInner() {
                     : "✈ Publish to Telegram"}
               </button>
               {listing?.status === "posted" && (
-                <span className="text-xs font-medium text-emerald-600">
+                <span className="text-xs font-medium text-emerald-300">
                   Posted to Telegram ✓
                 </span>
               )}
               {listing?.status !== "approved" && listing?.status !== "posted" && (
-                <span className="text-xs text-slate-400">
+                <span className="text-xs kfaint">
                   Approve the listing to enable Telegram publishing.
                 </span>
               )}
@@ -1132,23 +1124,23 @@ function AccountDetailInner() {
 
           {/* Gallery */}
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold text-gray-800">
+            <h2 className="text-lg font-semibold text-white">
               Screenshots ({images.length})
             </h2>
             {images.length > 0 && (
               <div className="flex items-center gap-2 text-sm">
                 {selectedIds.size > 0 ? (
                   <>
-                    <span className="text-gray-500">{selectedIds.size} selected</span>
+                    <span className="kmuted">{selectedIds.size} selected</span>
                     <button
                       onClick={() => setSelectedIds(new Set())}
-                      className="rounded border border-gray-300 px-3 py-1.5 text-gray-700 hover:bg-gray-100"
+                      className="kbtn-ghost !px-3 !py-1.5"
                     >
                       Clear
                     </button>
                     <button
                       onClick={() => setConfirmDeleteOpen(true)}
-                      className="rounded bg-red-600 px-3 py-1.5 font-semibold text-white hover:bg-red-700"
+                      className="kbtn-danger !px-3 !py-1.5"
                     >
                       Delete {selectedIds.size}
                     </button>
@@ -1156,7 +1148,7 @@ function AccountDetailInner() {
                 ) : (
                   <button
                     onClick={() => setSelectedIds(new Set(images.map((i) => i.id)))}
-                    className="rounded border border-gray-300 px-3 py-1.5 text-gray-700 hover:bg-gray-100"
+                    className="kbtn-ghost !px-3 !py-1.5"
                   >
                     Select all
                   </button>
@@ -1165,7 +1157,7 @@ function AccountDetailInner() {
             )}
           </div>
           {images.length === 0 ? (
-            <p className="text-gray-500">No screenshots uploaded yet.</p>
+            <p className="kmuted">No screenshots uploaded yet.</p>
           ) : (
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
               {images.map((img) => {
@@ -1173,21 +1165,21 @@ function AccountDetailInner() {
                 return (
                   <div
                     key={img.id}
-                    className={`relative overflow-hidden rounded-lg border bg-gray-50 ${
+                    className={`relative overflow-hidden rounded-xl border bg-white/5 ${
                       selected
-                        ? "border-blue-500 ring-2 ring-blue-300"
-                        : "border-gray-200"
+                        ? "border-yellow-400 ring-2 ring-yellow-400/40"
+                        : "border-white/10"
                     }`}
                   >
                     <label
-                      className="absolute left-2 top-2 z-10 flex h-6 w-6 cursor-pointer items-center justify-center rounded-md bg-white/90 shadow"
+                      className="absolute left-2 top-2 z-10 flex h-6 w-6 cursor-pointer items-center justify-center rounded-md bg-zinc-900/80 ring-1 ring-white/20 shadow"
                       title="Select this screenshot"
                     >
                       <input
                         type="checkbox"
                         checked={selected}
                         onChange={() => toggleSelect(img.id)}
-                        className="h-4 w-4 cursor-pointer"
+                        className="h-4 w-4 cursor-pointer accent-yellow-400"
                       />
                     </label>
                     <a href={fileUrl(img.file_path)} target="_blank" rel="noreferrer">
@@ -1240,7 +1232,7 @@ function AccountDetailInner() {
 export default function AccountDetailPage() {
   return (
     <Suspense
-      fallback={<p className="py-20 text-center text-gray-500">Loading…</p>}
+      fallback={<p className="py-20 text-center kmuted">Loading…</p>}
     >
       <AccountDetailInner />
     </Suspense>
