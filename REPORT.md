@@ -867,6 +867,31 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Phase 9 refinement 3 — seller can read the buyer↔bot chat history
+- **Date:** 2026-12-06
+- **What changed (seller's request):** when the bot hands a chat over, the seller
+  could only see the latest "wants to buy" line — not what the buyer and the bot
+  had already said. Now the seller can see the **whole conversation**.
+- **How it works:**
+  1. The bot keeps a short rolling transcript of each buyer's chat in memory —
+     every buyer message, every bot reply, and (once a human takes over) the
+     seller's own replies, tagged 👤 buyer / 🤖 bot / 🧑‍💼 seller.
+  2. The **buy** and **unsure** alerts now include a `🗒️ အရင် ပြောခဲ့တာများ`
+     section with the last few lines, so the seller sees the context at a glance.
+  3. The seller can pull the **full** transcript any time with **/history** —
+     reply to the buyer's alert, or `/history 12345`.
+- **Files/Tools used:** `backend/app/chatbot.py` — `_history` dict (capped at
+  `HISTORY_MAX=30` per buyer), `_log()` / `_transcript()` helpers, a local
+  `reply()` wrapper that logs each bot reply, the `/history` command in
+  `_handle_seller()`, and the transcript block in the handoff alerts.
+- **Result:** ✅ Tested offline with a stubbed Telegram API: the buy alert carried
+  the earlier Q&A; `/history` returned the full transcript; after the seller
+  replied, that line showed up in the transcript too.
+- **Note:** the transcript is in memory (lost on a bot restart, like the handoff
+  state) — it moves to the database in the Phase 11 multi-user build.
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |

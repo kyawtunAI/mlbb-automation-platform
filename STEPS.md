@@ -175,6 +175,7 @@ and `TELEGRAM_CHAT_ID` in `backend/.env` and restart the backend.
 - [x] 9.4 If it does NOT exist → say so politely and do **NOT** push/list the other available accounts ✅
 - [x] 9.5 Wants to buy, or bot unsure → **live handoff**: the seller takes over the SAME chat and the bot relays messages both ways, so the deal continues in one place with a human — the buyer never leaves the bot or talks to another account ✅ (`TELEGRAM_SELLER_CHAT_ID`; seller replies to the tagged alert, `/end` hands back to the bot)
 - [x] 9.6 Make sure answers use only live DB data AND never show Reserved/Sold/draft ✅ (`available_accounts()` filters `status = 'Available'` AND not a draft — those rows never reach the AI or the customer)
+- [x] 9.7 Seller can read the **buyer↔bot chat history** ✅ — the bot keeps a short per-buyer transcript (👤 buyer / 🤖 bot / 🧑‍💼 seller); the buy/unsure alerts show the recent lines, and **/history** (reply to the alert, or `/history 12345`) shows the full one
 
 **How it works:** Python matches the query terms against each Available account's
 owned skins (hero/name/badge), so "Paquito KOF" finds the right account. Gemini

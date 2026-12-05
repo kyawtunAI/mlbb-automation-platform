@@ -60,6 +60,35 @@ _last_account: Dict[int, int] = {}
 # account. In-memory only (cleared if the bot restarts).
 _handoff: set = set()
 
+# A short running transcript of each buyer's chat with the bot, so the seller
+# can see what was already said before they take over. {chat_id: [(role, text)]}
+# role is "buyer" / "bot" / "seller". Kept in memory only (cleared on restart;
+# moves to the database in Phase 11). Capped so it can't grow forever.
+_history: Dict[int, List[Tuple[str, str]]] = {}
+HISTORY_MAX = 30
+
+
+def _log(chat_id: int, role: str, text: str) -> None:
+    """Remember one line of a buyer's conversation (newest kept, oldest dropped)."""
+    if not text:
+        return
+    line = (role, text.strip())
+    msgs = _history.setdefault(chat_id, [])
+    msgs.append(line)
+    if len(msgs) > HISTORY_MAX:
+        del msgs[: len(msgs) - HISTORY_MAX]
+
+
+def _transcript(chat_id: int, limit: int = 12) -> str:
+    """Format the last few lines of a buyer's chat for the seller to read."""
+    msgs = _history.get(chat_id) or []
+    if not msgs:
+        return "(အရင် စကားပြောထားတာ မရှိသေးပါ)"
+    icon = {"buyer": "👤", "bot": "🤖", "seller": "🧑‍💼"}
+    lines = [f"{icon.get(role, '•')} {text}" for role, text in msgs[-limit:]]
+    return "\n".join(lines)
+
+
 WELCOME = (
     "မင်္ဂလာပါ 👋 ဘယ် skin ပါတဲ့ account လိုချင်လဲ ပြောပြပေးပါ။\n\n"
     "ဥပမာ —\n"
@@ -74,6 +103,8 @@ SELLER_HELP = (
     "• Buyer တစ်ယောက် ဝယ်ချင်ရင် ဒီမှာ အကြောင်းကြားပါမယ်။\n"
     "• အဲ့ message ကို reply လုပ်ပြီး buyer နဲ့ တိုက်ရိုက် (တူညီတဲ့ chat ထဲမှာ) "
     "စကားပြောနိုင်ပါတယ် — သင်ရေးတာ bot က buyer ဆီ ပို့ပေးပါမယ်။\n"
+    "• Buyer က bot နဲ့ အရင် ဘာတွေ ပြောခဲ့လဲ ကြည့်ချင်ရင် — အဲ့ message ကို reply လုပ်ပြီး "
+    "/history ရိုက်ပါ (သို့) /history 12345 ။\n"
     "• ပြီးရင် buyer ရဲ့ message ကို reply လုပ်ပြီး /end ရိုက်ပါ — bot ပြန်စတင်ပါမယ်။"
 )
 
@@ -340,6 +371,25 @@ def _handle_seller(token: str, msg: dict) -> None:
         _send_text(token, seller_chat, SELLER_HELP)
         return
 
+    # Show the buyer <-> bot chat history (reply to a buyer msg, or /history 12345).
+    if text.lower().startswith("/history"):
+        mid = re.search(r"(\d+)", text)
+        hid = int(mid.group(1)) if mid else target
+        if hid is None and len(_handoff) == 1:
+            hid = next(iter(_handoff))
+        if hid is None:
+            _send_text(
+                token, seller_chat,
+                "ℹ️ ဘယ် buyer ရဲ့ history လဲ မသိပါ — buyer message ကို reply လုပ်ပြီး "
+                "/history ပြောပါ (သို့) /history 12345 ။",
+            )
+        else:
+            _send_text(
+                token, seller_chat,
+                f"🗒️ Buyer [id:{hid}] နဲ့ bot ရဲ့ chat မှတ်တမ်း —\n\n{_transcript(hid, 20)}",
+            )
+        return
+
     # End a live chat -> bot resumes for that buyer.
     if text.lower().startswith("/end"):
         mid = re.search(r"(\d+)", text)
@@ -364,6 +414,7 @@ def _handle_seller(token: str, msg: dict) -> None:
 
     # Send the seller's words straight to the buyer, keep the chat live.
     _handoff.add(target)
+    _log(target, "seller", text)
     _send_text(token, target, text)
 
 
@@ -397,6 +448,15 @@ def _handle_update(token: str, update: dict) -> None:
         _handle_seller(token, msg)
         return
 
+    # From here on it's a buyer. Remember what they said so the seller can read
+    # the conversation later (/history and the handoff alerts).
+    _log(chat_id, "buyer", text)
+
+    # A bot reply that is also remembered in the transcript.
+    def reply(t: str) -> None:
+        _log(chat_id, "bot", t)
+        _send_text(token, chat_id, t)
+
     # A buyer whose chat the seller has taken over -> relay to the seller and
     # stay silent (the human is handling this chat now).
     if chat_id in _handoff:
@@ -407,7 +467,7 @@ def _handle_update(token: str, update: dict) -> None:
 
     # 1) Greetings / help.
     if low in ("hi", "hello", "mingalaba", "mingala") or text.startswith(("/start", "/help")):
-        _send_text(token, chat_id, WELCOME)
+        reply(WELCOME)
         return
 
     db = SessionLocal()
@@ -419,11 +479,12 @@ def _handle_update(token: str, update: dict) -> None:
             acc_line = f"\nAccount: #{acc_id}" if acc_id else ""
             _notify_seller(
                 token,
-                f"🛎️ ဝယ်လိုသူ — {_who(msg)}\n[id:{chat_id}]\nMessage: {text}{acc_line}\n\n"
+                f"🛎️ ဝယ်လိုသူ — {_who(msg)}\n[id:{chat_id}]{acc_line}\n\n"
+                f"🗒️ အရင် ပြောခဲ့တာများ —\n{_transcript(chat_id)}\n\n"
                 "↩️ ဒီ message ကို reply လုပ်ပြီး buyer နဲ့ တိုက်ရိုက် စကားပြောနိုင်ပါတယ်။ "
-                "ပြီးရင် /end ။",
+                "chat မှတ်တမ်းအပြည့်အစုံ /history ၊ ပြီးရင် /end ။",
             )
-            _send_text(token, chat_id, BUY_REPLY)
+            reply(BUY_REPLY)
             return
 
         # 3) Asking for pictures.
@@ -433,23 +494,24 @@ def _handle_update(token: str, update: dict) -> None:
                 matches = _find_by_keywords(db, text)
                 acc = matches[0] if matches else None
                 if not acc:
-                    _send_text(token, chat_id, NOT_FOUND)
+                    reply(NOT_FOUND)
                     return
             else:                                   # "send pictures" of the last shown
                 last = _last_account.get(chat_id)
                 cand = db.get(models.Account, last) if last else None
                 acc = cand if _is_sellable(cand) else None
             if not acc:
-                _send_text(token, chat_id, ASK_WHICH)
+                reply(ASK_WHICH)
                 return
             _last_account[chat_id] = acc.id
             paths = _account_photo_paths(db, acc.id)
             if not paths:
-                _send_text(token, chat_id, NO_PHOTOS)
+                reply(NO_PHOTOS)
                 return
             price = _price(acc)
             caption = f'📸 {acc.title or "MLBB account"}' + (f" — {price} {acc.currency or 'MMK'}" if price else "")
             _send_photos(token, chat_id, paths, caption)
+            _log(chat_id, "bot", f"[📸 {acc.title or 'account'} #{acc.id} ရဲ့ ပုံ {len(paths)} ပုံ ပို့ပြီး]")
             return
 
         # 4) Otherwise: treat it as a skin/account search.
@@ -458,18 +520,19 @@ def _handle_update(token: str, update: dict) -> None:
             # Nothing we can match and not a clear request -> let a human handle it.
             _notify_seller(
                 token,
-                f"❓ ဖြေရခက်တဲ့ မေးခွန်း — {_who(msg)}\n[id:{chat_id}]\nMessage: {text}\n\n"
-                "↩️ reply လုပ်ပြီး ကိုယ်တိုင် ဖြေပေးနိုင်ပါတယ်။",
+                f"❓ ဖြေရခက်တဲ့ မေးခွန်း — {_who(msg)}\n[id:{chat_id}]\n\n"
+                f"🗒️ အရင် ပြောခဲ့တာများ —\n{_transcript(chat_id)}\n\n"
+                "↩️ reply လုပ်ပြီး ကိုယ်တိုင် ဖြေပေးနိုင်ပါတယ် (chat မှတ်တမ်းအပြည့်အစုံ /history)။",
             )
-            _send_text(token, chat_id, UNSURE_REPLY)
+            reply(UNSURE_REPLY)
             return
         matches = _find_by_keywords(db, text)
         if not matches:
-            _send_text(token, chat_id, NOT_FOUND)     # do NOT list other accounts
+            reply(NOT_FOUND)     # do NOT list other accounts
             return
         acc = matches[0]
         _last_account[chat_id] = acc.id
-        _send_text(token, chat_id, _found_reply(db, acc, text))
+        reply(_found_reply(db, acc, text))
     except Exception as exc:  # never crash the loop on one bad message
         print(f"[chatbot] handler error: {exc}")
         _send_text(token, chat_id, "တစ်ခုခုမှားသွားပါတယ် 🙏 ထပ်မံကြိုးစားပေးပါ။")
