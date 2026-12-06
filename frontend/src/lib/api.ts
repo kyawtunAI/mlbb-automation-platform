@@ -406,6 +406,7 @@ export async function publishListing(
 export type TelegramSettings = {
   channel_id: string | null;
   seller_chat_id: string | null;
+  contact_username: string | null; // seller's own @handle shown to buyers
   bot_token_set: boolean;
   bot_token_hint: string | null; // e.g. "…sLhk"
 };
@@ -415,6 +416,7 @@ export type TelegramSettingsUpdate = {
   bot_token?: string;
   channel_id?: string;
   seller_chat_id?: string;
+  contact_username?: string;
 };
 
 // Result of the "Test connection" button.

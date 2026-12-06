@@ -16,6 +16,7 @@ Run it with:  uvicorn app.main:app --reload
 Then open:    http://127.0.0.1:8000/docs   (automatic test page!)
 """
 
+import re
 import uuid
 from pathlib import Path
 from typing import List, Optional
@@ -45,6 +46,7 @@ def _ensure_schema() -> None:
         "ALTER TABLE users ADD COLUMN IF NOT EXISTS telegram_bot_token TEXT",
         "ALTER TABLE users ADD COLUMN IF NOT EXISTS telegram_channel_id TEXT",
         "ALTER TABLE users ADD COLUMN IF NOT EXISTS telegram_seller_chat_id TEXT",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS telegram_contact TEXT",
     ]
     try:
         with engine.begin() as conn:
@@ -171,9 +173,21 @@ def _telegram_settings_out(user: models.User) -> schemas.TelegramSettingsOut:
     return schemas.TelegramSettingsOut(
         channel_id=user.telegram_channel_id or None,
         seller_chat_id=user.telegram_seller_chat_id or None,
+        contact_username=user.telegram_contact or None,
         bot_token_set=bool(tok),
         bot_token_hint=("…" + tok[-4:]) if len(tok) >= 4 else None,
     )
+
+
+def _norm_handle(value: Optional[str]) -> Optional[str]:
+    """Normalise a Telegram @username: trim, drop a leading @ or t.me/ prefix,
+    and store a clean '@name'. Empty -> None."""
+    v = (value or "").strip()
+    if not v:
+        return None
+    v = re.sub(r"^https?://t\.me/", "", v, flags=re.IGNORECASE)
+    v = v.lstrip("@").strip()
+    return ("@" + v) if v else None
 
 
 @app.get("/settings/telegram", response_model=schemas.TelegramSettingsOut)
@@ -201,6 +215,8 @@ def save_telegram_settings(
         current_user.telegram_channel_id = (changes["channel_id"] or "").strip() or None
     if "seller_chat_id" in changes:
         current_user.telegram_seller_chat_id = (changes["seller_chat_id"] or "").strip() or None
+    if "contact_username" in changes:
+        current_user.telegram_contact = _norm_handle(changes["contact_username"])
     db.commit()
     db.refresh(current_user)
     return _telegram_settings_out(current_user)
@@ -765,6 +781,22 @@ def _latest_listing(db: Session, account_id: int) -> Optional[models.Listing]:
     )
 
 
+def _contact_line(user: models.User) -> Optional[str]:
+    """The final line of a listing, so buyers know who to message: the seller's
+    own Telegram @username and their bot's @username. Returns None when neither
+    is set (then nothing is appended)."""
+    seller = (user.telegram_contact or "").strip()
+    bot = telegram.get_bot_username(user.telegram_bot_token)
+    parts = []
+    if seller:
+        parts.append(f"Seller - {seller}")
+    if bot:
+        parts.append(f"Bot - {bot}")
+    if not parts:
+        return None
+    return "📩 ဆက်သွယ်ရန် (Contact) — " + "  |  ".join(parts)
+
+
 @app.post(
     "/accounts/{account_id}/listing/generate",
     response_model=schemas.ListingGenerated,
@@ -794,7 +826,9 @@ def generate_listing(
         .all()
     )
 
-    content, source = listing.generate_listing(account, skins, recall)
+    content, source = listing.generate_listing(
+        account, skins, recall, contact=_contact_line(current_user)
+    )
     return schemas.ListingGenerated(content=content, source=source)
 
 

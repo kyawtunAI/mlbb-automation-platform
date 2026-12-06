@@ -46,6 +46,7 @@ class LoginRequest(BaseModel):
 class TelegramSettingsOut(BaseModel):
     channel_id: Optional[str] = None
     seller_chat_id: Optional[str] = None
+    contact_username: Optional[str] = None   # seller's own @handle shown to buyers
     bot_token_set: bool = False
     bot_token_hint: Optional[str] = None   # e.g. "…sLhk"
 
@@ -56,6 +57,7 @@ class TelegramSettingsUpdate(BaseModel):
     bot_token: Optional[str] = None
     channel_id: Optional[str] = None
     seller_chat_id: Optional[str] = None
+    contact_username: Optional[str] = None
 
 
 # Result of the "Test connection" button.

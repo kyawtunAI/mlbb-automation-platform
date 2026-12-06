@@ -979,6 +979,28 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Listing tweak — seller contact line
+- **Date:** 2026-12-06
+- **What changed:** every generated listing now ends with a **contact line** so
+  buyers know who to message — the seller's own Telegram **@username** and their
+  **bot's @username**, e.g. `📩 ဆက်သွယ်ရန် (Contact) — Seller - @kt_seller | Bot - @mlbbselling_bot`.
+- **How it works:** a new per-user field `telegram_contact` (seller's @handle, set
+  in Settings, normalised to a clean `@name`). `generate_listing()` appends the line
+  deterministically as the LAST line of BOTH the Gemini and template output (not left
+  to the AI), so it's always present and correct. The bot's @username is read live
+  from the seller's token via `telegram.get_bot_username()` (getMe); nothing is added
+  when neither handle is set.
+- **Files/Tools used:** `backend/app/models.py`, `backend/app/main.py`
+  (`telegram_contact` column + migration, `_norm_handle`, `_contact_line`, passed into
+  generate), `backend/app/telegram.py` (`get_bot_username`), `backend/app/listing.py`
+  (`_with_contact` + `contact` arg), `backend/app/schemas.py`, `frontend/src/lib/api.ts`,
+  `frontend/src/app/dashboard/settings/page.tsx` (the @username field).
+- **Result:** ✅ Tested: the line is appended last, the bot handle resolves from the
+  live token, `@username` input is normalised (`@`, `t.me/` stripped), and nothing is
+  added when unset.
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |

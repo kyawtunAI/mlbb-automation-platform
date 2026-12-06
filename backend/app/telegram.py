@@ -134,6 +134,21 @@ def verify_bot(token: str, chat: Optional[str] = None) -> dict:
     return {"bot": bot_name, "channel": channel_title}
 
 
+def get_bot_username(token: Optional[str]) -> Optional[str]:
+    """Return the bot's public @username (e.g. '@mlbbselling_bot') from its token,
+    or None if the token is missing/invalid. Used to put the bot in a listing's
+    contact line. Never raises — a failed lookup just means no bot handle."""
+    token = (token or "").strip()
+    if not token:
+        return None
+    try:
+        me = _call("getMe", token)
+        name = me.get("result", {}).get("username")
+        return ("@" + name) if name else None
+    except TelegramError:
+        return None
+
+
 def publish(
     text: str,
     image_paths: List[str],

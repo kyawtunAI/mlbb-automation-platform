@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS users (
     telegram_bot_token      TEXT,            -- from @BotFather (secret)
     telegram_channel_id     TEXT,            -- where listings post: @channel or -100…
     telegram_seller_chat_id TEXT,            -- seller's own chat id for buyer alerts
+    telegram_contact        TEXT,            -- seller's own @username (buyers contact)
     created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 

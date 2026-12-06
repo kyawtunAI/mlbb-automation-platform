@@ -23,6 +23,7 @@ class User(Base):
     telegram_bot_token      = Column(Text)   # from @BotFather (secret)
     telegram_channel_id     = Column(Text)   # where listings post: @channel or -100…
     telegram_seller_chat_id = Column(Text)   # seller's own chat id for buyer alerts
+    telegram_contact        = Column(Text)   # seller's own @username (buyers contact)
     created_at    = Column(TIMESTAMP(timezone=True), server_default=func.now())
 
 

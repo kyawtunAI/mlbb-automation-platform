@@ -467,9 +467,24 @@ def _generate_gemini(prompt: str, key: str) -> str:
 # ----------------------------------------------------------------------------
 # Public entry point
 # ----------------------------------------------------------------------------
-def generate_listing(account, skins: List, recall: List) -> Tuple[str, str]:
+def _with_contact(content: str, contact: Optional[str]) -> str:
+    """Append the seller's contact line as the LAST line of the post, so buyers
+    always know who to message. Added deterministically (not left to the AI) so
+    it is always present and correct. No-op when there is nothing to show."""
+    line = (contact or "").strip()
+    if not line:
+        return content
+    return content.rstrip() + "\n\n" + line
+
+
+def generate_listing(
+    account, skins: List, recall: List, contact: Optional[str] = None
+) -> Tuple[str, str]:
     """
     Write a Burmese sales post for one account.
+
+    `contact` (optional) is appended as the final line — the seller's own
+    Telegram @username and bot, so buyers know who to contact.
 
     Returns (content, source) where source is:
       - "gemini"   : written by the real LLM
@@ -480,9 +495,10 @@ def generate_listing(account, skins: List, recall: List) -> Tuple[str, str]:
     key = _api_key()
     if key:
         try:
-            return _generate_gemini(_build_prompt(f), key), "gemini"
+            text = _generate_gemini(_build_prompt(f), key)
+            return _with_contact(text, contact), "gemini"
         except Exception:
             # Any problem (bad key, wrong model name, no internet, rate limit) —
             # quietly fall back to the template so the seller still gets a post.
             pass
-    return _template_my(f), "template"
+    return _with_contact(_template_my(f), contact), "template"

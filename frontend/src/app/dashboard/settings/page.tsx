@@ -32,6 +32,7 @@ export default function SettingsPage() {
   const [botToken, setBotToken] = useState("");   // only sent if the user types one
   const [channelId, setChannelId] = useState("");
   const [sellerChatId, setSellerChatId] = useState("");
+  const [contactUsername, setContactUsername] = useState("");
 
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -50,6 +51,7 @@ export default function SettingsPage() {
       setSettings(s);
       setChannelId(s.channel_id ?? "");
       setSellerChatId(s.seller_chat_id ?? "");
+      setContactUsername(s.contact_username ?? "");
     } catch {
       setToast({ message: "Could not load your settings. Is the backend running?", kind: "error" });
     } finally {
@@ -68,6 +70,7 @@ export default function SettingsPage() {
       const update: Record<string, string> = {
         channel_id: channelId.trim(),
         seller_chat_id: sellerChatId.trim(),
+        contact_username: contactUsername.trim(),
       };
       if (botToken.trim()) update.bot_token = botToken.trim(); // only replace when typed
       const s = await saveTelegramSettings(update);
@@ -186,6 +189,20 @@ export default function SettingsPage() {
               />
               <span className="mt-1 block text-xs kfaint">
                 When a buyer wants to buy, the chatbot alerts you here so you can take over the chat.
+              </span>
+            </label>
+
+            <label className="mb-4 block text-sm">
+              <span className="klabel">Your Telegram @username (buyers contact you)</span>
+              <input
+                value={contactUsername}
+                onChange={(e) => setContactUsername(e.target.value)}
+                placeholder="@your_username"
+                className="kinput"
+              />
+              <span className="mt-1 block text-xs kfaint">
+                Added as the last line of every listing — your @username and your bot — so buyers
+                know who to message.
               </span>
             </label>
 
