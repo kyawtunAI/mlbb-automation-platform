@@ -5,8 +5,10 @@
 
 services:
   db:
-    # pgvector/pgvector image = PostgreSQL 16 WITH the pgvector add-on already inside.
-    image: pgvector/pgvector:pg16
+    # Plain PostgreSQL 16. (We used to use the pgvector image for AI image
+    # search, but the app matches skins via OCR + the skin catalog instead,
+    # so no database extension is needed.)
+    image: postgres:16
     container_name: mlbb_postgres
     restart: unless-stopped
 

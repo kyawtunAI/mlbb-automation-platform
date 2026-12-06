@@ -364,7 +364,7 @@ def delete_account(
         except OSError:
             pass
 
-    # Deleting the account cascades to skins, heroes, images, listings, recall.
+    # Deleting the account cascades to skins, images, listings, recall.
     db.delete(account)
     db.commit()
     return {"deleted": account_id}

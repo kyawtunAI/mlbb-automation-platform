@@ -50,17 +50,6 @@ CREATE TABLE IF NOT EXISTS accounts (
 
 
 -- ---------------------------------------------------------------------
--- HEROES: which heroes an account owns (one row per hero per account).
--- ---------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS heroes (
-    id         SERIAL PRIMARY KEY,
-    account_id INT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
-    hero_name  TEXT NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
-
--- ---------------------------------------------------------------------
 -- SKINS: which skins an account owns (one row per skin per account).
 -- "verified" = the seller confirmed the AI's detection.
 -- ---------------------------------------------------------------------
@@ -77,14 +66,12 @@ CREATE TABLE IF NOT EXISTS skins (
 
 -- ---------------------------------------------------------------------
 -- IMAGES: the uploaded screenshots for each account.
--- "embedding" is the image's AI vector (filled in Phase 6 for skin search).
 -- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS images (
     id         SERIAL PRIMARY KEY,
     account_id INT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
     file_path  TEXT NOT NULL,                 -- where the screenshot is saved
     image_type TEXT,                          -- e.g. 'profile', 'skins', 'rank'
-    embedding  vector(512),                   -- AI vector (empty for now; used in Phase 6)
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -106,27 +93,10 @@ CREATE TABLE IF NOT EXISTS listings (
 
 
 -- ---------------------------------------------------------------------
--- ACTIVITY_LOG: a history of actions (who did what and when).
--- ---------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS activity_log (
-    id         SERIAL PRIMARY KEY,
-    user_id    INT REFERENCES users(id) ON DELETE SET NULL,
-    account_id INT REFERENCES accounts(id) ON DELETE SET NULL,
-    action     TEXT NOT NULL,                 -- e.g. 'created_account', 'posted_to_telegram'
-    details    TEXT,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
-
--- ---------------------------------------------------------------------
 -- INDEXES: make common searches fast.
 -- ---------------------------------------------------------------------
 CREATE INDEX IF NOT EXISTS idx_accounts_status   ON accounts(status);
 CREATE INDEX IF NOT EXISTS idx_skins_account      ON skins(account_id);
 CREATE INDEX IF NOT EXISTS idx_skins_rarity       ON skins(rarity);
-CREATE INDEX IF NOT EXISTS idx_heroes_account     ON heroes(account_id);
 CREATE INDEX IF NOT EXISTS idx_images_account     ON images(account_id);
 CREATE INDEX IF NOT EXISTS idx_listings_account   ON listings(account_id);
-
--- Note: the special pgvector index for image search is added in Phase 6,
--- after we have real image data to build it on.

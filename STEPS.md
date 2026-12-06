@@ -37,8 +37,13 @@ The chatbot must NEVER show Reserved or Sold as Available.
 - [x] 1.1 Write a `docker-compose.yml` to run PostgreSQL ✅
 - [x] 1.2 Start the database with Docker ✅ (container `mlbb_postgres`)
 - [x] 1.3 Add the `pgvector` extension (for image search later) ✅ (v0.8.7)
+      → **REMOVED 2026-12-06:** the final app reads skins via OCR + catalog, not
+      image vectors, so pgvector is no longer used. DB is now plain `postgres:16`.
 - [x] 1.4 Design the tables (users, accounts, skins, heroes, images, listings, activity_log) ✅
-- [x] 1.5 Create the tables in the database ✅ (7 tables, auto-created on first start)
+      → **Cleanup 2026-12-06:** the unused `heroes` and `activity_log` tables were
+      removed (no code ever used them). Current tables: `users`, `accounts`,
+      `skins`, `images`, `listings`, `account_recall`.
+- [x] 1.5 Create the tables in the database ✅ (now **6 tables**, auto-created on first start)
 - [x] 1.6 Add one fake account by hand to test the database ✅ (seed: test account + 2 skins)
 
 **Done when:** Database runs and you can add/read a fake account. ✅ DONE
@@ -156,7 +161,7 @@ account's current + highest rank → the seller confirms. ✅ DONE
 - [x] 8.2 ~~Install and run n8n~~ → **replaced** by a direct Telegram client in the backend (`backend/app/telegram.py`, stdlib `urllib`) ✅
 - [x] 8.3 On "Publish" → send listing text + screenshots to the Telegram channel ✅ (media group: caption on the first photo, or a follow-up message when the text is over Telegram's 1024-char caption limit)
 - [x] 8.4 After posting, mark the listing **posted** automatically ✅ (listing `status` → `posted`, shown on the account page)
-- [ ] 8.5 Log the posting action in `activity_log` — *deferred* (nice-to-have; the listing status already records that it was posted)
+- [x] 8.5 Log the posting action in `activity_log` — **dropped** (the `activity_log` table was removed in the 2026-12-06 cleanup; the listing `status` already records that it was posted)
 
 **Done when:** Approve a listing → click Publish → it posts to Telegram. ✅
 **Setup (one-time):** add the bot as a channel **admin**, then set `TELEGRAM_BOT_TOKEN`

@@ -1,10 +1,10 @@
 # database/
 
-The **database** files: PostgreSQL + pgvector.
+The **database** files: PostgreSQL.
 
 Holds:
 - `docker-compose.yml` to run the database
-- SQL files to create tables (users, accounts, skins, heroes, images, listings, activity_log)
+- SQL files to create tables (users, accounts, skins, images, listings, account_recall)
 
 The database is the **single source of truth**. The chatbot reads only from here.
 

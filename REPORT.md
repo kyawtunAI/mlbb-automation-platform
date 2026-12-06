@@ -76,6 +76,9 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
   - **Docker Desktop must be running** before `docker compose up -d`. If you get a "cannot connect to the daemon" error, just open the Docker Desktop app first.
   - Database login (local dev): user `mlbb_admin`, database `mlbb`, at `localhost:5433`. Password is in `database/.env`.
   - The special pgvector search index is added later in Phase 6 (it needs real image data first).
+  - ⚠️ **Update (2026-12-06):** pgvector and the unused `heroes` / `activity_log`
+    tables were later **removed** — see the "Cleanup — deployment prep" entry at
+    the end of this log. The current schema has **6 tables**.
 
 ---
 
@@ -1001,12 +1004,46 @@ After we finish **each step** in `STEPS.md`, we write a short, simple report her
 
 ---
 
+### Cleanup — deployment prep (removed unused scaffolding)
+- **Date:** 2026-12-06
+- **What we did:** Removed parts of the project that were planned early on but
+  that the finished app never actually uses, so the database is leaner and can
+  deploy on **any** plain PostgreSQL (e.g. Neon) with no extensions.
+- **What was removed (and why it was safe):**
+  - **pgvector** — the vector extension + the `images.embedding vector(512)` column.
+    The original Phase 6 plan was AI *image* search (CLIP vectors), but we built
+    skin reading with **OCR + the skin catalog** instead, so no vectors are stored
+    or queried anywhere in the code. Removed `database/init/01-extensions.sql`, the
+    `embedding` column, and switched the Docker image from `pgvector/pgvector:pg16`
+    to plain `postgres:16`.
+  - **`heroes` table** — never mapped in `models.py`, never inserted or read. (The
+    live hero data is the `hero_name` column on `skins` plus the catalog files
+    `heroes.txt` / `skins_catalog.csv`, all kept.)
+  - **`activity_log` table** — never mapped or used (posting is already tracked by
+    the listing's `status`).
+- **How we made sure nothing broke:** confirmed by search that no Python code,
+  ORM model, raw SQL, or seed file touches `embedding`, `heroes`, or `activity_log`.
+  All backend modules still import; `/health` returns 200; the running local DB and
+  stack were left untouched (these changes only affect a **freshly created** DB).
+- **Files/Tools used:** `database/init/01-extensions.sql` (deleted),
+  `database/init/02-schema.sql`, `database/docker-compose.yml`,
+  `database/README.md`, `backend/app/models.py`, `backend/app/main.py` (comment).
+- **Current schema — 6 tables:** `users`, `accounts`, `skins`, `images`,
+  `listings`, `account_recall`.
+- **Result:** ✅ Done. Leaner schema, app behaviour unchanged, deploy-ready on plain Postgres.
+- **Notes:** The existing local Docker database still has the old tables/column
+  (harmless). To match the new schema exactly, recreate it from scratch
+  (`docker compose down -v` then `up -d`) — only do this if you don't mind losing
+  local test data.
+
+---
+
 ## Quick Summary (updated as we go)
 
 | Phase | Status | Notes |
 |-------|--------|-------|
 | Phase 0 — Tools & Setup | ✅ Done | On GitHub (kyawtunAI, private). Postman/VS Code optional for later |
-| Phase 1 — Database | ✅ Done | PostgreSQL 16 + pgvector 0.8.7 in Docker; 7 tables; test data OK |
+| Phase 1 — Database | ✅ Done | PostgreSQL 16 in Docker; 6 tables; test data OK. (pgvector + unused `heroes`/`activity_log` tables removed 2026-12-06 — see Cleanup entry) |
 | Phase 2 — Backend API | ✅ Done | FastAPI + SQLAlchemy; 6 endpoints tested OK; DB moved to port 5433 |
 | Phase 3 — Website Login & Dashboard | ✅ Done | Dashboard + signup/login/logout (JWT + bcrypt); tested in browser |
 | Phase 4 — Screenshot Upload | ✅ Done | Upload + gallery on account detail page; files served at /uploads |

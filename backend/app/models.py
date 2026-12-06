@@ -57,8 +57,6 @@ class Image(Base):
     file_path  = Column(Text, nullable=False)   # web path, e.g. /uploads/abc.png
     image_type = Column(Text)                   # e.g. 'profile', 'skins'
     created_at = Column(TIMESTAMP(timezone=True), server_default=func.now())
-    # Note: the 'embedding' column (for AI image search) exists in the table
-    # but we do not use it until Phase 6, so we leave it out here.
 
 
 class Skin(Base):
