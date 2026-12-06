@@ -367,6 +367,33 @@ def _seller_id() -> Optional[str]:
     return sid or None
 
 
+def _seller_contact() -> Optional[str]:
+    """The seller's public Telegram @username to hand a buyer when the bot can't
+    answer. Seller-scoped instance uses THAT seller's saved @handle; otherwise the
+    shared TELEGRAM_SELLER_CONTACT env value. Returns a clean '@name' or None."""
+    raw = ""
+    if _SELLER and (_SELLER.telegram_contact or "").strip():
+        raw = _SELLER.telegram_contact.strip()
+    else:
+        raw = (os.getenv("TELEGRAM_SELLER_CONTACT") or "").strip()
+    if not raw:
+        return None
+    raw = raw.lstrip("@").strip()
+    return ("@" + raw) if raw else None
+
+
+def _unsure_reply() -> str:
+    """The 'a human will help' reply, with the seller's @username appended so the
+    buyer can also reach a person directly for more detail."""
+    contact = _seller_contact()
+    if contact:
+        return (
+            UNSURE_REPLY
+            + f"\n\nပိုမိုသိရှိလိုပါက {contact} ကို တိုက်ရိုက် ဆက်သွယ်နိုင်ပါတယ် 🙏"
+        )
+    return UNSURE_REPLY
+
+
 def _notify_seller(token: str, text: str) -> bool:
     sid = _seller_id()
     if not sid:
@@ -550,7 +577,7 @@ def _handle_update(token: str, update: dict) -> None:
                 f"🗒️ အရင် ပြောခဲ့တာများ —\n{_transcript(chat_id)}\n\n"
                 "↩️ reply လုပ်ပြီး ကိုယ်တိုင် ဖြေပေးနိုင်ပါတယ် (chat မှတ်တမ်းအပြည့်အစုံ /history)။",
             )
-            reply(UNSURE_REPLY)
+            reply(_unsure_reply())
             return
         matches = _find_by_keywords(db, text)
         if not matches:
