@@ -48,14 +48,15 @@ python -c "import secrets; print(secrets.token_urlsafe(48))"
 
 1. Create a Railway project → **Deploy from GitHub repo** → pick this repo.
 2. Set the service **root directory** to `backend`.
-3. **Build:** `pip install -r requirements.txt`
-4. **Start command:**
-   ```
-   uvicorn app.main:app --host 0.0.0.0 --port $PORT
-   ```
-   (Railway provides `$PORT` — do not hard-code 8000.)
-5. **Add a persistent volume** and mount it at `/data`. Then set `UPLOAD_DIR=/data/uploads`.
-6. **Environment variables** (Railway → Variables):
+3. **Build + start are automatic** — the repo now includes the config:
+   - `backend/Procfile` → start command `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+     (Railway provides `$PORT`; nothing to type).
+   - `backend/nixpacks.toml` → installs `libgl1` + `libglib2.0-0` so OCR
+     (opencv) doesn't crash with `libGL.so.1` at runtime.
+   - `backend/.python-version` → pins Python 3.11.
+   - `backend/requirements.txt` → installed automatically.
+4. **Add a persistent volume** and mount it at `/data`. Then set `UPLOAD_DIR=/data/uploads`.
+5. **Environment variables** (Railway → Variables):
 
    | Variable | Value |
    |----------|-------|
@@ -69,9 +70,9 @@ python -c "import secrets; print(secrets.token_urlsafe(48))"
    | `TELEGRAM_SELLER_CHAT_ID` | default seller alert id (optional) |
    | `TELEGRAM_SELLER_CONTACT` | default `@username` (optional) |
 
-7. Deploy. ✅ **Gate:** visit `https://<your-backend>.up.railway.app/health` → `{"status":"ok"}`,
+6. Deploy. ✅ **Gate:** visit `https://<your-backend>.up.railway.app/health` → `{"status":"ok"}`,
    and `/catalog/stats` returns numbers. **The chatbot is not running yet.**
-8. ✅ **Uploads gate:** sign up via the deployed API, upload a screenshot, then
+7. ✅ **Uploads gate:** sign up via the deployed API, upload a screenshot, then
    redeploy/restart the service and confirm the image still loads. (If it vanishes,
    the volume/`UPLOAD_DIR` is not wired correctly — fix before going further.)
 
