@@ -41,8 +41,17 @@ from sqlalchemy.orm import Session
 from . import models, telegram, listing
 from .database import SessionLocal
 
+# The backend's PUBLIC base URL, where uploaded screenshots are served
+# (…/uploads/<file>). Set this on the cloud chatbot worker (e.g.
+# PUBLIC_BASE_URL=https://your-backend.up.railway.app) so the bot can send photos
+# BY URL — Telegram fetches them itself, so the worker needs no uploads disk and
+# no Railway volume. Left unset (local dev), the bot reads the files from
+# UPLOAD_DIR and uploads them directly (Telegram can't reach a localhost URL).
+PUBLIC_BASE_URL = (os.getenv("PUBLIC_BASE_URL") or "").strip().rstrip("/")
+
 # Where the uploaded screenshots live on disk (…/uploads), same as the backend.
-UPLOAD_DIR = Path(__file__).resolve().parents[2] / "uploads"
+# Honour the same UPLOAD_DIR env var the backend uses (local-dev fallback only).
+UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR") or (Path(__file__).resolve().parents[2] / "uploads"))
 
 # Telegram long-poll wait (seconds).
 POLL_TIMEOUT = 30
@@ -329,6 +338,14 @@ def _account_photo_paths(db: Session, account_id: int) -> List[Path]:
     return [p for p in paths if p.exists()]
 
 
+def _account_photo_urls(db: Session, account_id: int) -> List[str]:
+    """Public https URLs of this account's screenshots (…/uploads/<file>), built
+    from PUBLIC_BASE_URL. Used by the cloud worker so Telegram fetches the photos
+    itself — no uploads disk needed. file_path is already a web path (/uploads/…)."""
+    imgs = db.query(models.Image).filter(models.Image.account_id == account_id).all()
+    return [f"{PUBLIC_BASE_URL}{im.file_path}" for im in imgs if im.file_path]
+
+
 def _send_text(token: str, chat_id, text: str) -> None:
     try:
         telegram._call("sendMessage", token, data={"chat_id": chat_id, "text": text})
@@ -355,6 +372,24 @@ def _send_photos(token: str, chat_id, paths: List[Path], caption: str) -> None:
                            files=files)
         except telegram.TelegramError as exc:
             print(f"[chatbot] sendMediaGroup failed: {exc}")
+
+
+def _send_photos_by_url(token: str, chat_id, urls: List[str], caption: str) -> None:
+    """Same as _send_photos, but hands Telegram the photos' public URLs instead of
+    uploading files. Telegram downloads them, so the worker needs no uploads disk."""
+    for start in range(0, len(urls), MEDIA_GROUP_MAX):
+        chunk = urls[start:start + MEDIA_GROUP_MAX]
+        media = []
+        for i, url in enumerate(chunk):
+            item = {"type": "photo", "media": url}
+            if i == 0 and start == 0 and caption:
+                item["caption"] = caption
+            media.append(item)
+        try:
+            telegram._call("sendMediaGroup", token,
+                           data={"chat_id": chat_id, "media": media})
+        except telegram.TelegramError as exc:
+            print(f"[chatbot] sendMediaGroup (url) failed: {exc}")
 
 
 def _seller_id() -> Optional[str]:
@@ -557,14 +592,23 @@ def _handle_update(token: str, update: dict) -> None:
                 reply(ASK_WHICH)
                 return
             _last_account[chat_id] = acc.id
-            paths = _account_photo_paths(db, acc.id)
-            if not paths:
-                reply(NO_PHOTOS)
-                return
             price = _price(acc)
             caption = f'📸 {acc.title or "MLBB account"}' + (f" — {price} {acc.currency or 'MMK'}" if price else "")
-            _send_photos(token, chat_id, paths, caption)
-            _log(chat_id, "bot", f"[📸 {acc.title or 'account'} #{acc.id} ရဲ့ ပုံ {len(paths)} ပုံ ပို့ပြီး]")
+            if PUBLIC_BASE_URL:                      # cloud: send by public URL
+                urls = _account_photo_urls(db, acc.id)
+                if not urls:
+                    reply(NO_PHOTOS)
+                    return
+                _send_photos_by_url(token, chat_id, urls, caption)
+                n = len(urls)
+            else:                                    # local dev: upload the files
+                paths = _account_photo_paths(db, acc.id)
+                if not paths:
+                    reply(NO_PHOTOS)
+                    return
+                _send_photos(token, chat_id, paths, caption)
+                n = len(paths)
+            _log(chat_id, "bot", f"[📸 {acc.title or 'account'} #{acc.id} ရဲ့ ပုံ {n} ပုံ ပို့ပြီး]")
             return
 
         # 4) Otherwise: treat it as a skin/account search.
