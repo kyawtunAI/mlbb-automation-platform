@@ -29,11 +29,8 @@ Portfolio Project 2/
 │   │                    #   reading, AI listing, and Telegram posting
 │   ├── app/             # application code + data/ (catalogs, badge lists)
 │   └── scripts/         # dev-only tools (e.g. rebuild the reference CSV)
-├── database/            # PostgreSQL + pgvector (Phase 1)
-├── uploads/             # Local image storage (dev only, gitignored)
-├── docs/                # Documentation
-├── STEPS.md             # Master step-by-step checklist
-└── REPORT.md            # Progress report (what we built and why)
+├── database/            # PostgreSQL schema + local docker-compose
+└── uploads/             # Local image storage (dev only, gitignored)
 ```
 
 ---
@@ -102,15 +99,10 @@ long-polls Telegram, so no public URL is needed — just message the bot to chat
 
 ---
 
-## How to follow this project
+## Status
 
-1. Open **`STEPS.md`** — this is the full plan, step by step.
-2. Build the next unchecked step.
-3. Write what you did in **`REPORT.md`**.
-4. Tick the box in `STEPS.md`.
-5. Repeat.
-
-**Current status:** Phases 1–9 done (database, backend API, website login/dashboard,
+Deployed and live — **frontend** on Vercel, **backend** + **chatbot worker** on
+Railway, **database** on Neon (PostgreSQL). Features: website login/dashboard,
 screenshot upload, OCR, skin/recall/rank reading, AI Burmese listing generator,
-Telegram publishing, and the AI customer chatbot). Next: Phase 10 — Docker, CI/CD,
-monitoring, and deploy.
+Telegram publishing, and a multi-user AI customer chatbot (one Telegram bot per
+seller — sellers connect their own bot from the app).
