@@ -1,108 +1,139 @@
-# MLBB Account Automation Platform
+# K-Era MLBB — AI Account Automation for Sellers
 
-An AI-powered platform to help MLBB account sellers **manage accounts, automate sales listings, and talk to customers** — using Computer Vision, OCR, an AI chatbot, and workflow automation.
+An AI-powered platform that helps Mobile Legends (MLBB) account sellers **manage
+accounts, auto-generate sales listings, and answer buyers 24/7** — using OCR, a
+built-in skin catalog, an LLM, and Telegram bots. Listings and the customer
+chatbot are written in Burmese.
+
+**Live demo:** https://mlbb-automation-platform.vercel.app
 
 ---
 
 ## What it does
 
 **Seller side**
-1. Seller uploads account screenshots.
-2. AI reads the account info (OCR) and detects skins (Computer Vision).
-3. AI writes a Burmese sales listing.
-4. Seller reviews and approves.
-5. The listing is posted to Telegram automatically.
+1. Seller signs up and uploads account screenshots.
+2. The backend reads the account automatically — level, rank, peak rank and
+   collection points via **OCR**, and which **skins / recall effects the account
+   owns** by matching against a built-in catalog (owned items only).
+3. An **LLM (Gemini)** writes a Burmese sales listing from those real facts, with
+   a built-in template fallback when no API key is set.
+4. The seller reviews/edits, approves, and publishes to their Telegram channel —
+   listing text + screenshots — straight from the backend.
 
 **Customer side**
-- An AI chatbot answers customer questions using the **live database only**.
-- It checks stock, gives account info, and recommends available accounts.
-- It never shows Reserved or Sold accounts as Available.
+- A **Telegram chatbot** answers buyers using the **live database only**.
+- It searches the seller's **Available** accounts for the asked-about skin,
+  describes the matching account, and sends its screenshots on request.
+- Reserved / Sold / draft accounts are never shown (guardrail enforced in code).
+- When it can't answer, or a buyer wants to buy, it hands off to the seller and
+  relays the chat in the same conversation.
+
+**Multi-user**
+- Each seller connects **their own** Telegram bot from the app (Settings →
+  Telegram). A supervisor process runs **one chatbot per seller** automatically —
+  starting, restarting, and stopping bots as sellers add or change their tokens.
 
 ---
 
-## Project Structure
+## Tech stack
+
+| Area | Technology |
+|------|-----------|
+| Frontend | Next.js (App Router) + Tailwind CSS — hosted on **Vercel** |
+| Backend API | Python + **FastAPI**, SQLAlchemy |
+| Database | **PostgreSQL** — **Neon** (cloud) in production, Docker locally |
+| OCR / vision | RapidOCR (ONNX) + OpenCV — account text + owned-skin detection |
+| Skin / recall data | Built-in catalog, owned-only matching (no external model) |
+| AI text | **Gemini** LLM for Burmese listings + chatbot phrasing (template fallback) |
+| Messaging | **Telegram Bot API** (stdlib `urllib`) — publishing + customer chatbot |
+| Build / hosting | **Docker** image built by **Railway** (backend + chatbot worker) |
+| Auth | JWT + bcrypt password hashing |
+
+---
+
+## Architecture (production)
 
 ```
-Portfolio Project 2/
-├── frontend/            # Next.js website / dashboard (Phase 3)
-├── backend/             # Python + FastAPI API — includes OCR, skin/recall
-│   │                    #   reading, AI listing, and Telegram posting
-│   ├── app/             # application code + data/ (catalogs, badge lists)
-│   └── scripts/         # dev-only tools (e.g. rebuild the reference CSV)
-├── database/            # PostgreSQL schema + local docker-compose
-└── uploads/             # Local image storage (dev only, gitignored)
+   Buyer (Telegram)            Seller (browser)
+         │                           │
+         ▼                           ▼
+   chatbot worker            Vercel  (Next.js frontend)
+    (Railway)                        │
+         │                           ▼
+         └──────────────▶  FastAPI backend  (Railway, Docker)
+                                     │
+                                     ▼
+                          PostgreSQL  (Neon, cloud)
+```
+
+- A repo-root **`Dockerfile`** + **`railway.json`** build the backend image.
+- The **backend** service serves the API and uploaded screenshots (persistent
+  Railway volume mounted at `/data`).
+- The **chatbot worker** service runs `app.chatbot_supervisor`, which launches one
+  Telegram bot per seller.
+- The **frontend** on Vercel talks to the backend via `NEXT_PUBLIC_API_URL`; CORS
+  is locked to the Vercel domain.
+
+---
+
+## Project structure
+
+```
+├── frontend/      # Next.js website / seller dashboard
+├── backend/
+│   ├── app/       # FastAPI app: auth, OCR, skin/recall readers, listing,
+│   │   │          #   chatbot, chatbot_supervisor, Telegram
+│   │   └── data/  # skin + recall catalogs
+│   └── scripts/   # dev-only catalog builder
+├── database/      # PostgreSQL schema (init/*.sql) + local docker-compose
+├── Dockerfile     # builds the backend image (used by Railway)
+└── railway.json   # forces the Dockerfile builder
 ```
 
 ---
 
-## Tech Stack
+## Run locally
 
-| Technology | Purpose |
-|------------|---------|
-| Next.js | Web dashboard |
-| Python + FastAPI | Backend API |
-| OpenCV | Image processing |
-| CLIP / DINOv2 | Skin recognition |
-| OCR (RapidOCR) | Read account info |
-| PostgreSQL + pgvector | Database & image search |
-| ~~n8n~~ | *(planned for workflow automation; replaced by direct backend posting in Phase 8)* |
-| LLM (Gemini) | Chatbot & listing generator |
-| Telegram Bot API | Publishing listings & customer communication (called directly from the backend) |
-| Docker | Deployment |
-| GitHub Actions | CI/CD |
-| Prometheus + Grafana | Monitoring |
+Requires **Docker Desktop**, **Python 3.11**, and **Node.js**. Run each part in
+its own terminal, from the project root. (Virtual-env paths below use Windows
+`\.venv\Scripts\`; on macOS/Linux use `.venv/bin/`.)
 
----
-
-## Running the app (local development)
-
-The app has **3 parts** and they must start **in this order**. Open **Docker
-Desktop** first and wait until its whale icon stops animating (the engine is
-ready), then run each command below in its **own** terminal and leave it running.
-
-**1. Database** (PostgreSQL in Docker — port 5433)
-```powershell
-docker compose -f "C:\Users\kyawt\Desktop\Portfolio Project 2\database\docker-compose.yml" up -d
+**1. Database** — PostgreSQL in Docker
+```bash
+docker compose -f database/docker-compose.yml up -d
 ```
 
-**2. Backend API** (FastAPI — port 8000)
-```powershell
-cd "C:\Users\kyawt\Desktop\Portfolio Project 2\backend"; .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+**2. Backend API** — http://127.0.0.1:8000
+```bash
+cd backend
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt          # first run only
+.venv\Scripts\python -m uvicorn app.main:app --reload --port 8000
 ```
 
-**3. Frontend website** (Next.js — port 3000)
-```powershell
-cd "C:\Users\kyawt\Desktop\Portfolio Project 2\frontend"; npm run dev
+**3. Frontend** — http://localhost:3000
+```bash
+cd frontend
+npm install                                            # first run only
+npm run dev
 ```
 
-Then open **http://localhost:3000** in your browser.
-
-**4. Customer chatbot** (optional — Telegram, Phase 9)
-```powershell
-cd "C:\Users\kyawt\Desktop\Portfolio Project 2\backend"; .\.venv\Scripts\python.exe -m app.chatbot
+**4. Customer chatbot** — optional, Telegram
+```bash
+cd backend
+.venv\Scripts\python -m app.chatbot                    # single bot
 ```
-Needs the database running and `TELEGRAM_BOT_TOKEN` in `backend/.env`. It
-long-polls Telegram, so no public URL is needed — just message the bot to chat.
 
-**Notes**
-- The **database must be running before the backend** — otherwise the backend
-  can't connect to it and exits.
-- Keep the backend and frontend terminals open while you use the app; closing
-  them stops the servers.
-- To stop everything: close the backend + frontend terminals, then stop the
-  database with
-  `docker compose -f "...\database\docker-compose.yml" down` (your data stays
-  safe in the Docker volume).
-- First run needs setup once: `pip install -r backend/requirements.txt` into
-  `backend/.venv`, `npm install` in `frontend/`, and the secrets in
-  `backend/.env` (copy from `backend/.env.example`).
+Copy `backend/.env.example` → `backend/.env` and fill in your values
+(`DATABASE_URL`, `SECRET_KEY`, and optionally `GEMINI_API_KEY` and
+`TELEGRAM_BOT_TOKEN`). Start the database before the backend.
 
 ---
 
 ## Status
 
-Deployed and live — **frontend** on Vercel, **backend** + **chatbot worker** on
-Railway, **database** on Neon (PostgreSQL). Features: website login/dashboard,
-screenshot upload, OCR, skin/recall/rank reading, AI Burmese listing generator,
-Telegram publishing, and a multi-user AI customer chatbot (one Telegram bot per
-seller — sellers connect their own bot from the app).
+**Live** — frontend on Vercel, backend + chatbot worker on Railway, database on
+Neon. Implemented: login/dashboard, screenshot upload, OCR, owned
+skin/recall/rank reading, AI Burmese listing generator, Telegram publishing, and
+a multi-user customer chatbot (one bot per seller).
