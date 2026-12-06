@@ -250,8 +250,9 @@ gaming-styled UI.
 - [x] Phase 7 — AI Listing Generator ✅
 - [x] Phase 8 — Telegram Posting ✅ (direct from backend, no n8n)
 - [x] Phase 9 — Customer Chatbot ✅ (keyword/skin search, pictures, seller alerts, Available-only)
-- [ ] Phase 10 — Docker, CI/CD, Monitoring, Deploy
+- [x] Phase 10 — Deploy ✅ (Railway backend + chatbot worker, Neon DB, Vercel frontend; repo-root Dockerfile build, persistent /data volume, CORS locked to the Vercel domain)
 - [x] Phase 11 — Multi-user product ✅ (per-user data isolation, bring-your-own bot, in-app onboarding guide, grey+gold UI redesign)
+- [x] Phase 12 — Multi-user chatbot ✅ (`backend/app/chatbot_supervisor.py` runs one Telegram bot per seller's saved token; auto start when a seller adds a token, restart on change, stop on removal — one deployment serves every seller)
 
 ---
 
