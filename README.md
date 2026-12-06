@@ -67,7 +67,8 @@ chatbot are written in Burmese.
                           PostgreSQL  (Neon, cloud)
 ```
 
-- A repo-root **`Dockerfile`** + **`railway.json`** build the backend image.
+- A **`Dockerfile`** + **`railway.json`** in **`backend/`** build the backend image
+  (Railway's Root Directory for the service is `backend`).
 - The **backend** service serves the API and uploaded screenshots (persistent
   Railway volume mounted at `/data`).
 - The **chatbot worker** service runs `app.chatbot_supervisor`, which launches one
@@ -80,15 +81,15 @@ chatbot are written in Burmese.
 ## Project structure
 
 ```
-├── frontend/      # Next.js website / seller dashboard
+├── frontend/          # Next.js website / seller dashboard
 ├── backend/
-│   ├── app/       # FastAPI app: auth, OCR, skin/recall readers, listing,
-│   │   │          #   chatbot, chatbot_supervisor, Telegram
-│   │   └── data/  # skin + recall catalogs
-│   └── scripts/   # dev-only catalog builder
-├── database/      # PostgreSQL schema (init/*.sql) + local docker-compose
-├── Dockerfile     # builds the backend image (used by Railway)
-└── railway.json   # forces the Dockerfile builder
+│   ├── app/           # FastAPI app: auth, OCR, skin/recall readers, listing,
+│   │   │              #   chatbot, chatbot_supervisor, Telegram
+│   │   └── data/      # skin + recall catalogs
+│   ├── scripts/       # dev-only catalog builder
+│   ├── Dockerfile     # builds the backend image (used by Railway)
+│   └── railway.json   # forces the Dockerfile builder
+└── database/          # PostgreSQL schema (init/*.sql) + local docker-compose
 ```
 
 ---
