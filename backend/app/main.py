@@ -16,6 +16,7 @@ Run it with:  uvicorn app.main:app --reload
 Then open:    http://127.0.0.1:8000/docs   (automatic test page!)
 """
 
+import os
 import re
 import uuid
 from pathlib import Path
@@ -66,8 +67,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Folder where uploaded screenshots are saved (the project's uploads/ folder).
-UPLOAD_DIR = Path(__file__).resolve().parents[2] / "uploads"
+# Folder where uploaded screenshots are saved.
+# In the cloud (e.g. Railway) set UPLOAD_DIR to a PERSISTENT disk mount such as
+# /data/uploads, so screenshots survive restarts and redeploys. Locally, if the
+# env var is unset, we fall back to the project's own uploads/ folder.
+UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR") or (Path(__file__).resolve().parents[2] / "uploads"))
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 # Make uploaded images viewable in the browser at http://.../uploads/<file>
