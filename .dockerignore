@@ -1,0 +1,14 @@
+# Keep the Docker build context small and free of secrets / junk.
+.git/
+frontend/
+database/
+docs/
+uploads/
+*.md
+backend/.venv/
+backend/.env
+backend/.env.*
+!backend/.env.example
+**/__pycache__/
+**/*.pyc
+*.bak
