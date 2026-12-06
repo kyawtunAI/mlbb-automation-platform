@@ -59,10 +59,23 @@ def _ensure_schema() -> None:
 
 _ensure_schema()
 
-# Allow the website (Next.js) to call this API from the browser.
+# Which websites (browser origins) may call this API.
+# Production is the Vercel frontend; localhost covers local development. Extra
+# origins can be added via the CORS_ORIGINS env var (comma-separated) without a
+# code change, and the regex allows Vercel *preview* deployments of this project.
+_default_origins = [
+    "https://mlbb-automation-platform.vercel.app",  # production frontend
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+]
+_extra_origins = [o.strip() for o in (os.getenv("CORS_ORIGINS") or "").split(",") if o.strip()]
+ALLOWED_ORIGINS = _default_origins + _extra_origins
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],      # for development only; we will tighten this later
+    allow_origins=ALLOWED_ORIGINS,
+    # Vercel preview deployments look like mlbb-automation-platform-<hash>.vercel.app
+    allow_origin_regex=r"https://mlbb-automation-platform[\w-]*\.vercel\.app",
     allow_methods=["*"],
     allow_headers=["*"],
 )
