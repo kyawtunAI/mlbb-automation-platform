@@ -15,6 +15,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
+# Upgrade pip first for a newer, more reliable dependency resolver.
+RUN python -m pip install --upgrade pip
+
 # Install Python dependencies first so Docker can cache this layer.
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
