@@ -5,7 +5,7 @@ accounts, auto-generate sales listings, and answer buyers 24/7** — using OCR, 
 built-in skin catalog, an LLM, and Telegram bots. Listings and the customer
 chatbot are written in Burmese.
 
-**Live demo:** https://mlbb-automation-platform.vercel.app
+**Live demo:** https://mlbbautomation.k-era.dev — API at https://api.mlbbautomation.k-era.dev
 
 ---
 
@@ -58,10 +58,12 @@ chatbot are written in Burmese.
    Buyer (Telegram)            Seller (browser)
          │                           │
          ▼                           ▼
-   chatbot worker            Vercel  (Next.js frontend)
-    (Railway)                        │
+   chatbot worker       Vercel — mlbbautomation.k-era.dev
+    (Railway)                (Next.js frontend)
+         │                           │
          │                           ▼
-         └──────────────▶  FastAPI backend  (Railway, Docker)
+         └──────▶  FastAPI backend — api.mlbbautomation.k-era.dev
+                          (Railway, Docker)
                                      │
                                      ▼
                           PostgreSQL  (Neon, cloud)
@@ -73,8 +75,9 @@ chatbot are written in Burmese.
   Railway volume mounted at `/data`).
 - The **chatbot worker** service runs `app.chatbot_supervisor`, which launches one
   Telegram bot per seller.
-- The **frontend** on Vercel talks to the backend via `NEXT_PUBLIC_API_URL`; CORS
-  is locked to the Vercel domain.
+- The **frontend** on Vercel (custom domain **`mlbbautomation.k-era.dev`**) talks
+  to the backend via `NEXT_PUBLIC_API_URL`, which points at the backend's custom
+  domain **`api.mlbbautomation.k-era.dev`**; CORS is locked to the frontend domain.
 
 ---
 
